@@ -482,7 +482,7 @@
   function viewCertifications() {
     return `
     <div class="view-head"><div><h1>Certifications</h1><p>Industry-recognised programs that end in a proctored exam.</p></div>
-      <a class="btn ghost" href="certifications.html">${ic("cert")}Explore 25+ programs</a></div>
+      <a class="btn ghost" href="certifications.html">${ic("cert")}Explore certifications</a></div>
     ${certifications.length ? `<div class="prog-list">${certifications.map(c => {
       const ready = c.modulesDone >= c.modules.length, cf = certificates.find(x => x.ref === c.id);
       return `

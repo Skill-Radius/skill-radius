@@ -278,7 +278,7 @@ SR.certifications = [
   },
   {
     id: "data-analytics", code: "DIC-DA-2026-007", title: "Certified Advanced Data Analytics", level: "Industry Professional",
-    img: "assets/img/cert-da.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 2210, rating: 4.7, passRate: 94, tag: "New", cat: "Data",
+    img: "assets/img/cert-dm.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 2210, rating: 4.7, passRate: 94, tag: "New", cat: "Data",
     summary: "Excel, SQL, Python and Power BI for business analysis, with case studies and a proctored exam.",
     skills: ["Excel", "SQL", "Python", "Power BI", "Storytelling"],
     exam: { questions: 25, minutes: 75, pass: 60 },
@@ -294,7 +294,7 @@ SR.certifications = [
   },
   {
     id: "digital-marketing", code: "DIC-DM-2026-008", title: "Certified Advanced Digital Marketing", level: "Industry Professional",
-    img: "assets/img/cert-dm.jpg", price: 5499, mrp: 9499, validity: 3, months: 36, enrolled: 1960, rating: 4.5, passRate: 93, cat: "Marketing",
+    img: "assets/img/cert-da.jpg", price: 5499, mrp: 9499, validity: 3, months: 36, enrolled: 1960, rating: 4.5, passRate: 93, cat: "Marketing",
     summary: "SEO, paid ads, social media, email and analytics. Proctored exam with case-based questions.",
     skills: ["SEO", "Google Ads", "Social Media", "Email Marketing", "Analytics"],
     exam: { questions: 25, minutes: 60, pass: 60 },

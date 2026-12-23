@@ -593,9 +593,10 @@
     <article class="cert-card">
       <div class="img"><img src="${c.img}" alt="" loading="lazy" width="380" height="192">${c.tag ? `<span class="pill ${c.tag === "Trending" ? "hot" : "solid"}">${esc(c.tag)}</span>` : ""}</div>
       <div class="b">
-        <span class="code">${esc(c.card || c.code)}</span>
+        <div class="hd"><span class="code">${esc(c.card || c.code)}</span>
         <h3><a href="certification.html#${c.id}">${esc(c.title)} ${esc(c.level)}</a></h3>
-        <div class="meta"><a class="pv" href="certification.html#${c.id}#preview">${icon("smart")}Watch Preview Video</a><span>${c.months} Months duration</span></div>
+        <p class="ex">${c.exam.questions}-question exam, ${c.exam.minutes} min</p></div>
+        <div class="meta"><a class="pv" href="certification.html#${c.id}#preview">${icon("smart")}Watch preview</a><span>${c.months} months access</span></div>
         <div class="dates"><span>Created: ${esc(c.created || "Jan 2025")}</span><span>Updated: ${esc(c.updated || "Jan 2026")}</span></div>
         <div class="foot">
           <span class="pill">${c.validity} Years validity</span>

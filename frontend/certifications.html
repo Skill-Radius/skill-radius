@@ -72,6 +72,7 @@
   @media (max-width: 960px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .ch .people { display: none; } .stats-band { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .stats-band div:nth-child(3)::before { display: none; } }
   @media (max-width: 640px) { #grid { grid-template-columns: minmax(0, 1fr); } .ch .bursts { opacity: .35; } .fbar .pills { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: 2px; } }
 </style>
+<link rel="stylesheet" href="assets/css/cert-pages.css">
 </head>
 <body>
 <header id="site-header"></header>
@@ -89,7 +90,7 @@
   </section>
 
   <div class="stats-band" aria-label="SkillRadius certification in numbers">
-    <div><b>25+</b><span>Certifications</span></div>
+    <div><b id="n-certs">9</b><span>Certifications</span></div>
     <div><b>50,000+</b><span>Certified Professionals</span></div>
     <div><b>2-3 Years</b><span>Certificate Validity</span></div>
     <div><b>ISO Certified</b><span>Organisation</span></div>
@@ -98,21 +99,15 @@
   <div class="fbar">
     <form class="in" id="f" role="search">
       <label class="big"><span data-i="search" style="display:grid"></span><input id="q" type="search" placeholder="Search for certifications (e.g. Python, UI/UX, Data Science...)" aria-label="Search certifications" autocomplete="off"></label>
-      <div class="pills" role="group" aria-label="Filter and sort">
-        <button type="button" id="p-valid" aria-pressed="false">All Validity</button>
-        <button type="button" data-sort="min" aria-pressed="false">Min Fee</button>
-        <button type="button" data-sort="max" aria-pressed="false">Max Fee</button>
-        <button type="button" data-sort="new" aria-pressed="false">Newest First</button>
-      </div>
+      <label class="f-sel"><span>Validity</span><select id="s-valid" aria-label="Certificate validity"><option value="0">Any validity</option><option value="1">2 years</option><option value="2">3 years</option></select></label>
+      <label class="f-sel"><span>Sort by</span><select id="s-sort" aria-label="Sort certifications"><option value="">Recommended</option><option value="min">Lowest fee</option><option value="max">Highest fee</option><option value="new">Newest first</option></select></label>
     </form>
   </div>
 
   <section class="c-list">
     <div class="wrap wide">
-      <div class="cats" id="cats" role="group" aria-label="Category"></div>
-      <div class="meta-row"><span id="summary" aria-live="polite"></span><span id="count"></span></div>
+      <div class="top"><div class="cats" id="cats" role="group" aria-label="Category"></div><span class="res" id="count" aria-live="polite"></span></div>
       <div class="grid-4" id="grid"></div>
-      <div class="cmp-strip"><div><h2>Can't decide between two?</h2><p>Put up to three certifications side by side and compare the fee, exam and skills.</p></div><a class="btn lg" href="compare.html">Compare certifications</a></div>
     </div>
   </section>
 
@@ -131,6 +126,8 @@
   </section>
 </main>
 
+<div class="tray" id="tray" role="region" aria-label="Compare certifications" hidden></div>
+
 <footer id="site-footer"></footer>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/ui.js"></script>
@@ -140,10 +137,23 @@
   const { $, $$, esc, icon } = SR;
   $$("[data-i]").forEach(el => el.innerHTML = icon(el.dataset.i));
   const all = SR.publicCerts();
-  const VALID = ["All Validity", "2 Years", "3 Years"];
   const st = { q: "", valid: 0, sort: "", cat: "" };
   // State lives in the URL hash so searches can be shared: #q=python&v=2&s=min
-  (function read() { const p = new URLSearchParams(location.hash.slice(1)); st.q = p.get("q") || ""; st.valid = +(p.get("v") || 0) % 3; st.sort = p.get("s") || ""; st.cat = p.get("cat") || ""; })();
+  const read = () => { const p = new URLSearchParams(location.hash.slice(1)); st.q = p.get("q") || ""; st.valid = +(p.get("v") || 0) % 3; st.sort = p.get("s") || ""; st.cat = p.get("cat") || ""; }; read();
+  $("#n-certs").textContent = all.length;
+  const least = (f) => all.reduce((a, b) => f(b) < f(a) ? b : a), pick = (t, c, v) => `<a href="certification.html#${c.id}"><span>${t}</span><b>${esc(c.title.replace(/^Certified (Advanced )?/, ""))}</b><em>${v}</em></a>`;
+  const low = least(c => c.price), quick = least(c => c.exam.minutes), long = least(c => -c.months * 1e6 + c.price);
+  const STRIP = `<div class="cmp-strip"><div><h2>Can't decide between two?</h2><p>Put certifications side by side and compare the fee, exam and skills.</p></div><a class="btn lg" href="compare.html">Compare certifications</a><div class="picks">${pick("Lowest fee", low, SR.inr(low.price))}${pick("Shortest exam", quick, quick.exam.minutes + " minutes")}${pick("Longest study access", long, long.months + " months")}</div></div>`;
+  // Compare: tick cards, then open them side by side (phones fit two)
+  let picks = []; const phone = matchMedia("(max-width: 640px)"), max = () => phone.matches ? 2 : 3, name = c => c.title.replace(/^Certified (Advanced )?/, "");
+  function tray() {
+    $$("[data-cmp]").forEach(b => b.setAttribute("aria-pressed", String(picks.includes(b.dataset.cmp))));
+    const t = $("#tray"); t.hidden = !picks.length; document.body.classList.toggle("has-tray", !!picks.length); if (!picks.length) return;
+    t.innerHTML = `<span><b>${picks.length} of ${max()} selected</b>${picks.length < 2 ? "Pick one more to compare" : esc(picks.map(id => name(SR.cert(id))).join(", "))}</span><button class="btn plain sm" type="button" id="t-clear">Clear</button>${picks.length > 1 ? `<a class="btn" href="compare.html#${picks.join(",")}">Compare</a>` : ""}`;
+    $("#t-clear").addEventListener("click", () => { picks = []; tray(); });
+  }
+  // The "can't decide" strip fills whatever is left of the last row
+  function fit() { const strip = $("#grid .cmp-strip"); if (!strip) return; const cols = getComputedStyle($("#grid")).gridTemplateColumns.split(" ").length, left = $$("#grid .cert-card").length % cols; strip.style.gridColumn = left && cols - left > 1 ? `span ${cols - left}` : "1 / -1"; }
   const save = () => { const p = new URLSearchParams(); if (st.q) p.set("q", st.q); if (st.valid) p.set("v", st.valid); if (st.sort) p.set("s", st.sort); if (st.cat) p.set("cat", st.cat); const h = p.toString(); history.replaceState(null, "", h ? "#" + h : location.pathname.split("/").pop()); };
   const words = () => st.q.toLowerCase().split(/[^a-z0-9+#]+/).filter(w => w.length > 1 && !["the", "and", "for", "certification", "certified"].includes(w));
   const hit = (c) => { const ws = words(); if (!ws.length) return true; const hay = [c.title, c.code, c.summary, c.cat, ...(c.skills || []), ...(c.modules || [])].join(" ").toLowerCase(); return ws.filter(w => hay.includes(w)).length >= Math.ceil(ws.length / 2); };
@@ -155,22 +165,25 @@
     else if (st.sort === "max") list.sort((a, b) => b.price - a.price);
     else if (st.sort === "new") list.sort((a, b) => new Date("1 " + (b.updated || "Jan 2026")) - new Date("1 " + (a.updated || "Jan 2026")) || all.indexOf(b) - all.indexOf(a));
     $("#q").value = st.q;
-    $("#p-valid").textContent = VALID[st.valid]; $("#p-valid").setAttribute("aria-pressed", String(!!st.valid));
-    $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sort === st.sort)));
-    $("#summary").textContent = st.q ? `Showing certification results for “${st.q}”` : "";
-    $("#count").textContent = st.q || st.valid || st.cat ? `${list.length} result${list.length === 1 ? "" : "s"} matched` : "";
-    $("#grid").innerHTML = list.length ? list.map(SR.certCard).join("") : `<div class="empty" style="grid-column:1/-1"><img src="assets/img/art-empty-mark.webp" alt="" width="220" height="220" style="margin:0 auto 12px"><h3 style="color:#aab8ff;font-size:clamp(26px,2.1vw,36px)">No certifications found</h3><p class="muted">Try another keyword, like “Python” or “Design”.</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="reset">Clear search &amp; filters</button><a class="btn ghost" href="courses.html">Browse courses</a></div></div>`;
+    $("#s-valid").value = String(st.valid); $("#s-valid").classList.toggle("on", !!st.valid);
+    $("#s-sort").value = st.sort; $("#s-sort").classList.toggle("on", !!st.sort);
+    $("#count").textContent = `${list.length} certification${list.length === 1 ? "" : "s"}${st.q ? ` for “${st.q}”` : ""}`;
+    $("#grid").innerHTML = list.length ? list.map(SR.certCard).join("") + STRIP : `<div class="empty" style="grid-column:1/-1"><img src="assets/img/art-empty-mark.webp" alt="" width="220" height="220" style="margin:0 auto 12px"><h3 style="color:#aab8ff;font-size:clamp(26px,2.1vw,36px)">No certifications found</h3><p class="muted">Try another keyword, like “Python” or “Design”.</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="reset">Clear search &amp; filters</button><a class="btn ghost" href="courses.html">Browse courses</a></div></div>`;
+    $$("#grid .cert-card").forEach((el, i) => el.querySelector(".img").insertAdjacentHTML("beforeend", `<button type="button" class="cmp-t" data-cmp="${list[i].id}" aria-label="Compare ${esc(name(list[i]))}" aria-pressed="false"><i>${icon("check")}</i>Compare</button>`));
+    fit(); tray();
     const r = $("#reset"); if (r) r.addEventListener("click", () => { st.q = ""; st.valid = 0; st.sort = ""; st.cat = ""; save(); render(); });
   }
   let t; $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value.trim(); save(); render(); }, 150); });
   $("#f").addEventListener("submit", e => { e.preventDefault(); st.q = $("#q").value.trim(); save(); render(); });
-  $("#p-valid").addEventListener("click", () => { st.valid = (st.valid + 1) % 3; save(); render(); });
-  $$("[data-sort]").forEach(b => b.addEventListener("click", () => { st.sort = st.sort === b.dataset.sort ? "" : b.dataset.sort; save(); render(); }));
+  $("#s-valid").addEventListener("change", e => { st.valid = +e.target.value; save(); render(); });
+  $("#s-sort").addEventListener("change", e => { st.sort = e.target.value; save(); render(); });
+  $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-cmp]"); if (!b) return; const id = b.dataset.cmp; if (picks.includes(id)) picks = picks.filter(x => x !== id); else if (picks.length >= max()) return SR.toast(`You can compare ${max()} at a time. Remove one first.`); else picks.push(id); tray(); });
+  phone.addEventListener("change", () => { picks = picks.slice(0, max()); tray(); }); addEventListener("resize", fit);
   $("#cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; st.cat = b.dataset.cat; save(); render(); });
   $("#how").innerHTML = [["auto_stories", "Enrol & study", "Get 24–36 months of access to notes, practice quizzes and mock tests."], ["quiz", "Practise", "Check your readiness with module quizzes and mock tests. Most learners take 4–8 weeks."], ["security", "Proctored exam", "Sit the online exam with webcam proctoring. Free retakes on most certifications."], ["award_star", "Get certified", "Receive a certificate with a unique ID, valid for 2–3 years."]]
     .map(([i, t, d], k) => `<div><span class="ic">${SR.ficon(i)}</span><h3>${k + 1}. ${t}</h3><p>${d}</p></div>`).join("");
-  $("#faq").innerHTML = SR.faqHTML([["Are the certifications recognised by employers?", "They're proctored and industry-recognised, and each one has a unique ID employers can check on our Verify page."], ["How long is a certification valid?", "Two or three years from the exam date, depending on the program. The validity is shown on every card."], ["What if I fail the exam?", "Retake it as many times as you need at no extra cost. Your best score goes on the certificate."], ["Do I need to take a course first?", "No. Each certification includes its own study notes and mock tests. Our courses and live trainings help if you want more depth."], ["Can my company pay for my certification?", "Yes. We issue GST invoices, and teams can buy in bulk through SkillRadius for Business."]]);
-  addEventListener("hashchange", () => { const p = new URLSearchParams(location.hash.slice(1)); st.q = p.get("q") || ""; render(); });
+  $("#faq").innerHTML = SR.faqHTML([["Are the certifications recognised by employers?", "They're proctored and industry-recognised, and each one has a unique ID employers can check on our Verify page."], ["How long is a certification valid?", "Two or three years from the exam date, depending on the program. The validity is shown on every card."], ["What if I fail the exam?", "Retake it as many times as you need at no extra cost. Your best score goes on the certificate. Cloud Solutions Architect has a 14-day wait between attempts; the others have none."], ["Do I need to take a course first?", "No. Each certification includes its own study notes and mock tests. Our courses and live trainings help if you want more depth."], ["Can my company pay for my certification?", "Yes. We issue GST invoices, and teams can buy in bulk through SkillRadius for Business."]]);
+  addEventListener("hashchange", () => { read(); render(); });
   render();
 })();
 </script>
