@@ -323,22 +323,23 @@ p .link, span .link, label .link { display: inline; }
 .cert-card .img { position: relative; border-radius: 18px 18px 0 0; overflow: hidden; }
 .cert-card img { width: 100%; aspect-ratio: 380 / 192; object-fit: cover; transition: transform .5s; }
 .cert-card:hover img { transform: scale(1.03); }
-.cert-card .img .pill { position: absolute; right: 20px; top: 20px; font-size: 10px; padding: 5px 10px; }
+.cert-card .img .pill { position: absolute; right: 20px; top: 20px; font-size: 13px; padding: 5px 11px; }
 .cert-card .b { padding: 16px 20px 20px; display: flex; flex-direction: column; flex: 1; }
-.cert-card .code { font-size: 10px; color: var(--primary); font-weight: 600; letter-spacing: .02em; }
+.cert-card .code { font-size: 13px; color: var(--primary); font-weight: 600; letter-spacing: .02em; }
 .cert-card h3 { font-size: 16px; font-weight: 600; line-height: 22px; color: #000; margin-top: 4px; min-height: 44px; }
+.cert-card .ex { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
 .cert-card h3 a { text-decoration: none; }
 .cert-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.cert-card .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-2); margin-top: 5px; padding-bottom: 16px; border-bottom: 1px solid var(--tint); }
+.cert-card .meta { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--tint); }
 .cert-card .meta .pv { display: inline-flex; gap: 5px; align-items: center; color: var(--brand); font-weight: 500; position: relative; z-index: 2; text-decoration: none; }
 .cert-card .meta .pv svg { width: 18px; height: 18px; color: var(--primary); }
-.cert-card .dates { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-3); margin-top: 13px; }
+.cert-card .dates { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; color: var(--ink-3); margin-top: 13px; }
 .cert-card .foot { margin-top: auto; padding-top: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-.cert-card .foot .pill { font-size: 11px; background: var(--tint); color: var(--brand); padding: 5px 10px; margin-bottom: 6px; }
+.cert-card .foot .pill { font-size: 13px; background: var(--tint); color: var(--brand); padding: 5px 10px; margin-bottom: 6px; }
 .cert-card .foot .price { display: block; text-align: right; }
-.cert-card .foot .price s { display: block; font-size: 11px; color: var(--ink-3); }
+.cert-card .foot .price s { display: block; font-size: 14px; color: var(--ink-3); }
 .cert-card .foot .price b { display: block; font-size: 22px; color: var(--brand); line-height: 1.2; }
-.cert-card .btn { position: relative; z-index: 2; margin-top: 16px; height: 44px; border-radius: 34px; font-size: 13px; font-weight: 600; }
+.cert-card .btn { position: relative; z-index: 2; margin-top: 16px; height: 46px; border-radius: 34px; font-size: 15px; font-weight: 600; }
 
 /* ---------- Training card (same family as the course card) ---------- */
 .tr-card { background: #fff; border: 1px solid var(--primary-line); border-radius: var(--r-lg); padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; transition: box-shadow .25s, transform .25s; min-width: 0; }
