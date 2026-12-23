@@ -589,18 +589,15 @@
       </div>
     </article>`;
   };
+  SR.certName = (c) => c.title.replace(/^Certified /, "");
   SR.certCard = (c) => `
     <article class="cert-card">
-      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="380" height="192">${c.tag ? `<span class="pill ${c.tag === "Trending" ? "hot" : "solid"}">${esc(c.tag)}</span>` : ""}<a class="pv" href="certification.html#${c.id}#preview" aria-label="Watch the ${esc(c.title)} preview" title="Watch preview">${icon("playf")}</a></div>
+      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="400" height="200">${c.tag ? `<span class="tag">${esc(c.tag)}</span>` : ""}</div>
       <div class="b">
-        <div class="hd"><span class="code">${esc(c.card || c.code)}</span>
-        <h3><a href="certification.html#${c.id}">${esc(c.title)} ${esc(c.level)}</a></h3></div>
-        <p class="sum">${esc(c.summary)}</p>
-        <ul class="facts"><li>${icon("quiz")}${c.exam.questions} questions</li><li>${icon("clock")}${c.exam.minutes} min exam</li><li>${icon("book")}${c.months} months access</li><li>${icon("shield")}Valid ${c.validity} years</li></ul>
-        <div class="foot">
-          <div class="price"><s>${inr(c.mrp)}</s><b>${inr(c.price)}</b></div>
-          <a class="btn" href="certification.html#${c.id}" tabindex="-1">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View details"}</a>
-        </div>
+        <h3><a href="certification.html#${c.id}">${esc(SR.certName(c))}</a></h3>
+        <p class="sk">${esc(c.skills.slice(0, 3).join(", "))}</p>
+        <ul class="facts"><li>${icon("clock")}${c.exam.minutes} min</li><li>${icon("quiz")}${c.exam.questions} questions</li><li class="va">${icon("shield")}Valid ${c.validity} years</li></ul>
+        <div class="foot"><div class="price"><b>${inr(c.price)}</b><s>${inr(c.mrp)}</s></div><span class="go">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View details"}</span></div>
       </div>
     </article>`;
   SR.trainingCard = (t) => {

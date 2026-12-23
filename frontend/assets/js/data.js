@@ -230,7 +230,7 @@ SR.trainings = [
 SR.certifications = [
   {
     id: "python", code: "DIC-PDI158", card: "DIC-PD158", title: "Certified Advanced Python Development", level: "Industry Professional",
-    img: "assets/img/cert-python.jpg", price: 5999, mrp: 10600, validity: 2, months: 24, enrolled: 2341, rating: 4.8, passRate: 98, tag: "Most Popular", cat: "Development",
+    img: "assets/img/cert/python.svg", price: 5999, mrp: 10600, validity: 2, months: 24, enrolled: 2341, rating: 4.8, passRate: 98, tag: "Most Popular", cat: "Development",
     summary: "A premium, proctored credential for professionals who build real-world production-grade software systems using Python.",
     skills: ["Python", "Backend Dev", "API Design", "Data Structures", "OOP", "DevOps"],
     exam: { questions: 20, minutes: 60, pass: 60 },
@@ -238,7 +238,7 @@ SR.certifications = [
   },
   {
     id: "uiux", code: "DIC-AUX1326", card: "DIC-AUX1326", title: "Certified Advanced UI/UX Design", level: "Industry Professional",
-    img: "assets/img/cert-uiux.jpg", price: 4999, mrp: 8499, validity: 2, months: 24, enrolled: 1870, rating: 4.7, passRate: 95, cat: "Design",
+    img: "assets/img/cert/uiux.svg", price: 4999, mrp: 8499, validity: 2, months: 24, enrolled: 1870, rating: 4.7, passRate: 95, cat: "Design",
     summary: "Validate end-to-end product design skills, from research and IA to high-fidelity prototypes and usability testing.",
     skills: ["User Research", "Wireframing", "Figma", "Design Systems", "Usability Testing"],
     exam: { questions: 25, minutes: 75, pass: 65 },
@@ -246,7 +246,7 @@ SR.certifications = [
   },
   {
     id: "data-ai", code: "DIC-ADSAI223", card: "DIC-ADSAI223", title: "Certified Data Science & AIML", level: "Industry Professional",
-    img: "assets/img/cert-data-ai.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 3105, rating: 4.8, passRate: 92, tag: "Trending", cat: "Data",
+    img: "assets/img/cert/data-ai.svg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 3105, rating: 4.8, passRate: 92, tag: "Trending", cat: "Data",
     summary: "Covers statistics, machine learning, deep learning basics and deploying models, assessed through a proctored exam.",
     skills: ["Statistics", "pandas", "scikit-learn", "Deep Learning", "MLOps"],
     exam: { questions: 30, minutes: 90, pass: 60 },
@@ -254,7 +254,7 @@ SR.certifications = [
   },
   {
     id: "mern", code: "DIC-SDFS112", card: "DIC-SDFS112", title: "Certified MERN Full Stack", level: "Industry Professional",
-    img: "assets/img/cert-mern.jpg", price: 12999, mrp: 22499, validity: 3, months: 36, enrolled: 1490, rating: 4.7, passRate: 94, cat: "Development",
+    img: "assets/img/cert/mern.svg", price: 12999, mrp: 22499, validity: 3, months: 36, enrolled: 1490, rating: 4.7, passRate: 94, cat: "Development",
     summary: "Proves you can design, build and deploy full stack applications with MongoDB, Express, React and Node.js.",
     skills: ["MongoDB", "Express", "React", "Node.js", "Auth", "Deployment"],
     exam: { questions: 30, minutes: 90, pass: 65 },
@@ -262,7 +262,7 @@ SR.certifications = [
   },
   {
     id: "react-pro", code: "DIC-RJS204", published: false, title: "Certified React.js Frontend Developer", level: "Professional",
-    img: "assets/img/react.jpg", price: 3999, mrp: 6999, validity: 2, months: 24, enrolled: 2780, rating: 4.6, passRate: 96, cat: "Development",
+    img: "assets/img/cert/react-pro.svg", price: 3999, mrp: 6999, validity: 2, months: 24, enrolled: 2780, rating: 4.6, passRate: 96, cat: "Development",
     summary: "A focused credential for frontend developers covering modern React, state management, testing and performance.",
     skills: ["React", "Hooks", "Redux", "Testing", "Performance"],
     exam: { questions: 20, minutes: 60, pass: 60 },
@@ -270,7 +270,7 @@ SR.certifications = [
   },
   {
     id: "java", code: "DIC-JFS-2026-006", title: "Certified Advanced Java Full Stack", level: "Industry Professional",
-    img: "assets/img/cert-java.jpg", price: 6999, mrp: 12499, validity: 2, months: 24, enrolled: 1640, rating: 4.7, passRate: 93, cat: "Development",
+    img: "assets/img/cert/java.svg", price: 6999, mrp: 12499, validity: 2, months: 24, enrolled: 1640, rating: 4.7, passRate: 93, cat: "Development",
     summary: "Covers core Java, Spring Boot, REST APIs, databases and a modern frontend, assessed through a proctored exam.",
     skills: ["Java", "Spring Boot", "REST APIs", "SQL", "Microservices"],
     exam: { questions: 30, minutes: 90, pass: 60 },
@@ -278,7 +278,7 @@ SR.certifications = [
   },
   {
     id: "data-analytics", code: "DIC-DA-2026-007", title: "Certified Advanced Data Analytics", level: "Industry Professional",
-    img: "assets/img/cert-dm.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 2210, rating: 4.7, passRate: 94, tag: "New", cat: "Data",
+    img: "assets/img/cert/data-analytics.svg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 2210, rating: 4.7, passRate: 94, tag: "New", cat: "Data",
     summary: "Excel, SQL, Python and Power BI for business analysis, with case studies and a proctored exam.",
     skills: ["Excel", "SQL", "Python", "Power BI", "Storytelling"],
     exam: { questions: 25, minutes: 75, pass: 60 },
@@ -286,7 +286,7 @@ SR.certifications = [
   },
   {
     id: "cyber", code: "DIC-CS-2026-005", title: "Certified Advanced Cybersecurity", level: "Industry Professional",
-    img: "assets/img/cert-cyber.jpg", price: 7999, mrp: 14499, validity: 2, months: 24, enrolled: 1380, rating: 4.8, passRate: 90, tag: "In Demand", cat: "Security",
+    img: "assets/img/cert/cyber.svg", price: 7999, mrp: 14499, validity: 2, months: 24, enrolled: 1380, rating: 4.8, passRate: 90, tag: "In Demand", cat: "Security",
     summary: "Network security, threat analysis, ethical hacking fundamentals and incident response, assessed through a proctored exam.",
     skills: ["Network Security", "Threat Analysis", "Ethical Hacking", "SIEM", "Incident Response"],
     exam: { questions: 30, minutes: 90, pass: 65 },
@@ -294,7 +294,7 @@ SR.certifications = [
   },
   {
     id: "digital-marketing", code: "DIC-DM-2026-008", title: "Certified Advanced Digital Marketing", level: "Industry Professional",
-    img: "assets/img/cert-da.jpg", price: 5499, mrp: 9499, validity: 3, months: 36, enrolled: 1960, rating: 4.5, passRate: 93, cat: "Marketing",
+    img: "assets/img/cert/digital-marketing.svg", price: 5499, mrp: 9499, validity: 3, months: 36, enrolled: 1960, rating: 4.5, passRate: 93, cat: "Marketing",
     summary: "SEO, paid ads, social media, email and analytics. Proctored exam with case-based questions.",
     skills: ["SEO", "Google Ads", "Social Media", "Email Marketing", "Analytics"],
     exam: { questions: 25, minutes: 60, pass: 60 },
@@ -302,7 +302,7 @@ SR.certifications = [
   },
   {
     id: "cloud-arch", code: "DIC-CSAP-2026-010", title: "Certified Cloud Solutions Architect", level: "Professional",
-    img: "assets/img/cert-cloud.svg", price: 9999, mrp: 16999, validity: 3, months: 36, enrolled: 1184, rating: 4.9, passRate: 61, tag: "Hardest", cat: "Cloud",
+    img: "assets/img/cert/cloud-arch.svg", price: 9999, mrp: 16999, validity: 3, months: 36, enrolled: 1184, rating: 4.9, passRate: 61, tag: "Hardest", cat: "Cloud",
     summary: "Our toughest credential. A 40-question, scenario-based exam on designing secure, resilient, fast and cost-efficient cloud systems, scored on a 100–1000 scale.",
     skills: ["Cloud Architecture", "Networking & VPC", "Identity & Security", "High Availability", "Disaster Recovery", "Cost Optimisation"],
     exam: { questions: 40, minutes: 100, pass: 69, bank: "cloud", pro: true, scaled: { min: 100, max: 1000, pass: 720 }, retakeDays: 14,
