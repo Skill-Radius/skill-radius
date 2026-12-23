@@ -84,7 +84,7 @@ SR.catalog = function (cfg) {
     const pages = Math.max(1, Math.ceil(list.length / PER));
     state.page = Math.min(Math.max(1, state.page), pages);
     const shown = list.slice((state.page - 1) * PER, state.page * PER);
-    $("#grid").innerHTML = list.length ? shown.map(cfg.card).join("") : `
+    $("#grid").innerHTML = list.length ? shown.map(cfg.card).join("") + (cfg.filler && state.page === pages ? cfg.filler : "") : `
       <div class="no-results" style="grid-column:1/-1">
         <img src="assets/img/art-empty-mark.webp" alt="" width="280" height="280">
         <h3>${esc(cfg.empty.title)}</h3>
@@ -94,6 +94,7 @@ SR.catalog = function (cfg) {
     const pg = $("#pager");
     if (pg) pg.innerHTML = pages > 1 ? `<button class="prev" data-page="${state.page - 1}" aria-label="Previous page" ${state.page === 1 ? "disabled" : ""}>${icon("arrowl")}</button>${Array.from({ length: pages }, (_, i) => `<button data-page="${i + 1}" ${i + 1 === state.page ? 'aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button class="next" data-page="${state.page + 1}" aria-label="Next page" ${state.page === pages ? "disabled" : ""}>${icon("arrow")}</button>` : "";
     writeHash();
+    if (cfg.after) cfg.after(shown);
   }
 
   /* ---- Events ---- */

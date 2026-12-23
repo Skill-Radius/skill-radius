@@ -582,9 +582,10 @@
       <div class="b">
         <h3><a href="course.html#${c.id}">${esc(c.title)}</a></h3>
         <p>${esc(c.subtitle)}</p>
+        <div class="facts"><span>${icon("clock")}${c.hours} ${c.hours === 1 ? "hour" : "hours"}</span><span>${icon("award")}${esc(c.level)}</span></div>
         <div class="foot">
           ${c.reviews ? `<span class="rating">${SR.starRow(c.rating)}<span>${c.rating} (${c.reviews.toLocaleString("en-IN")})</span></span>` : `<span class="pill blue">New course</span>`}
-          ${mine ? `<a class="btn soft" href="learn.html#${c.id}">Continue</a>` : `<a class="btn" href="course.html#${c.id}">View course</a>`}
+          ${mine ? `<span class="price"><b>Enrolled</b></span><a class="btn soft" href="learn.html#${c.id}">Continue</a>` : `<span class="price"><b>${c.price ? inr(c.price) : "Free"}</b>${c.mrp ? `<s>${inr(c.mrp)}</s>` : ""}</span><a class="btn" href="course.html#${c.id}">View course</a>`}
         </div>
       </div>
     </article>`;

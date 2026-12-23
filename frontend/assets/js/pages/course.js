@@ -2,6 +2,13 @@
 (function () {
   const { $, esc, icon, inr, off, stars } = SR;
 
+  // A card taller than the screen follows the page until its last line shows, then stays put
+  const follow = () => { const c = $(".pcard"); if (c) c.style.top = Math.min(100, innerHeight - c.offsetHeight - 20) + "px"; };
+  addEventListener("resize", follow);
+  // Phones: the price bar appears once the main button has scrolled away
+  let io;
+  const watch = () => { if (io) io.disconnect(); const b = $(".pcard .buy"), bar = $("#buybar"); if (!b || !window.IntersectionObserver) return; io = new IntersectionObserver(([x]) => { const on = !x.isIntersecting && x.boundingClientRect.top < 0; bar.classList.toggle("on", on); document.body.classList.toggle("has-kbuy", on); }); io.observe(b); const im = $(".pcard > img"); if (im && !im.complete) im.addEventListener("load", follow); };
+
   function render() {
     const c = SR.course(SR.hashId());
     if (!c) { location.replace(location.hash.length > 1 ? "404.html" : "courses.html"); return; }
@@ -46,11 +53,11 @@
         <h1>${esc(c.title)}</h1>
         <p class="sub">${esc(c.subtitle)}</p>
         <section class="sec ov"><h2>Course Overview</h2>${c.overview.map(p => `<p>${esc(p)}</p>`).join("")}</section>
-        <section class="sec"><h2>This Course Includes</h2>
-          <ul class="inc">${[["schedule", `${c.hours} ${c.hours === 1 ? "hour" : "hours"} on-demand video`], ["description", `${c.articles} ${c.articles === 1 ? "article" : "articles"}`], ["download", `${c.resources} downloadable ${c.resources === 1 ? "resource" : "resources"}`], ["mobile", "Access on mobile and TV"], ["closed_caption", "Closed captions"], ["award_star", "Certificate of completion"]].map(([i, t]) => `<li>${fi(i)}${t}</li>`).join("")}</ul>
-        </section>
         <section class="sec"><h2>What You'll Learn</h2><p class="note">By the end of this course, you will be able to:</p>
           <ul class="out">${c.outcomes.map(o => `<li><i>${fi("check")}</i>${esc(o)}</li>`).join("")}</ul>
+        </section>
+        <section class="sec"><h2>This Course Includes</h2>
+          <ul class="inc">${[["schedule", `${c.hours} ${c.hours === 1 ? "hour" : "hours"} on-demand video`], ["description", `${c.articles} ${c.articles === 1 ? "article" : "articles"}`], ["download", `${c.resources} downloadable ${c.resources === 1 ? "resource" : "resources"}`], ["mobile", "Access on mobile and TV"], ["closed_caption", "Closed captions"], ["award_star", "Certificate of completion"]].map(([i, t]) => `<li>${fi(i)}${t}</li>`).join("")}</ul>
         </section>
         <section class="sec"><h2>Curriculum</h2><p class="note">${c.modules.length} modules · ${counts.video} videos · ${counts.notes} notes · ${counts.quiz} quizzes</p>
           <div class="acc" style="margin-top:16px">${c.modules.map((m, mi) => `
@@ -69,16 +76,6 @@
             <span class="avatar-i" style="background:${tr.color}">${SR.initials(tr.name)}</span>
             <div><h3>${esc(tr.name)}</h3><p class="small muted">${esc(tr.role)}</p><p style="margin-top:10px">${esc(tr.bio)}</p>${c.instructor !== "skillradius" ? `<a class="link small" href="instructor.html#${c.instructor}" style="display:inline-block;margin-top:8px">View profile →</a>` : ""}</div>
           </div>
-        </section>
-        ${revSec}
-        <section class="sec" id="course-faq"><h2>Frequently asked questions</h2>
-          <div class="acc faq" style="margin-top:16px">${SR.faqHTML([
-            ["How long do I have access?", "Once you enrol, the course stays in My Learning with lifetime access, including future updates to the lessons."],
-            ["Do I get a certificate?", `Yes. Finish every lesson and quiz and a certificate of completion is issued in your dashboard, with an ID anyone can check on the Verify page.`],
-            ["Can I learn on my phone?", "Yes. Lessons, notes and quizzes work in any modern browser on phone, tablet or laptop, and your progress syncs across devices."],
-            ["What if the course isn't right for me?", "You can request a full refund within 30 days of purchase if you've completed less than 30% of the course. See the Refund Policy for details."],
-            ["Who do I ask if I get stuck?", "Use the Q&A on each lesson, or raise a ticket from Help & support. Our team replies within one working day."]
-          ], false)}</div>
         </section>
       </article>
 
@@ -107,10 +104,27 @@
         </details>`).join("")}</div>
       </aside>
     </div>
-    <section class="in" style="display:block;margin-top:72px">
+    <section class="in kd-wide"><div class="kc">
+      <div class="kc-l"><span class="eyebrow">Your certificate</span><h2>Finish the course, keep the proof</h2><p>Complete every lesson and quiz to get this certificate with your name on it. Employers can check it by scanning the QR code.</p><ul class="kd-ticks"><li>${fi("check_circle")}Download it as a PDF</li><li>${fi("check_circle")}Share it on LinkedIn</li><li>${fi("check_circle")}Never expires</li></ul></div>
+      <div class="kc-r"><span class="kc-s" aria-hidden="true"></span><span class="kc-s" aria-hidden="true"></span><div class="kc-p">${SR.courseCert(c)}</div></div>
+    </div></section>
+    <div class="in kd-wide kd-two">${revSec}
+        <section class="sec" id="course-faq"><h2>Frequently asked questions</h2>
+          <div class="acc faq" style="margin-top:16px">${SR.faqHTML([
+            ["How long do I have access?", "Once you enrol, the course stays in My Learning with lifetime access, including future updates to the lessons."],
+            ["Do I get a certificate?", `Yes. Finish every lesson and quiz and a certificate of completion is issued in your dashboard, with an ID anyone can check on the Verify page.`],
+            ["Can I learn on my phone?", "Yes. Lessons, notes and quizzes work in any modern browser on phone, tablet or laptop, and your progress syncs across devices."],
+            ["What if the course isn't right for me?", "You can request a full refund within 30 days of purchase if you've completed less than 30% of the course. See the Refund Policy for details."],
+            ["Who do I ask if I get stuck?", "Use the Q&A on each lesson, or raise a ticket from Help & support. Our team replies within one working day."]
+          ], false)}</div>
+        </section>
+    </div>
+    <section class="in kd-wide">
       <h2 style="font-size:clamp(22px,1.62vw,28px);font-weight:600;color:#202020;margin-bottom:24px">You might also like</h2>
       <div class="grid-3" style="gap:24px">${related.map(SR.courseCard).join("")}</div>
-    </section>`;
+    </section>
+    <div class="kd-buy" id="buybar">${enrolled ? `<span><small>${prog.pct}% complete</small></span><a class="btn" href="learn.html#${c.id}">${prog.doneCount ? "Continue learning" : "Start learning"}</a>` : `<span><b>${c.price ? inr(c.price) : "Free"}</b>${c.mrp ? `<s>${inr(c.mrp)}</s>` : ""}</span><a class="btn" href="checkout.html#course/${c.id}">${c.price ? "Buy now" : "Enroll for free"}</a>`}</div>`;
+    follow(); watch();
 
     const w = $("#wish"); if (w) w.addEventListener("click", () => { const on = SR.toggleWish(c.id); SR.toast(on ? "Saved to your wishlist" : "Removed from wishlist"); const y = scrollY; render(); scrollTo(0, y); });
     const rf = $("#review-form");
