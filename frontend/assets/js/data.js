@@ -334,6 +334,17 @@ SR.faq = [
   ["Can I get a refund?", "Self-paced courses come with a 30-day money-back guarantee if you've completed less than 30% of the content. Trainings can be refunded up to 3 days before the batch starts. Email support@skillradius.in and refunds arrive in 7–10 business days."]
 ];
 
+// Who issues and signs certificates. Edit here once; every certificate updates.
+// sign: path to a transparent PNG/SVG of the real signature (null = name in a script font).
+SR.certIssuer = {
+  company: "SkillRadius",
+  verifyUrl: "https://skillradius.in/verify.html#",
+  signers: [
+    { name: "Dr. Rahul Sharma", short: "Rahul Sharma", role: "Director, SkillRadius Academy", sign: null },
+    { name: "Priya Singh", short: "Priya Singh", role: "Head of Certification Board", sign: null }
+  ]
+};
+
 // Demo certificate registry used by the Verify page
 SR.registry = {
   "CERT-SR-PD-2026-001": { name: "Satish Hebbal", program: "Certified Advanced Python Development", code: "DIC-PDI158", issued: "2026-10-16", valid: "2028-10-16", score: "80% · Distinction" },

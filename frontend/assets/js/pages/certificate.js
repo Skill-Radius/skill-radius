@@ -14,54 +14,78 @@
 
   const prog = mine && mine.kind === "Certification" ? SR.cert(mine.ref) : null;
   const course = mine && mine.kind === "Course" ? SR.course(mine.ref) : null;
-  const d = mine ? {
-    name: `${user.firstName} ${user.lastName || ""}`.trim(),
-    program: mine.title, level: prog ? `${prog.level} (${prog.code})` : "Course Completion",
-    issued: mine.issued, score: mine.score,
-    duration: prog ? `${prog.months} Months Program` : course ? `${course.hours} hours · ${course.modules.length} modules` : "",
-    skills: prog ? prog.skills : course ? course.outcomes.slice(0, 4).map(o => o.split(" ").slice(0, 3).join(" ")) : [],
-    valid: mine.validYears ? new Date(new Date(mine.issued).setFullYear(new Date(mine.issued).getFullYear() + mine.validYears)) : null,
-    kind: mine.kind
-  } : {
-    name: reg.name, program: reg.program, level: reg.code ? `Course Completion (${reg.code})` : "", issued: reg.issued, score: reg.score,
-    duration: "", skills: [], valid: reg.valid, kind: "Certificate"
+  const regCert = reg && !mine ? SR.certifications.find(c => c.code === reg.code) : null;
+  const isCert = mine ? mine.kind === "Certification" : !!regCert;
+  const p = prog || regCert;
+  const passed = (mine || reg).score || "";
+  const d = {
+    name: mine ? `${user.firstName} ${user.lastName || ""}`.trim() : reg.name,
+    program: mine ? mine.title : reg.program,
+    code: p ? p.code : reg && !mine ? reg.code : "",
+    level: p ? p.level : "",
+    issued: mine ? mine.issued : reg.issued,
+    score: /\d/.test(passed) ? passed : "",
+    duration: p ? `${p.months} months` : course ? `${course.hours} hours` : "",
+    skills: (p ? p.skills : course ? course.outcomes.map(o => o.split(" ").slice(0, 3).join(" ")) : []).slice(0, 4),
+    valid: mine ? (mine.validYears ? new Date(new Date(mine.issued).setFullYear(new Date(mine.issued).getFullYear() + mine.validYears)) : null) : reg.valid
   };
+  const issuer = SR.certIssuer;
+  const day = v => fmtDate(v, { day: "numeric", month: "short", year: "numeric" });
+  const facts = [["Issued on", day(d.issued)], d.score && ["Result", d.score], d.duration && ["Duration", d.duration], ["Valid until", d.valid ? day(d.valid) : "No expiry"]].filter(Boolean);
+  // Long names and titles step down in size so they never wrap badly or overflow
+  const fit = (t, max, room) => Math.min(max, room / Math.max(t.length, 1)).toFixed(2);
+  const qr = (() => {
+    const q = qrcode(0, "M"); q.addData(issuer.verifyUrl + encodeURIComponent(id)); q.make();
+    const n = q.getModuleCount(); let path = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += `M${c} ${r}h1v1h-1z`;
+    return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}" fill="#14287a"/></svg>`;
+  })();
+  const rings = (cx, cy, list, extra = "") => list.map(r => `<circle cx="${cx}" cy="${cy}" r="${r}" ${extra}/>`).join("");
+  const seal = `<svg class="cx-seal" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="cx-arc" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0"/></defs>
+      <path d="${Array.from({ length: 72 }, (_, i) => { const a = i / 72 * Math.PI * 2, r = i % 2 ? 94 : 99; return `${i ? "L" : "M"}${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#fff"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#3c5ac7" stroke-width="1.6"/>
+      <circle cx="100" cy="100" r="62" fill="#eef2ff" stroke="#3c5ac7" stroke-width="1.6"/>
+      <text font-size="15" font-weight="700" fill="#1a3ebe"><textPath href="#cx-arc" textLength="452" lengthAdjust="spacing">SKILLRADIUS • ${isCert ? "CERTIFIED PROFESSIONAL" : "COURSE COMPLETED"} • ${new Date(d.issued).getFullYear()} • </textPath></text>
+      <svg x="64" y="64" width="72" height="72" viewBox="0 0 51 51">${SR.logo().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
+    </svg>`;
   const fresh = mine && Date.now() - mine.issued < 2 * 864e5;
   document.title = `${d.program} · Certificate · SkillRadius`;
 
   $("#main").innerHTML = `
   <div class="wrap" style="max-width:1000px">
     ${user && mine ? `<ol class="crumbs"><li><a href="dashboard.html">My Learning</a></li><li><a href="dashboard.html#certificates">Certificates</a></li><li>${esc(id)}</li></ol>` : ""}
-    ${fresh ? `<div class="center congrats" style="margin-bottom:22px"><h1 style="font-size:clamp(22px,3vw,28px);font-weight:600">🎉 Congratulations! Your Certificate is Ready</h1><p class="muted" style="margin-top:6px">You have successfully ${prog ? `passed the ${esc(prog.title)} exam with ${esc(d.score.split(" ")[0])} score` : `completed ${esc(d.program)}`}.</p></div>` : ""}
+    ${fresh ? `<div class="center congrats" style="margin-bottom:22px"><h1 style="font-size:clamp(22px,3vw,28px);font-weight:600">🎉 Congratulations! Your Certificate is Ready</h1><p class="muted" style="margin-top:6px">You have successfully ${prog ? `passed the ${esc(prog.title)} exam with ${esc(passed.split(" ")[0])} score` : `completed ${esc(d.program)}`}.</p></div>` : ""}
 
-    <div class="cert-sheet" id="sheet" role="img" aria-label="Certificate for ${esc(d.name)}, ${esc(d.program)}">
-      <svg class="corner bl" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 100V20a80 80 0 0 1 80 80z" fill="url(#g-b)" opacity=".85"/><path d="M0 100V55l45 45z" fill="url(#g-a)"/></svg>
-      <svg class="corner tr" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 100V20a80 80 0 0 1 80 80z" fill="url(#g-b)" opacity=".85"/><path d="M0 100V55l45 45z" fill="url(#g-a)"/></svg>
-      <div class="frame"></div>
-      <div class="inner">
-        <div class="top"><span class="brand">${SR.logo()}<span>SkillRadius</span></span><span class="id">Certificate ID: ${esc(id)}</span></div>
-        <div class="certify">This is to certify that</div>
-        <div class="mid">
-          <div class="name">${esc(d.name)}</div>
-          <div class="line">has successfully completed the ${d.kind === "Certification" ? "program" : "course"} in</div>
-          <div class="program">${esc(d.program)}</div>
-          ${d.level ? `<div class="lvl">${esc(d.level)}</div>` : ""}
-          <div class="facts3">
-            <div><span>Completion Date</span><b>${fmtDate(d.issued, { day: "numeric", month: "long", year: "numeric" })}</b></div>
-            ${d.duration ? `<div><span>Duration</span><b>${esc(d.duration)}</b></div>` : ""}
-            <div><span>Score Achieved</span><b>${esc(d.score)}</b></div>
-            ${d.valid ? `<div><span>Valid Until</span><b>${fmtDate(d.valid, { day: "numeric", month: "short", year: "numeric" })}</b></div>` : ""}
-          </div>
-          ${d.skills.length ? `<div class="chips">${d.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
-        </div>
-        <div class="sigs">
-          <div class="sig" style="text-align:left"><span class="s">Rahul Sharma</span><b>Dr. Rahul Sharma</b>Director, SkillRadius Academy</div>
-          <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 0l8 14 12-12 2 18 18-6-6 18 18 2-12 12 14 8-14 8 12 12-18 2 6 18-18-6-2 18-12-12-8 14-8-14-12 12-2-18-18 6 6-18-18-2 12-12-14-8 14-8z" transform="translate(10 0) scale(.9)" fill="url(#g-b)"/><circle cx="50" cy="50" r="22" fill="#fff" opacity=".9"/><path d="M40 51l7 7 13-15" stroke="#3c59c8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="sig" style="text-align:right"><span class="s">Priya Singh</span><b>Priya Singh</b>Head of Certification Board</div>
-        </div>
+    <div class="cx-view" id="view"><div class="cx" id="sheet" role="img" aria-label="${isCert ? "Certification" : "Course completion"} certificate for ${esc(d.name)}, ${esc(d.program)}, ID ${esc(id)}">
+      <div class="cx-side">
+        <svg class="cx-art" viewBox="0 0 290 707" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="cx-bg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#4a68e0"/><stop offset=".5" stop-color="#2a48c4"/><stop offset="1" stop-color="#14287a"/></linearGradient></defs>
+          <path d="M0 0H290V707H0z" fill="url(#cx-bg)"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1">${rings(145, 330, [112, 136, 162, 190, 220, 252, 286, 322, 360, 400])}</g>
+          <path d="M290 0v96A96 96 0 0 1 194 0z" fill="#fff" fill-opacity=".12"/><path d="M0 707V600a107 107 0 0 1 107 107z" fill="#fff" fill-opacity=".08"/>
+        </svg>
+        <div class="cx-brand"><span>${SR.logo()}</span>SkillRadius</div>
+        ${seal}
+        <div class="cx-check"><div class="cx-qr">${qr}</div><div><b>Scan to verify</b><span>or visit skillradius.in/verify</span></div></div>
       </div>
-      <div class="foot"><span>Verify this certificate at skillradius.in/verify</span><span>Issued by SkillRadius Institute of Technology</span></div>
-    </div>
+      <div class="cx-main">
+        <svg class="cx-lines" viewBox="0 0 710 707" aria-hidden="true"><g fill="none" stroke="#3c5ac7" stroke-opacity=".12">${rings(710, 0, [70, 96, 122, 148, 174, 200, 226])}</g><path d="M710 0v52A52 52 0 0 1 658 0z" fill="#3c5ac7"/></svg>
+        <div class="cx-head"><small>${isCert ? "Professional certification" : "Course certificate"}</small><h2>${isCert ? "Certificate of Achievement" : "Certificate of Completion"}</h2></div>
+        <div class="cx-body">
+          <p>This is to certify that</p>
+          <div class="cx-name" style="font-size:${fit(d.name, 5.6, 104)}cqw">${esc(d.name)}</div>
+          <p>${isCert ? "has passed the certification exam and is awarded the title" : "has successfully completed the course"}</p>
+          <div class="cx-prog" style="font-size:${fit(d.program, 3.1, 108)}cqw">${esc(d.program)}</div>
+          ${d.level || d.code ? `<div class="cx-lvl">${[d.level, d.code].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+          ${d.skills.length ? `<div class="cx-skills">${d.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+        </div>
+        <dl class="cx-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <div class="cx-signs">${issuer.signers.map(g => `<div>${g.sign ? `<img src="${esc(g.sign)}" alt="">` : `<i>${esc(g.short)}</i>`}<b>${esc(g.name)}</b><span>${esc(g.role)}</span></div>`).join("")}</div>
+        <div class="cx-foot"><span>Certificate ID <b>${esc(id)}</b></span><span>Issued by ${esc(issuer.company)}</span></div>
+      </div>
+    </div></div>
+    <button class="cx-zoom no-print" id="zoom" type="button" aria-pressed="false">${icon("search")}<span>View larger</span></button>
 
     <div class="cert-actions no-print">
       <button class="btn" id="pdf">${icon("download")}Download PDF</button>
@@ -73,6 +97,10 @@
     <p class="tiny muted center no-print" style="margin-top:14px">Your certificate is permanently stored in your SkillRadius account and can be verified at skillradius.in/verify.</p>
   </div>`;
 
+  $("#zoom").addEventListener("click", e => {
+    const on = $("#view").classList.toggle("big"), b = e.currentTarget;
+    b.setAttribute("aria-pressed", on); b.querySelector("span").textContent = on ? "Fit to screen" : "View larger";
+  });
   $("#pdf").addEventListener("click", () => {
     // Opens the browser's print dialog; choose "Save as PDF". The print CSS prints only the certificate.
     try { window.print(); } catch { }
