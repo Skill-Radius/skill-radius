@@ -1,0 +1,47 @@
+/* Certification home (certifications.html): hero with the real certificate,
+   list heading, goal links and the certificate section. */
+.hx .in { width: auto; max-width: 1920px; margin-inline: clamp(16px, 11vw, 190px) 0; padding-block: 64px 72px; min-height: clamp(480px, 33.4vw, 640px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.hx .in > * { max-width: min(660px, 34vw); }
+.hx .in h1 { font-size: clamp(34px, 3.5vw, 60px); line-height: 1.1; letter-spacing: -.02em; }
+.hx .in .sub { margin-top: 14px; }
+.hx .in p { font-size: 17px; margin-top: 14px; }
+.hx-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hx-go .btn { height: 50px; padding: 0 22px; border-radius: 14px; font-size: 16px; }
+.hx-go .btn.ghost { background: #fff; }
+.hx-cert { position: absolute; z-index: 2; top: 50px; right: clamp(110px, 12.6vw, 240px); width: clamp(420px, 39vw, 720px); transform: rotate(-3deg); }
+.hx-cert .cx, .hx-paper .cx { border-radius: 8px; }
+.ch.hx .people { height: clamp(200px, 16.4vw, 300px); right: clamp(0px, 1.6vw, 40px); z-index: 3; }
+.ch.hx .people img { height: 100%; }
+.ch.hx .people img + img { margin-left: -5vw; display: block; }
+
+.hx-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; margin: 20px 0 20px; }
+.hx-title h2 { font-size: clamp(26px, 2.5vw, 40px); font-weight: 600; line-height: 1.15; color: var(--heading); }
+.c-list .hx-title .res { margin: 0; }
+.goals { flex-basis: 100%; display: grid; gap: 12px; }
+.goals > span { font-size: 15px; color: var(--ink-2); }
+.goals > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.goals a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 17px; border-radius: 30px; background: #fff; color: var(--primary); font-size: 15px; font-weight: 600; text-decoration: none; }
+.goals a:hover { background: var(--primary); color: #fff; }
+.goals a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+#grid .hx-more { display: none; }
+
+.cd-cert.cl-cert .r { min-height: 460px; }
+.hx-paper { position: relative; width: 100%; }
+.hx-ok { position: absolute; z-index: 2; right: -10px; top: -18px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px 8px 11px; border-radius: 30px; background: #dff5e7; color: #14693a; font-size: 15px; font-weight: 600; box-shadow: 0 10px 24px -10px rgba(20, 60, 40, .5); }
+.hx-ok svg { width: 18px; height: 18px; }
+
+@media (max-width: 1280px) { .ch.hx .people img + img { display: none; } }
+@media (max-width: 960px) {
+  .ch.hx .bursts { left: 100%; top: -14px; opacity: .55; }
+  .hx .in { min-height: 0; margin-inline: clamp(16px, 5vw, 48px); padding-block: 44px 0; } .hx .in > * { max-width: 620px; }
+  .hx-cert { position: relative; top: auto; right: auto; width: auto; max-width: 640px; transform: none; margin: 32px clamp(16px, 5vw, 48px) 40px; }
+  .cd-cert.cl-cert .r { min-height: 0; padding-block: 44px 40px; }
+}
+@media (max-width: 640px) {
+  .hx .in { margin-inline: 16px; padding-block: 34px 0; } .hx .in h1 { font-size: 34px; padding-right: 20px; } .hx .in p { font-size: 16px; }
+  .hx-go { width: 100%; } .hx-go .btn { flex: 1 1 100%; }
+  .hx-cert { margin: 26px 16px 30px; }
+  .hx-title { margin: 14px 0 16px; } .c-list .hx-title .res { margin: 0; }
+  #grid.cut .cert-card:nth-child(n+5) { display: none; } #grid .hx-more:not([hidden]) { display: flex; width: 100%; height: 50px; border-radius: 14px; font-size: 16px; }
+  .hx-ok { right: 8px; font-size: 14px; }
+}
