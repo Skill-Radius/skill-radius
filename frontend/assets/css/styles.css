@@ -1306,7 +1306,6 @@ html.qs-open { overflow: hidden; }
 .nav-top .chev { display: grid; color: var(--ink-3); transition: transform .25s; }
 .nav-top .chev svg { width: 13px; height: 13px; }
 .nav-item.open > .nav-top .chev { transform: rotate(180deg); color: var(--primary); }
-.nav-top[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); transform: translateX(-50%); }
 .nav-top { position: relative; }
 @media (max-width: 1366px) { .nav-top > svg:first-child { display: none; } }
 /* panel */
