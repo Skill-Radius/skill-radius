@@ -201,10 +201,17 @@
   /* ---------- Events, verify, FAQ ---------- */
   const ne = SR.events.filter(e => e.date > Date.now()).sort((a, b) => a.date - b.date)[0];
   if (ne) $("#next-event").textContent = `Next: ${ne.title} · ${new Date(ne.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}`;
-  $("#verify-form").addEventListener("submit", e => { e.preventDefault(); location.href = "verify.html#" + encodeURIComponent($("#cert-id").value.trim().toUpperCase()); });
+  const sampleId = "CERT-SR-PD-2026-001", sampleCert = SR.registry[sampleId];
+  $("#verify-form").addEventListener("submit", e => {
+    e.preventDefault(); const id = $("#cert-id").value.trim().toUpperCase(), m = $("#vb-m");
+    if (!id) { e.target.classList.add("bad"); m.classList.add("bad"); m.textContent = "Enter the ID printed on the certificate, such as " + sampleId + "."; $("#cert-id").focus(); return; }
+    location.href = "verify.html#" + encodeURIComponent(id);
+  });
+  $("#cert-id").addEventListener("input", () => { $("#verify-form").classList.remove("bad"); $("#vb-m").classList.remove("bad"); });
+  $("#vb-try").addEventListener("click", () => { location.href = "verify.html#" + sampleId; });
   $("#faq").innerHTML = SR.faqHTML(SR.faq);
   // Conic shapes on the verify band (same family as the Figma certificate banner)
-  $("#verify-band").insertAdjacentHTML("afterbegin", [[-60, -70, 220, 220, "50%"], [88, 60, 110, 160], [-40, 110, 120, 200]].map(([r, t, w, h, br = 0]) => `<span class="sh" aria-hidden="true" style="right:${r}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${br}"></span>`).join(""));
+  $("#vb-a").innerHTML = `<span class="sh"></span><span class="sh"></span><span class="sh"></span><div class="vb-c"><img src="assets/img/logo-full.svg" alt=""><span class="ok">${SR.icon("checkc")}Valid</span><small>This certifies that</small><b>${SR.esc(sampleCert.name)}</b><strong>${SR.esc(sampleCert.program)}</strong><div class="ft"><span>${sampleId}</span><span>Sample</span></div></div>`;
 
   // The Figma dashed lines converge on the hero buttons
   const placeLines = () => { const hero = $("#hero"), c = $(".h-cta"); if (!hero || !c) return; const h = hero.getBoundingClientRect(), s = c.getBoundingClientRect(); hero.style.setProperty("--ly", (s.top - h.top + s.height / 2) + "px"); };
