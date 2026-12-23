@@ -591,18 +591,16 @@
   };
   SR.certCard = (c) => `
     <article class="cert-card">
-      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="380" height="192">${c.tag ? `<span class="pill ${c.tag === "Trending" ? "hot" : "solid"}">${esc(c.tag)}</span>` : ""}</div>
+      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="380" height="192">${c.tag ? `<span class="pill ${c.tag === "Trending" ? "hot" : "solid"}">${esc(c.tag)}</span>` : ""}<a class="pv" href="certification.html#${c.id}#preview" aria-label="Watch the ${esc(c.title)} preview" title="Watch preview">${icon("playf")}</a></div>
       <div class="b">
         <div class="hd"><span class="code">${esc(c.card || c.code)}</span>
-        <h3><a href="certification.html#${c.id}">${esc(c.title)} ${esc(c.level)}</a></h3>
-        <p class="ex">${c.exam.questions}-question exam, ${c.exam.minutes} min</p></div>
-        <div class="meta"><a class="pv" href="certification.html#${c.id}#preview">${icon("smart")}Watch preview</a><span>${c.months} months access</span></div>
-        <div class="dates"><span>Created: ${esc(c.created || "Jan 2025")}</span><span>Updated: ${esc(c.updated || "Jan 2026")}</span></div>
+        <h3><a href="certification.html#${c.id}">${esc(c.title)} ${esc(c.level)}</a></h3></div>
+        <p class="sum">${esc(c.summary)}</p>
+        <ul class="facts"><li>${icon("quiz")}${c.exam.questions} questions</li><li>${icon("clock")}${c.exam.minutes} min exam</li><li>${icon("book")}${c.months} months access</li><li>${icon("shield")}Valid ${c.validity} years</li></ul>
         <div class="foot">
-          <span class="pill">${c.validity} Years validity</span>
           <div class="price"><s>${inr(c.mrp)}</s><b>${inr(c.price)}</b></div>
+          <a class="btn" href="certification.html#${c.id}" tabindex="-1">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View details"}</a>
         </div>
-        <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>
     </article>`;
   SR.trainingCard = (t) => {
