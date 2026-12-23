@@ -40,45 +40,15 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += `M${c} ${r}h1v1h-1z`;
     return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}" fill="#14287a"/></svg>`;
   })();
-  // Artwork, drawn on a 1000 x 707 sheet: engraved frame, scooped "radius" corners, rosette watermark
-  const art = (() => {
-    const W = 1000, H = 707, B = 30, R = 58;
-    const paper = (i, r) => `M${B + i + r} ${B + i}H${W - B - i - r}A${r} ${r} 0 0 0 ${W - B - i} ${B + i + r}V${H - B - i - r}A${r} ${r} 0 0 0 ${W - B - i - r} ${H - B - i}H${B + i + r}A${r} ${r} 0 0 0 ${B + i} ${H - B - i - r}V${B + i + r}A${r} ${r} 0 0 0 ${B + i + r} ${B + i}z`;
-    const wave = (from, to, mid, phase, vertical) => {
-      const n = Math.round((to - from) / 2), k = Math.round((to - from) / 26) * Math.PI * 2; let q = "";
-      for (let i = 0; i <= n; i++) { const t = i / n, u = (from + (to - from) * t).toFixed(1), v = (mid + 8.5 * Math.sin(k * t + phase)).toFixed(1); q += `${i ? "L" : "M"}${vertical ? v + " " + u : u + " " + v}`; }
-      return q;
-    };
-    let weave = "";
-    for (let i = 0; i < 6; i++) { const f = i * Math.PI / 3; weave += wave(B + R, W - B - R, B / 2, f) + wave(B + R, W - B - R, H - B / 2, f) + wave(B + R, H - B - R, B / 2, f, 1) + wave(B + R, H - B - R, W - B / 2, f, 1); }
-    const corner = [[B, B], [W - B, B], [B, H - B], [W - B, H - B]].map(([x, y]) => [10, 19, 28, 37, 46].map((r, i) => i ? `<circle cx="${x}" cy="${y}" r="${r}"/>` : `<circle cx="${x}" cy="${y}" r="10" fill="#bd9343" stroke="none"/><circle cx="${x}" cy="${y}" r="7.4" fill="#e9cf86" stroke="none"/>`).join("")).join("");
-    const rosette = Array.from({ length: 30 }, (_, i) => `<ellipse cx="500" cy="345" rx="262" ry="118" transform="rotate(${i * 6} 500 345)"/>`).join("");
-    return `<svg class="dp-art" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      <defs>
-        <linearGradient id="dp-navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a48c4"/><stop offset=".5" stop-color="#14287a"/><stop offset="1" stop-color="#2a48c4"/></linearGradient>
-        <linearGradient id="dp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7228"/><stop offset=".28" stop-color="#f0dc9c"/><stop offset=".5" stop-color="#bd9343"/><stop offset=".74" stop-color="#f7ebbd"/><stop offset="1" stop-color="#97702a"/></linearGradient>
-      </defs>
-      <path d="M0 0H${W}V${H}H0z" fill="url(#dp-navy)"/>
-      <path d="${weave}" fill="none" stroke="#c4d0ff" stroke-opacity=".55" stroke-width=".6"/>
-      <path d="${paper(0, R)}" fill="#fff"/>
-      <g fill="none" stroke="#3c5ac7" stroke-opacity=".085" stroke-width=".8">${rosette}</g>
-      <g fill="none" stroke="#c4d0ff" stroke-opacity=".6" stroke-width=".8">${corner}</g>
-      <path d="${paper(0, R)}" fill="none" stroke="url(#dp-gold)" stroke-width="2.4"/>
-      <path d="${paper(8, R)}" fill="none" stroke="#14287a" stroke-opacity=".45" stroke-width=".8"/>
+  const rings = (cx, cy, list, extra = "") => list.map(r => `<circle cx="${cx}" cy="${cy}" r="${r}" ${extra}/>`).join("");
+  const seal = `<svg class="cx-seal" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="cx-arc" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0"/></defs>
+      <path d="${Array.from({ length: 72 }, (_, i) => { const a = i / 72 * Math.PI * 2, r = i % 2 ? 94 : 99; return `${i ? "L" : "M"}${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#fff"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#3c5ac7" stroke-width="1.6"/>
+      <circle cx="100" cy="100" r="62" fill="#eef2ff" stroke="#3c5ac7" stroke-width="1.6"/>
+      <text font-size="15" font-weight="700" fill="#1a3ebe"><textPath href="#cx-arc" textLength="452" lengthAdjust="spacing">SKILLRADIUS • ${isCert ? "CERTIFIED PROFESSIONAL" : "COURSE COMPLETED"} • ${new Date(d.issued).getFullYear()} • </textPath></text>
+      <svg x="64" y="64" width="72" height="72" viewBox="0 0 51 51">${SR.logo().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
     </svg>`;
-  })();
-  const seal = `<svg class="dp-seal" viewBox="0 0 200 236" aria-hidden="true">
-      <defs><path id="dp-arc" d="M100 100m-69 0a69 69 0 1 1 138 0a69 69 0 1 1 -138 0"/></defs>
-      <path d="M58 150L40 232l28-16 18 20 16-78z" fill="#14287a"/><path d="M142 150l18 82-28-16-18 20-16-78z" fill="#2a48c4"/>
-      <path d="${Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2, r = i % 2 ? 93 : 99; return `${i ? "L" : "M"}${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="url(#dp-gold)"/>
-      <circle cx="100" cy="100" r="87" fill="none" stroke="#fff8dc" stroke-width="1.4"/>
-      <circle cx="100" cy="100" r="57" fill="url(#dp-navy)" stroke="#fff8dc" stroke-width="2"/>
-      <circle cx="100" cy="100" r="50" fill="none" stroke="#c4d0ff" stroke-opacity=".5" stroke-width=".8"/>
-      <text font-size="14" font-weight="700" fill="#14287a"><textPath href="#dp-arc" textLength="425" lengthAdjust="spacing">SKILLRADIUS • ${isCert ? "CERTIFIED PROFESSIONAL" : "COURSE COMPLETED"} • ${new Date(d.issued).getFullYear()} • </textPath></text>
-      <circle cx="100" cy="100" r="37" fill="#fff"/>
-      <svg x="77" y="77" width="46" height="46" viewBox="0 0 51 51">${SR.logo().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
-    </svg>`;
-  const sign = g => `<div class="dp-sign">${g.sign ? `<img src="${esc(g.sign)}" alt="">` : `<i>${esc(g.short)}</i>`}<b>${esc(g.name)}</b><span>${esc(g.role)}</span></div>`;
   const fresh = mine && Date.now() - mine.issued < 2 * 864e5;
   document.title = `${d.program} · Certificate · SkillRadius`;
 
@@ -87,26 +57,32 @@
     ${user && mine ? `<ol class="crumbs"><li><a href="dashboard.html">My Learning</a></li><li><a href="dashboard.html#certificates">Certificates</a></li><li>${esc(id)}</li></ol>` : ""}
     ${fresh ? `<div class="center congrats" style="margin-bottom:22px"><h1 style="font-size:clamp(22px,3vw,28px);font-weight:600">🎉 Congratulations! Your Certificate is Ready</h1><p class="muted" style="margin-top:6px">You have successfully ${prog ? `passed the ${esc(prog.title)} exam with ${esc(passed.split(" ")[0])} score` : `completed ${esc(d.program)}`}.</p></div>` : ""}
 
-    <div class="cx-view" id="view"><div class="dp" id="sheet" role="img" aria-label="${isCert ? "Certification" : "Course completion"} certificate for ${esc(d.name)}, ${esc(d.program)}, ID ${esc(id)}">
-      ${art}
-      <div class="dp-in">
-        <div class="dp-top">
-          <div class="dp-brand">${SR.logo()}<span>SkillRadius</span></div>
-          <div class="dp-check"><div><span>Scan to verify</span><b>${esc(id)}</b><span>skillradius.in/verify</span></div><div class="dp-qr">${qr}</div></div>
-        </div>
-        <div class="dp-mid">
-          <h2>${isCert ? "Certificate of Achievement" : "Certificate of Completion"}</h2>
+    <div class="cx-view" id="view"><div class="cx" id="sheet" role="img" aria-label="${isCert ? "Certification" : "Course completion"} certificate for ${esc(d.name)}, ${esc(d.program)}, ID ${esc(id)}">
+      <div class="cx-side">
+        <svg class="cx-art" viewBox="0 0 290 707" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="cx-bg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#4a68e0"/><stop offset=".5" stop-color="#2a48c4"/><stop offset="1" stop-color="#14287a"/></linearGradient></defs>
+          <path d="M0 0H290V707H0z" fill="url(#cx-bg)"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1">${rings(145, 330, [112, 136, 162, 190, 220, 252, 286, 322, 360, 400])}</g>
+          <path d="M290 0v96A96 96 0 0 1 194 0z" fill="#fff" fill-opacity=".12"/><path d="M0 707V600a107 107 0 0 1 107 107z" fill="#fff" fill-opacity=".08"/>
+        </svg>
+        <div class="cx-brand"><span>${SR.logo()}</span>SkillRadius</div>
+        ${seal}
+        <div class="cx-check"><div class="cx-qr">${qr}</div><div><b>Scan to verify</b><span>or visit skillradius.in/verify</span></div></div>
+      </div>
+      <div class="cx-main">
+        <svg class="cx-lines" viewBox="0 0 710 707" aria-hidden="true"><g fill="none" stroke="#3c5ac7" stroke-opacity=".12">${rings(710, 0, [70, 96, 122, 148, 174, 200, 226])}</g><path d="M710 0v52A52 52 0 0 1 658 0z" fill="#3c5ac7"/></svg>
+        <div class="cx-head"><small>${isCert ? "Professional certification" : "Course certificate"}</small><h2>${isCert ? "Certificate of Achievement" : "Certificate of Completion"}</h2></div>
+        <div class="cx-body">
           <p>This is to certify that</p>
-          <div class="dp-name" style="font-size:${fit(d.name, 6.9, 168)}cqw">${esc(d.name)}</div>
-          <svg class="dp-rule" viewBox="0 0 400 12" aria-hidden="true"><path d="M0 6h184M216 6h184" stroke="#bd9343" stroke-width="1"/><path d="M200 0l6 6-6 6-6-6z" fill="#bd9343"/></svg>
+          <div class="cx-name" style="font-size:${fit(d.name, 5.6, 104)}cqw">${esc(d.name)}</div>
           <p>${isCert ? "has passed the certification exam and is awarded the title" : "has successfully completed the course"}</p>
-          <div class="dp-prog" style="font-size:${fit(d.program, 2.9, 128)}cqw">${esc(d.program)}</div>
-          ${d.level || d.code ? `<div class="dp-lvl">${[d.level, d.code].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
-          ${d.skills.length ? `<div class="dp-skills">${d.skills.map(esc).join("<i></i>")}</div>` : ""}
-          <dl class="dp-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+          <div class="cx-prog" style="font-size:${fit(d.program, 3.1, 108)}cqw">${esc(d.program)}</div>
+          ${d.level || d.code ? `<div class="cx-lvl">${[d.level, d.code].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+          ${d.skills.length ? `<div class="cx-skills">${d.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
         </div>
-        <div class="dp-end">${sign(issuer.signers[0])}${seal}${sign(issuer.signers[1])}</div>
-        <div class="dp-foot">Issued by ${esc(issuer.company)}</div>
+        <dl class="cx-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <div class="cx-signs">${issuer.signers.map(g => `<div>${g.sign ? `<img src="${esc(g.sign)}" alt="">` : `<i>${esc(g.short)}</i>`}<b>${esc(g.name)}</b><span>${esc(g.role)}</span></div>`).join("")}</div>
+        <div class="cx-foot"><span>Certificate ID <b>${esc(id)}</b></span><span>Issued by ${esc(issuer.company)}</span></div>
       </div>
     </div></div>
     <button class="cx-zoom no-print" id="zoom" type="button" aria-pressed="false">${icon("search")}<span>View larger</span></button>
