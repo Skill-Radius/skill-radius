@@ -6,9 +6,13 @@
   const { $, $$, esc, icon, inr, pct } = SR;
   const fi = (n, a = "") => SR.ficon(n, a);
 
+  // Banner shapes measured in the Figma "CertBanner" (x in px of a 1728 frame, y relative to the banner)
+  const SHAPES = [[-51, -54, 280, 280, "50%", "from 135deg, #fff, #728aff 80%, #4e6cff"], [-51, 126, 93, 211], [-51, 33, 185, 186, "50%"], [298, 17, 138, 142],
+    [1527, -146, 138, 442], [1476, -44, 140, 140, "50%"], [1596, 75, 213, 484], [1689, 104, 233, 233, "50%", "from 135deg, #4e6cff, #728aff 20%, #fff"]];
+  const shapes = () => SHAPES.map(([x, y, w, h, r = "0", g]) => `<span class="sh" aria-hidden="true" style="left:${(x / 17.28).toFixed(2)}%;top:${y}px;width:${w}px;height:${h}px;border-radius:${r};${g ? `background:conic-gradient(${g})` : ""}"></span>`).join("");
+  // "The X Industry Professional is a premium…" or "… helps you validate…" depending on how the summary starts
+  const descOf = (c, suffix = "") => /^(A|An) /.test(c.summary) ? `The ${c.title} ${c.level}${suffix} is ${c.summary.charAt(0).toLowerCase() + c.summary.slice(1)}` : c.summary;
   const LESSONS = ["Concepts & walkthrough video", "Hands-on exercise", "Module notes", "Module quiz"];
-
-  let onScroll = () => {}; addEventListener("scroll", () => onScroll(), { passive: true });
 
   function render() {
     const [, id, spot] = location.hash.split("#"), c = SR.cert((id || "").split("/")[0]);  // #python#preview opens at the video
@@ -24,49 +28,38 @@
     const area = c.title.replace(/^Certified (Advanced )?/, "");
     const short = area.replace(/ Development$| Design$/, (m) => m);
 
-    const wait = c.exam.retakeDays;
-    const related = SR.publicCerts().filter(x => x.id !== c.id && !SR.isEnrolled("certs", x.id)).sort((x, y) => (y.cat === c.cat) - (x.cat === c.cat)).slice(0, 3);
-
-    const video = `data-video data-v-title="${esc(c.title)}" data-v-sub="Course preview · Industrial Certification in ${esc(area)}" data-v-poster="${c.img}" data-v-mins="3" data-v-src="${esc(c.video || "")}"`;
     const cta = enrolled
-      ? `<p class="en">Enrolled ${fi("check")}</p><p class="small muted">Certificate valid for ${c.validity} years from completion date${ready ? "" : ` · ${done}/${c.modules.length} modules complete`}</p>
+      ? `<div class="cd-enrolled"><b>Enrolled ${fi("check")}</b><span class="cd-note" style="margin:0">Certificate valid for ${c.validity} years from completion date${ready ? "" : ` · ${done}/${c.modules.length} modules complete`}</span></div>
          <div class="cd-btns">
-           ${ready ? `<a class="btn" href="exam-rules.html#${c.id}">Take Test</a>` : `<a class="btn" href="cert-notes.html#${c.id}/${done}" data-lock="1">Take Test</a>`}
-           <a class="btn qt" href="cert-notes.html#${c.id}/${Math.min(done, c.modules.length - 1)}">View Notes</a>
-           ${certificate ? `<a class="btn green" href="certificate.html#${certificate.id}">View Your Certificate</a>` : ""}
-           <button class="btn qt" type="button" ${video}>${icon("playf")}Watch preview</button></div>`
-      : `<div class="pr"><b>${inr(c.price)}</b><s>${inr(c.mrp)}</s></div>
-         <div class="cd-btns"><a class="btn" href="checkout.html#cert/${c.id}">Enroll now</a><button class="btn qt" type="button" ${video}>${icon("playf")}Watch preview</button></div>
-         <ul class="tk sm"><li>${icon("check")}7-day refund before your first attempt</li><li>${icon("check")}Free retakes${wait ? `, ${wait} days apart` : ""}</li><li>${icon("check")}Certificate with a unique ID</li></ul>`;
-    const FAQ = [
-      ["What happens if I fail the exam?", `You can retake it as many times as you need at no extra cost${wait ? `, with a ${wait}-day wait between attempts` : ""}. Your best score is the one that appears on your certificate.`],
-      ["Who is this certification for?", `Professionals and final-year students who want to prove ${c.skills.slice(0, 3).join(", ")} skills to employers.`],
-      ["How long do I have to finish?", `You get ${c.months} months of access to the study material and can sit the exam any time in that window.`],
-      ["How do employers verify my certificate?", "Every certificate has a unique ID. Employers enter it on our Verify page to see your name, program, score and validity."],
-      ["Can I get a refund?", "Yes. You can get a full refund within 7 days of purchase if you haven't attempted the proctored exam."],
-      ["Do I need a course first?", "No. Study notes and mock tests are included with every certification."]
-    ];
+           ${ready ? `<a class="btn" href="exam-rules.html#${c.id}">Take Test ${icon("arrow")}</a>`
+             : `<a class="btn" href="cert-notes.html#${c.id}/${done}" data-lock="1">Take Test ${icon("arrow")}</a>`}
+           <a class="btn ghost" href="cert-notes.html#${c.id}/${Math.min(done, c.modules.length - 1)}">View Notes ${fi("arrow_outward", 'style="width:16px;height:16px"')}</a>
+           ${certificate ? `<a class="btn green" href="certificate.html#${certificate.id}" style="width:auto;padding:0 26px">View Your Certificate ${icon("arrow")}</a>` : ""}
+         </div>`
+      : `<div class="cd-price"><s>${inr(c.mrp)}</s><b>${inr(c.price)}</b><span class="cd-pill">${c.validity} Years Validity</span></div>
+         <p class="cd-note">Certificate valid for ${c.validity} years from completion date</p>
+         <div class="cd-btns"><a class="btn" href="checkout.html#cert/${c.id}">Enroll Now ${icon("arrow")}</a><button class="btn ghost" type="button" id="to-syllabus">View Syllabus ${icon("arrow", 'style="transform:rotate(90deg)"')}</button></div>`;
 
     $("#main").innerHTML = `
-    <section class="hr dt"><div class="w">
-      <div class="t">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="certifications.html">Certifications</a><span>/</span>${esc(short)}</nav>
-        <h1>${esc(c.title)}</h1>
-        <p class="lv">${esc(c.level)} (${esc(c.code)})</p>
-        <p class="ld">${esc(c.summary)}</p>
-        <dl class="ft"><div><dt>exam questions</dt><dd>${c.exam.questions}</dd></div><div><dt>time limit</dt><dd>${c.exam.minutes} min</dd></div><div><dt>study access</dt><dd>${c.months} months</dd></div><div><dt>certificate valid</dt><dd>${c.validity} years</dd></div></dl>
-        <p class="nt">${c.enrolled ? `Rated ${c.rating} out of 5. ${c.enrolled.toLocaleString("en-IN")} learners enrolled. ` : ""}${c.passRate ? `${c.passRate}% pass rate.` : ""}<br>Updated ${esc(c.updated || "Jan 2026")}. First released ${esc(c.created || "Jan 2025")}.</p>
+    <section class="cd-hero">
+      <div class="in">
+        <div class="txt">
+          <nav class="cd-crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="certifications.html">Certifications</a><span>/</span>${esc(short)}</nav>
+          <span class="cd-eyebrow">Certification</span>
+          <h1>${esc(c.title)}</h1>
+          <p class="lvl">${esc(c.level)}  (${esc(c.code)})</p>
+          <p class="desc">${esc(descOf(c))}</p>
+          ${cta}
+          <p class="cd-badges">ISO CERTIFIED  ·  MSME REGISTERED  ·  GDPR COMPLIANT  ·  AI-PROCTORED</p>
+        </div>
+        <div class="cd-img"><img src="${c.img}" alt=""></div>
       </div>
-      <div class="side"><svg class="dash" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.7"/></svg>
-        <aside class="buy" aria-label="${enrolled ? "Your enrolment" : "Enrol"}"><img src="${c.img}" alt="" width="400" height="200"><div class="bb">${cta}</div></aside></div>
-    </div></section>
-
-    <div class="cd-bar"><div class="w">
-      <nav class="cd-tabs" aria-label="On this page">${[["syllabus", "Syllabus"], ["exam", "Exam"], ["included", "What you get"], ["certificate", "Certificate"], ["faq", "Questions"]].map(([k, t]) => `<button type="button" data-go="${k}">${t}</button>`).join("")}</nav>
-      ${enrolled ? "" : `<div class="cd-buy" id="buy"><b>${inr(c.price)}<s>${inr(c.mrp)}</s></b><a class="btn" href="checkout.html#cert/${c.id}">Enroll now</a></div>`}
+    </section>
+    <div class="cd-stats"><div class="in">
+      ${c.enrolled ? `<div><b>${c.enrolled.toLocaleString("en-IN")}</b><span>Students Enrolled</span></div><div><b>${c.rating} ★</b><span>Average Rating</span></div>` : `<div><b>${c.exam.questions}</b><span>Exam Questions</span></div><div><b>${c.validity} yrs</b><span>Certificate Validity</span></div>`}<div><b>${c.months}</b><span>Months Program</span></div><div><b>${c.passRate ? c.passRate + "%" : "New"}</b><span>${c.passRate ? "Pass Rate" : "Program"}</span></div>
     </div></div>
 
-    ${enrolled ? `<section class="cd-hub"><div class="w">
+    ${enrolled ? `<section class="cd-hub"><div class="in">
       <div class="hub-card">
         <div class="hh"><h2>Your study modules</h2><span class="cd-pill ${ready ? "ok" : ""}">${done}/${c.modules.length} complete</span></div>
         <div class="bar" style="margin:12px 0 16px"><span style="width:${pct(done, c.modules.length)}%"></span></div>
@@ -84,50 +77,101 @@
       </div>
     </div></section>` : ""}
 
-    <section class="sc sy" id="syllabus" data-sec><div class="w">
-      <div><h2>What you'll learn</h2><p class="bd2">${c.modules.length} modules and ${c.modules.length * LESSONS.length} lessons. Each module has a video, an exercise, notes and a quiz.</p>
-        <h3>Skills you'll prove</h3><ul class="chips">${c.skills.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-        <h3>Who it's for</h3><p class="bd2">Working professionals and final-year students who want employers to see proof of ${esc(c.skills.slice(0, 2).join(" and "))} skills.</p></div>
-      <div class="mods">${c.modules.map((m, i) => `<details><summary><span class="n"><span class="sr-only">Module </span>${i + 1}</span><span class="m">${esc(m)}</span><span class="q">${LESSONS.length} lessons</span>${fi("keyboard_arrow_down")}</summary>
+    <section class="cd-sec cd-prev"><div class="in">
+      <span class="k">Course Preview</span>
+      <h2>Get a glimpse of what you'll learn in this certification program.</h2>
+      <div class="cd-video"><img src="${c.img}" alt="">
+        <div class="t"><small>SkillRadius</small><h3>Industrial Certification in ${esc(area)} for Real-World Applications</h3><p>This comprehensive certification program equips you with advanced ${esc(c.skills[0])} skills.</p></div>
+        <button type="button" aria-label="Play the preview video" data-video data-v-title="${esc(c.title)}" data-v-sub="Course preview · Industrial Certification in ${esc(area)}" data-v-poster="${c.img}" data-v-mins="3" data-v-src="${esc(c.video || "")}">${fi("play_circle")}</button>
+      </div>
+    </div></section>
+
+    <section class="cd-sec cd-get"><div class="in">
+      <h2>What You'll Get</h2><p class="sub">Everything you need to succeed in your certification journey.</p>
+      <div class="tick3">${SR.certWhatYouGet.map(x => `<div><i>${fi("check")}</i>${esc(x.replace("{v}", c.validity))}</div>`).join("")}</div>
+    </div></section>
+
+    <section class="cd-sec cd-ben"><div class="in">
+      <h2>How It Benefits Your Career</h2><p class="sub">Unlock new opportunities and accelerate your professional growth.</p>
+      <div class="ben2">${SR.certBenefits.map(([ic, t]) => `<div><i>${fi(ic)}</i>${esc(t)}</div>`).join("")}</div>
+    </div></section>
+
+    <section class="cd-banner">
+      ${shapes()}
+      <div class="c">
+        <div class="trophy" aria-hidden="true">${fi("rewarded_ads")}</div>
+        <h2>${c.validity}-Year Valid Certificate</h2>
+        <p>Your certification is valid for ${c.validity} years from the date of completion. Each certificate comes with a unique ID for easy verification.</p>
+        <div class="chips">
+          <div><b>${fi("local_police")}Secure Verification</b><span>Unique ID for instant verification</span></div>
+          <div><b>${fi("captive_portal")}Globally Recognised</b><span>Accepted by employers worldwide</span></div>
+          <div><b>${fi("cards_stack")}Digital &amp; Print</b><span>Digital and printable formats</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cd-about"><div class="in">
+      <div>
+        <h2>About the Domain</h2>
+        <p class="lv">${esc(c.title)} ${esc(c.level)} (${esc(c.code)})</p>
+        <p class="p">${esc(descOf(c, " certification"))} This certification validates advanced expertise in ${esc(c.skills.slice(0, -1).join(", "))} and ${esc(c.skills[c.skills.length - 1])}.</p>
+        <p class="p" id="more-text" hidden>You'll study ${c.modules.length} modules over ${c.months} months at your own pace, practise with module quizzes and mock tests, then sit a ${c.exam.minutes}-minute proctored exam. Score ${c.exam.scaled ? c.exam.scaled.pass + " out of " + c.exam.scaled.max : c.exam.pass + "%"} or more to earn a certificate with a unique ID that employers can verify online.</p>
+        <button class="more" type="button" id="read-more" aria-expanded="false" aria-controls="more-text">Read More →</button>
+        <ul>
+          <li>High demand for certified professionals in the industry</li>
+          <li>Rapidly growing field with excellent career prospects</li>
+          <li>Competitive salaries for skilled professionals</li>
+          <li>Global recognition and career opportunities</li>
+          <li>Essential skills for modern technology landscape</li>
+        </ul>
+      </div>
+      <aside class="ind">
+        <h3>Industry Benefits</h3>
+        ${fi("business_center")}
+        <div class="g">
+          <div><b>Skill Validation</b><span>Validates professional expertise in domain</span>${fi("verified")}</div>
+          <div><b>Career Growth</b><span>Opens new professional opportunities</span>${fi("show_chart")}</div>
+          <div><b>Global Recognition</b><span>Recognised across the industry</span>${fi("captive_portal")}</div>
+          <div><b>Industry Trust</b><span>Trusted by leading employers</span>${fi("security")}</div>
+        </div>
+      </aside>
+    </div></section>
+
+    <section class="cd-sec cd-learn" id="syllabus"><div class="in">
+      <h2>What You'll Learn</h2><p class="sub">Explore the comprehensive curriculum designed to transform your skills and advance your career.</p>
+      <div class="tiles"><div><b>${c.modules.length}</b><span>Learning Modules</span></div><div><b>${c.modules.length * 4}</b><span>Total Lessons</span></div><div><b>3</b><span>Content Types</span></div></div>
+      <div class="mods">${c.modules.map((m, i) => `<details><summary>MODULE ${i + 1}:  ${esc(m)}${fi("keyboard_arrow_down")}</summary>
         <div class="body"><ul>${LESSONS.map((l, j) => `<li>${fi(j === 3 ? "quiz" : j === 2 ? "description" : j === 1 ? "edit" : "play_circle")}Lesson ${i + 1}.${j + 1} · ${esc(l)}</li>`).join("")}</ul></div></details>`).join("")}</div>
     </div></section>
 
-    <section class="sc so ex" id="exam" data-sec><div class="w"><h2>One exam, taken online</h2>
-      <dl class="fig"><div><dt>${c.exam.pro ? "Scenario-based questions" : "Multiple-choice questions"}</dt><dd>${c.exam.questions}</dd></div><div><dt>Time limit</dt><dd>${c.exam.minutes} min</dd></div><div><dt>Score to pass</dt><dd>${SR.passMark(c)}</dd></div><div><dt>${wait ? "Between free retakes" : "Unlimited retakes"}</dt><dd>${wait ? wait + " days" : "Free"}</dd></div></dl>
-      <p class="bd2">You take it online with webcam proctoring, any time within your ${c.months} months of access.</p><a class="tl" href="exam-rules.html#${c.id}">Read the exam rules</a>
+    <section class="cd-sec cd-extra"><div class="in">
+      <div class="ex-card"><h3>Exam format</h3><div class="exam4"><div><b>${c.exam.questions}</b><span>${c.exam.pro ? "Scenario-based questions" : "Multiple-choice questions"}</span></div><div><b>${c.exam.minutes} min</b><span>Time limit</span></div><div><b>${SR.passMark(c)}</b><span>Score to pass</span></div><div><b>${c.exam.retakeDays ? c.exam.retakeDays + "d" : "∞"}</b><span>${c.exam.retakeDays ? "Wait between attempts" : "Free retakes"}</span></div></div></div>
+      <div class="ex-card"><h3>Skills you'll prove</h3><div class="skills">${c.skills.map(x => `<span class="cd-pill">${esc(x)}</span>`).join("")}</div>
+        <h3 style="margin-top:22px">Who it's for</h3><p class="small muted">Working professionals and final-year students who want employers to see proof of ${esc(c.skills.slice(0, 2).join(" and "))} skills.</p></div>
     </div></section>
 
-    <section class="sc gt" id="included" data-sec><div class="w">
-      <div><h2>What you'll get</h2><ul class="ln">${SR.certWhatYouGet.map(x => `<li>${icon("check")}${esc(x.replace("{v}", c.validity))}</li>`).join("")}</ul></div>
-      <div><h2>How it helps your career</h2><ul class="ln">${SR.certBenefits.map(([, t]) => `<li>${icon("check")}${esc(t)}</li>`).join("")}</ul></div>
+    <section class="cd-sec cd-faq"><div class="in" style="max-width:900px">
+      <h2>Frequently asked questions</h2>
+      <div class="acc faq" style="margin-top:24px;text-align:left">${SR.faqHTML([
+        ["Who is this certification for?", `Professionals and final-year students who want to prove ${c.skills.slice(0, 3).join(", ")} skills to employers.`],
+        ["How long do I have to finish?", `You get ${c.months} months of access to the study material and can sit the exam any time in that window.`],
+        ["What happens if I fail the exam?", `You can retake it as many times as you need at no extra cost${c.exam.retakeDays ? `, with a ${c.exam.retakeDays}-day wait between attempts` : ""}. Your best score is the one that appears on your certificate.`],
+        ["How do employers verify my certificate?", "Every certificate has a unique ID. Employers enter it on our Verify page to see your name, program, score and validity."],
+        ["Can I get a refund?", "Yes. You can get a full refund within 7 days of purchase if you haven't attempted the proctored exam."]
+      ])}</div>
     </div></section>
 
-    <section class="ck so" id="certificate" data-sec><div class="w">
-    <div class="cv"><svg viewBox="0 0 610 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150a150 150 0 0 1-150 150z" fill="#7693ff"/><path d="M610 470H460a150 150 0 0 1 150-150z" fill="#3c5ac7"/><path d="M460 470a150 150 0 0 0-150-150v150z" fill="#c9d5ff"/><circle cx="575" cy="35" r="75" fill="#c9d5ff"/></svg><div class="cf"><svg class="cnr" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 0h60v60a60 60 0 0 1-60-60z" fill="#3c5ac7"/><path d="M0 0h60v60A60 60 0 0 1 0 0z" fill="#c9d5ff"/><path d="M60 60h60v60a60 60 0 0 1-60-60z" fill="#7693ff"/></svg><img src="assets/img/logo-full.svg" alt="SkillRadius"><small>This certifies that</small><b>Your name</b><strong>${esc(c.title)}</strong><dl><div><dt>Certificate ID</dt><dd>Sample</dd></div><div><dt>Valid for</dt><dd>${c.validity} years</dd></div></dl></div></div>
-    <div><h2>A certificate anyone can check</h2><p class="ld">Every certificate has its own ID. An employer types it in and sees your name, program, score and validity.</p>
-      <form class="pill-form" id="vf" novalidate><input id="vi" aria-label="Certificate ID" placeholder="Certificate ID" autocomplete="off" autocapitalize="characters"><button class="btn" type="submit">Check</button></form><p class="vm" id="vm" role="status"></p>
-      <a class="tl" href="certificate.html#CERT-SR-PD-2026-001">See a sample certificate</a></div>
-  </div></section>
+    ${enrolled ? "" : `<section class="s-cta cd-cta">
+      <img class="arc" src="assets/img/deco/cta-arc.svg" alt="" aria-hidden="true">
+      <div class="in"><h2>Ready to get <span class="hl">certified?</span></h2><p>${inr(c.price)} · ${c.months} months access · ${c.exam.retakeDays ? "Retake after " + c.exam.retakeDays + " days" : "Unlimited exam attempts"}</p>
+      <div class="cta-btns"><a class="btn" href="checkout.html#cert/${c.id}">Enroll Now</a><a class="btn ghost" href="certifications.html">Compare certifications</a></div></div>
+    </section>`}`;
 
-    <section class="sc gk" id="faq" data-sec><div class="w"><h2>Good to know</h2><dl class="qa">${FAQ.map(([q, x]) => `<div><dt>${esc(q)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl></div></section>
-
-    ${related.length ? `<section class="sc ot"><div class="w"><div class="hd2"><h2>Other certifications</h2><a class="tl" href="certifications.html">See all certifications</a></div><div class="cg">${related.map(x => SR.certCard(x)).join("")}</div></div></section>` : ""}
-
-    ${enrolled ? "" : `<section class="cz"><svg viewBox="0 0 215 430" aria-hidden="true"><path d="M0 430V215a215 215 0 0 1 215 215z" fill="#1a3ebe"/><path d="M0 0h215a215 215 0 0 1-215 215z" fill="#7693ff"/></svg><svg viewBox="0 0 215 430" aria-hidden="true"><path d="M215 0v215A215 215 0 0 1 0 0z" fill="#1a3ebe"/><path d="M215 430H0a215 215 0 0 1 215-215z" fill="#7693ff"/></svg><div class="c"><h2>Ready to get certified?</h2><p>${c.months} months of access and free retakes${wait ? `, ${wait} days apart` : ""}.</p><div class="cta-btns"><a class="btn" href="checkout.html#cert/${c.id}">Enroll now</a><a class="btn gh" href="compare.html#${[c.id, ...related.slice(0, 1).map(x => x.id)].join(",")}">Compare certifications</a></div></div></section>`}`;
-
-    const go = (k) => $("#" + k).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    $$("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
-    // Tabs follow the scroll. The buy button shows once the one in the header has gone, and hides again near the last one
-    const secs = $$("[data-sec]"), buy = $("#buy"), top = $(".cd-btns"), last = $(".cz .cta-btns");
-    onScroll = () => {
-      const line = $(".cd-bar").getBoundingClientRect().bottom + 60; let cur = null; secs.forEach(x => { if (x.getBoundingClientRect().top <= line) cur = x.id; });
-      $$("[data-go]").forEach(b => { const on = b.dataset.go === cur; if ((b.getAttribute("aria-current") === "true") === on) return; b.setAttribute("aria-current", String(on)); if (on) { const n = b.parentElement; n.scrollLeft = b.offsetLeft - n.offsetLeft - 40; } });
-      if (buy) { const t = top.getBoundingClientRect(), show = (t.bottom < 0 || t.top > innerHeight) && last.getBoundingClientRect().top > innerHeight - 40; buy.classList.toggle("show", show); document.body.classList.toggle("has-buy", show); }
-    };
-    onScroll(); if (spot === "preview") $("[data-video]").focus();
-    $("#vf").addEventListener("submit", e => { e.preventDefault(); const v = $("#vi").value.trim().toUpperCase(); if (!v) { $("#vm").textContent = "Enter the ID printed on the certificate."; $("#vi").focus(); return; } location.href = "verify.html#" + encodeURIComponent(v); });
+    if (spot === "preview") requestAnimationFrame(() => $(".cd-prev").scrollIntoView());
+    const ts = $("#to-syllabus"); if (ts) ts.addEventListener("click", () => { $("#syllabus").scrollIntoView({ behavior: "smooth" }); });
+    const rm = $("#read-more"); rm.addEventListener("click", () => { const t = $("#more-text"), open = t.hidden; t.hidden = !open; rm.textContent = open ? "Read Less ←" : "Read More →"; rm.setAttribute("aria-expanded", String(open)); });
     const lock = $("[data-lock]"); if (lock) lock.addEventListener("click", () => SR.toast(`Finish all ${c.modules.length} modules in the notes to unlock the test. You're on module ${done + 1}.`));
   }
-  addEventListener("hashchange", () => { scrollTo(0, 0); render(); });
+  addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
   render();
 })();
