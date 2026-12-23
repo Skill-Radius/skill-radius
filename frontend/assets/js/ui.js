@@ -606,21 +606,28 @@
         <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>
     </article>`;
+  // A batch's picture: its start date, drawn in the brand's radius rings
+  const COVERS = { Development: ["#3c5ac7", "#14287a", "widgets"], Data: ["#1f7fae", "#0d3f66", "bar_chart_4_bars"], Design: ["#7259d6", "#35217f", "frame_inspect"], Creative: ["#0f8a83", "#0a4a50", "smart_display"] };
+  SR.batchCover = (t) => {
+    const [c1, c2, ic] = COVERS[t.cat] || COVERS.Development, d = new Date(t.start + "T00:00:00");
+    return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[46, 64, 84, 106, 130, 156, 184, 214].map((r, i) => `<circle cx="312" cy="85" r="${r}" stroke-opacity="${(.34 - i * .037).toFixed(3)}"/>`).join("")}</g><circle cx="312" cy="85" r="46" fill="#fff" fill-opacity=".14"/></svg>
+      <span class="bcov-d"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "long" })}<small>${d.toLocaleDateString("en-IN", { weekday: "long" })}</small></span></span><span class="bcov-i">${SR.ficon(ic)}</span></span>`;
+  };
   SR.trainingCard = (t) => {
     const tr = SR.trainer(t.trainer), left = t.seats - t.taken;
     return `
     <article class="tr-card">
+      ${SR.batchCover(t)}
       <div class="top"><span class="pill blue">${t.mode === "online" ? "Live online" : "In-person · " + esc(t.batch.replace(" Studio", ""))}</span>${left <= 5 ? `<span class="pill red">Only ${left} seats left</span>` : `<span class="pill green">Enrolling now</span>`}</div>
       <h3><a href="training.html#${t.id}">${esc(t.title)}</a></h3>
       <dl>
-        <dt>${icon("cal")}Starts</dt><dd>${fmtDate(t.start)}${t.weeks ? ` · ${t.weeks} weeks` : " · 2 days"}</dd>
-        <dt>${icon("clock")}Schedule</dt><dd>${esc(t.days)} · ${esc(t.time)}</dd>
-        <dt>${icon("tag")}Fee</dt><dd><b style="font-weight:600">${inr(t.price)}</b> <s class="tiny" style="color:var(--ink-3)">${inr(t.mrp)}</s></dd>
+        <dt>${icon("cal")}Starts</dt><dd>${fmtDate(t.start)}${t.weeks ? `, for ${t.weeks} weeks` : ", for 2 days"}</dd>
+        <dt>${icon("clock")}Schedule</dt><dd>${esc(t.days)}, ${esc(t.time)}</dd>
       </dl>
       ${SR.countdownHTML ? SR.countdownHTML(t) : ""}
       <div class="seats">${t.taken} of ${t.seats} seats filled<div class="bar"><span style="width:${pct(t.taken, t.seats)}%"></span></div></div>
       <div class="trainer"><span class="avatar-i" style="background:${tr.color}">${initials(tr.name)}</span><div><b>${esc(tr.name)}</b><span>${esc(tr.role)}</span></div></div>
-      <a class="btn ${left <= 5 ? "" : "ghost"}" href="training.html#${t.id}">${SR.isEnrolled("trainings", t.id) ? "View batch" : "Reserve a seat"}</a>
+      <div class="end"><span class="price"><s>${inr(t.mrp)}</s><b>${inr(t.price)}</b></span><a class="btn" href="training.html#${t.id}">${SR.isEnrolled("trainings", t.id) ? "View batch" : "Reserve a seat"}</a></div>
     </article>`;
   };
 
