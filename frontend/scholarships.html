@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scholarships · SkillRadius</title>
 <meta name="description" content="Scholarships and discounts for students, women in tech, defence families and top performers.">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
 <meta name="sr-page" content="scholarships">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta property="og:title" content="Scholarships · SkillRadius">
@@ -54,7 +55,7 @@
     <div class="top"><span class="ic">${icon(s.icon)}</span><div class="amt"><b>${pct ? pct + "<i>%</i>" : esc(s.amount)}</b><span>${/Up to/.test(s.amount) ? "up to · off" : "off"}</span></div></div>
     <h3>${esc(s.title)}</h3>
     <dl><div><dt>Who</dt><dd>${esc(s.who)}</dd></div><div><dt>How</dt><dd>${esc(s.how)}</dd></div></dl>
-    <div class="ft"><span>${icon("users")}Seats: <b>${esc(s.seats)}</b></span><a class="btn sm" href="#apply" data-pick="${s.id}">Apply ${icon("arrow")}</a></div></article>`; }).join("");
+    <div class="ft"><span>${icon("users")}Seats: <b>${esc(s.seats)}</b></span>${s.id === "merit" ? `<a class="btn sm" href="aptitude.html">Take the test ${icon("arrow")}</a>` : `<a class="btn sm" href="#apply" data-pick="${s.id}">Apply ${icon("arrow")}</a>`}</div></article>`; }).join("");
   $("#s-type").innerHTML += SR.scholarships.map(s => `<option value="${s.id}">${esc(s.title)} (${esc(s.amount)})</option>`).join("");
   $("#s-goal").innerHTML += [...SR.paths.map(p => `Learning path: ${p.title}`), ...SR.certifications.map(c => `Certification: ${c.title}`), ...SR.openTrainings().map(t => `Training: ${t.title}`)].map(x => `<option>${esc(x)}</option>`).join("");
   document.querySelectorAll("[data-pick]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); $("#s-type").value = a.dataset.pick; $("#apply").scrollIntoView({ behavior: "smooth" }); }));

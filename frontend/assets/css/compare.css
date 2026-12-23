@@ -1,0 +1,44 @@
+/* Compare certifications — a column per program, a band per attribute.
+   On phones the attribute name moves above its values, so nothing scrolls sideways. */
+.cp { --n: 3; --lab: 190px; border: 1px solid var(--primary-line); border-radius: 22px; background: #fff; box-shadow: var(--shadow); position: relative; z-index: 1; }
+.cp-row { display: grid; grid-template-columns: var(--lab) repeat(var(--n), minmax(0, 1fr)); }
+.cp-row > * { padding: 16px 22px; min-width: 0; }
+.cp-row > * + * { border-left: 1px solid var(--line); }
+.cp-row + .cp-row { border-top: 1px solid var(--line); }
+.cp-row > .l { color: var(--ink-2); font-size: 14.5px; font-weight: 500; }
+.cp-row > .v { font-size: 15.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cp-row .v b { font-weight: 600; }
+.cp-row .v s { color: var(--ink-3); font-size: 13.5px; margin-left: 6px; }
+.cp-row .v .best { display: inline-flex; margin-left: 8px; vertical-align: 1px; }
+.cp-row .v ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-row .v li { font-size: 13px; padding: 4px 10px; border-radius: 34px; background: var(--primary-soft); color: var(--ink-2); }
+.cp-row .v li.both { background: var(--tint); color: var(--brand); font-weight: 600; }
+.cp-row.same > .v { color: var(--ink-3); }
+.cp-top > * { padding: 22px; }
+.cp-top .l { display: grid; align-content: end; gap: 12px; }
+.cp-prog { display: grid; gap: 12px; align-content: start; }
+.cp-prog .im { position: relative; }
+.cp-prog img { width: 100%; aspect-ratio: 2/1; object-fit: cover; border-radius: 12px; display: block; }
+.cp-prog .rm { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.cp-prog .rm:hover { color: var(--danger); } .cp-prog .rm svg { width: 16px; height: 16px; }
+.cp-prog h2 { font-size: 18px; font-weight: 600; line-height: 1.28; color: var(--heading); }
+.cp-prog select, .cp-add select { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 0 10px; font: inherit; font-size: 14px; color: var(--ink); }
+.cp-add { display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; color: var(--ink-2); font-size: 14.5px; background: var(--primary-softer); }
+.cp-add .pl { width: 52px; height: 52px; border-radius: 50%; border: 1.5px dashed var(--accent); color: var(--primary); display: grid; place-items: center; }
+.cp-add .pl svg { width: 22px; height: 22px; }
+.cp-top .cp-add { border-top-right-radius: 21px; }
+.cp-tools { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 16px; font-size: 14.5px; color: var(--ink-2); }
+.cp-tools label { display: inline-flex; gap: 9px; align-items: center; cursor: pointer; min-height: 40px; }
+.cp-tools input { width: 18px; height: 18px; accent-color: var(--primary); }
+.cp-foot .btn { width: 100%; }
+@media (max-width: 860px) {
+  .cp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .cp-row > * { padding: 12px 14px; }
+  .cp-row > .l { grid-column: 1 / -1; padding: 9px 14px; font-size: 13px; background: var(--primary-softer); }
+  .cp-row > .l + * { border-left: 0; }
+  .cp-top > .l, .cp-foot > .l { display: none; }
+  .cp-top > .l + * { border-left: 0; }
+  .cp-prog h2 { font-size: 15.5px; }
+  .cp-row .v .best { margin: 6px 0 0; display: flex; width: max-content; }
+  .cp-row .v s { display: block; margin: 2px 0 0; }
+}

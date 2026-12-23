@@ -6,6 +6,7 @@
 <title>Checkout · SkillRadius</title>
 <meta name="description" content="Secure checkout for SkillRadius courses, live trainings and certifications, with a GST invoice.">
 <meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
 <meta name="sr-page" content="checkout">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +37,20 @@
   .success .tick svg { width: 40px; height: 40px; }
   .success h1 { font-size: 32px; font-weight: 600; }
   .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .pay-state { max-width: 640px; margin: 0 auto; padding: clamp(28px, 5vw, 48px); display: grid; gap: 22px; justify-items: center; text-align: center; }
+  .pay-state h1 { font-size: clamp(25px, 2.6vw, 32px); font-weight: 600; outline: 0; margin-bottom: 10px; }
+  .pay-state .tick { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; }
+  .pay-state .tick svg { width: 36px; height: 36px; }
+  .pay-state .tick.bad { background: #ffe6e5; color: var(--danger); } .pay-state .tick.wait { background: var(--warn-soft); color: var(--warn-ink); }
+  .ps-why { width: 100%; text-align: left; border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 12px; } .ps-why h2 { font-size: 16px; font-weight: 600; }
+  .ps-steps { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 380px; text-align: left; }
+  .ps-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 20px; color: var(--ink-3); }
+  .ps-steps li:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+  .ps-steps li.ok::before { background: var(--primary) !important; }
+  .ps-steps span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; background: #fff; } .ps-steps svg { width: 16px; height: 16px; }
+  .ps-steps .ok span { background: var(--primary); border-color: var(--primary); color: #fff; } .ps-steps .now span { border-color: var(--warn); color: var(--warn-ink); }
+  .ps-steps b { display: block; font-weight: 600; font-size: 15.5px; } .ps-steps .ok b, .ps-steps .now b { color: var(--ink); } .ps-steps small { font-size: 13.5px; }
+  @media (max-width: 520px) { .pay-state .btn-row, .pay-state .btn-row .btn { width: 100%; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 960px) { .co { grid-template-columns: minmax(0, 1fr); } .summary { position: static; order: -1; } }
   @media (max-width: 640px) { .pay-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -50,6 +50,11 @@
       </section>
 
       <section class="card stack">
+        <div class="card-head" style="margin:0"><h2>Public Profile</h2></div>
+        <div class="setting"><div><h3>Show employers what you've earned</h3><p>One link with your verified certificates, skills and projects. You choose what appears.</p></div><a class="btn plain sm" href="learner.html">Open profile</a></div>
+      </section>
+
+      <section class="card stack" id="notifications" style="scroll-margin-top:100px">
         <div class="card-head" style="margin:0"><h2>Notifications</h2></div>
         ${[["course", "Course updates", "New lessons and replies to your questions"], ["live", "Live session reminders", "Email and SMS 30 minutes before each session"], ["digest", "Weekly progress digest", "Your learning hours and streak every Monday"], ["offers", "Offers & new programs", "Occasional discounts and new certifications"]]
           .map(([k, t, d]) => `<div class="setting" style="background:#fff;border:1px solid var(--line)"><div><h3 style="color:var(--ink)">${t}</h3><p>${d}</p></div><span class="switch"><input type="checkbox" data-pref="${k}" ${prefs[k] ? "checked" : ""} aria-label="${t}"><span></span></span></div>`).join("")}
@@ -142,4 +147,5 @@
     }));
   }
   render();
+  if (location.hash === "#notifications") $("#notifications").scrollIntoView();
 })();

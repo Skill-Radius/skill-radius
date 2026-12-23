@@ -17,6 +17,7 @@
   const fmtTime = (d) => new Date(d).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
   const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
   const dayLabel = (d) => { const t = new Date(NOW); if (sameDay(d, t)) return "Today"; t.setDate(t.getDate() + 1); if (sameDay(d, t)) return "Tomorrow"; return fmtDate(d, { weekday: "short", day: "numeric", month: "short" }); };
+  const dayWord = (d) => dayLabel(d).replace(/^To(day|morrow)$/, "to$1");   // mid-sentence
   const rel = (d) => { const m = Math.round((NOW - d) / 60000); if (m < 0) return "soon"; if (m < 60) return m <= 1 ? "just now" : `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; const dd = Math.round(h / 24); return dd === 1 ? "yesterday" : `${dd} days ago`; };
 
   /* =====================================================================
@@ -94,9 +95,9 @@
 
   const read = new Set(SR.store.get("notifRead", []) || []);
   const notifications = [
-    nextLive && (nextLive.start - NOW) < 3 * DAY && { id: "live-" + nextLive.t.id + nextLive.index, icon: "live", color: "#e2445c", text: `${nextLive.t.title}: ${nextLive.topic} starts ${dayLabel(nextLive.start).toLowerCase()} at ${fmtTime(nextLive.start)}.`, when: new Date(NOW - 5 * 60000), href: "#trainings" },
+    nextLive && (nextLive.start - NOW) < 3 * DAY && { id: "live-" + nextLive.t.id + nextLive.index, icon: "live", color: "#e2445c", text: `${nextLive.t.title}: ${nextLive.topic} starts ${dayWord(nextLive.start)} at ${fmtTime(nextLive.start)}.`, when: new Date(NOW - 5 * 60000), href: "#trainings" },
     certificates[0] && { id: "cert-" + certificates[0].id, icon: "award", color: "#3461ff", text: `Your certificate ${certificates[0].id} has been issued.`, when: new Date(certificates[0].issued), href: "certificate.html#" + certificates[0].id },
-    ...trainings.filter(t => t.assignment).map(t => ({ id: "asg-" + t.id, icon: "notes", color: "#e59a1a", text: `Assignment “${t.assignment.title}” is due ${dayLabel(t.assignment.due).toLowerCase()}.`, when: new Date(NOW - DAY), href: "#trainings" })),
+    ...trainings.filter(t => t.assignment).map(t => ({ id: "asg-" + t.id, icon: "notes", color: "#e59a1a", text: `Assignment “${t.assignment.title}” is due ${dayWord(t.assignment.due)}.`, when: new Date(NOW - DAY), href: "#trainings" })),
     activeTrainings[0] && { id: "rev-" + activeTrainings[0].id, icon: "check", color: "#3fb877", text: `${activeTrainings[0].trainer.name} reviewed your last exercise: 9/10.`, when: new Date(NOW - 2 * DAY), href: "#trainings" },
     !courses.length && { id: "welcome", icon: "compass", color: "#3c59c8", text: "Welcome to SkillRadius! Pick your first course to get started.", when: NOW, href: "courses.html" }
   ].filter(Boolean);
@@ -114,6 +115,7 @@
     { id: "trainings", label: "Trainings", icon: "training", count: trainings.length },
     { id: "certifications", label: "Certifications", icon: "cert", count: certifications.length },
     { id: "certificates", label: "Certificates", icon: "file", count: certificates.length },
+    { id: "calendar", label: "Calendar", icon: "cal" },
     { id: "orders", label: "Orders", icon: "card" },
     { id: "wishlist", label: "Wishlist", icon: "heart", count: SR.wishlist().length }
   ];
@@ -136,6 +138,11 @@
     <div class="who"><b>${esc(user.firstName + " " + (user.lastName || ""))}</b><span>${esc(user.email)}</span></div>
     <a href="profile.html">${ic("user")}Profile</a>
     <a href="#certificates">${ic("file")}My certificates</a>
+    <a href="#calendar">${ic("cal")}Calendar</a>
+    <a href="#notifications">${ic("bell")}Notifications</a>
+    <a href="#orders">${ic("card")}Orders &amp; invoices</a>
+    <a href="#wishlist">${ic("heart")}Wishlist</a>
+    <a href="support.html">${ic("help")}Help &amp; support</a>
     <a href="index.html">${ic("home")}SkillRadius home</a>
     <a href="#" class="logout" data-logout>${ic("logout")}Logout</a>`;
 
@@ -149,7 +156,8 @@
         <li class="${read.has(n.id) ? "" : "unread"}">
           <span class="ic" style="background:${n.color}1f;color:${n.color}">${ic(n.icon)}</span>
           <a href="${n.href}" style="text-decoration:none"><p>${esc(n.text)}</p><time>${rel(n.when)}</time></a>
-        </li>`).join("")}</ul>` : `<p class="muted small" style="padding:10px">You're all caught up.</p>`}`;
+        </li>`).join("")}</ul>` : `<p class="muted small" style="padding:10px">You're all caught up.</p>`}
+      <a class="all" href="#notifications">See all notifications</a>`;
   }
   renderNotifs();
 
@@ -161,8 +169,9 @@
   $("#notif-btn").addEventListener("click", e => { e.stopPropagation(); togglePop($("#notif-btn"), $("#notif-pop")); });
   $("#user-btn").addEventListener("click", e => { e.stopPropagation(); togglePop($("#user-btn"), $("#user-menu")); });
   document.addEventListener("click", e => {
-    if (e.target.id === "mark-read") { notifications.forEach(n => read.add(n.id)); SR.store.set("notifRead", [...read]); renderNotifs(); e.stopPropagation(); return; }
-    if (e.target.closest("#notif-pop a")) { const li = e.target.closest("li"); const n = notifications[[...li.parentNode.children].indexOf(li)]; read.add(n.id); SR.store.set("notifRead", [...read]); renderNotifs(); closePops(); return; }
+    if (e.target.id === "mark-read" || e.target.closest("[data-mark-read]")) { notifications.forEach(n => read.add(n.id)); SR.store.set("notifRead", [...read]); renderNotifs(); if (location.hash === "#notifications") render(); e.stopPropagation(); return; }
+    if (e.target.closest("#notif-pop .all, #user-menu a")) closePops();
+    if (e.target.closest("#notif-pop li a")) { const li = e.target.closest("li"); const n = notifications[[...li.parentNode.children].indexOf(li)]; read.add(n.id); SR.store.set("notifRead", [...read]); renderNotifs(); closePops(); return; }
     if (!e.target.closest(".pop") && !e.target.closest(".search")) { closePops(); if (!e.target.closest("#m-search")) $("#search-wrap").classList.remove("open"); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); $("#search-wrap").classList.remove("open"); } });
@@ -270,7 +279,7 @@
     const welcome = nothingYet
       ? `<p>Welcome aboard! Pick a course, join a live batch or start a certification. Your progress, schedule and certificates will all show up here.</p>
          <div class="chips"><a class="chip" href="courses.html" style="text-decoration:none;color:#fff">${ic("book")}Browse courses</a><a class="chip" href="trainings.html" style="text-decoration:none;color:#fff">${ic("video")}Live batches</a><a class="chip" href="certifications.html" style="text-decoration:none;color:#fff">${ic("cert")}Certifications</a></div>`
-      : `<p>${goalPct >= 100 ? "You've hit this week's learning goal. Nice work." : `You're ${(activity.goal - weekHrs).toFixed(1)} hours away from this week's goal.`}${nextLive ? ` Your next live session is ${dayLabel(nextLive.start).toLowerCase()} at ${fmtTime(nextLive.start)}.` : ""}</p>
+      : `<p>${goalPct >= 100 ? "You've hit this week's learning goal. Nice work." : `You're ${(activity.goal - weekHrs).toFixed(1)} hours away from this week's goal.`}${nextLive ? ` Your next live session is ${dayWord(nextLive.start)} at ${fmtTime(nextLive.start)}.` : ""}</p>
          <div class="chips">
            <span class="chip">${ic("flame")}${activity.streak}-day streak</span>
            <span class="chip">${ic("clock")}${weekHrs.toFixed(1)} h this week</span>
@@ -344,7 +353,7 @@
       </section>
 
       <section class="card s5">
-        <div class="card-head"><h2>Upcoming</h2><span class="muted small">Next 10 days</span></div>
+        <div class="card-head"><h2>Upcoming</h2><a href="#calendar">Open calendar</a></div>
         ${days.length ? `<div class="agenda">${days.map(g => `
           <div class="agenda-day"><h4>${dayLabel(g.d)}</h4><ul>${g.items.map(e => `
             <li class="agenda-item"><time>${fmtTime(e.d)}</time><span class="stripe" style="background:${e.color}"></span>
@@ -501,7 +510,7 @@
   function viewCertificates() {
     const pending = completed.filter(c => c.certificate === "in_review");
     return `
-    <div class="view-head"><div><h1>Certificates</h1><p>Share or verify any certificate with its ID.</p></div></div>
+    <div class="view-head"><div><h1>Certificates</h1><p>Share or verify any certificate with its ID.</p></div><a class="btn ghost" href="learner.html">${ic("share")}Your public profile</a></div>
     ${certificates.length || pending.length ? `<div class="certs">${certificates.map(c => {
       const valid = c.validYears ? new Date(new Date(c.issued).setFullYear(new Date(c.issued).getFullYear() + c.validYears)) : null;
       return `
@@ -564,16 +573,57 @@
       : `<div class="empty">${emptyCTA("heart", "Your wishlist is empty", "Tap “Save to wishlist” on any course to keep it here.", "courses.html", "Browse courses")}</div>`}`;
   }
 
+  /* ---------- Calendar: every live session, deadline and registered event ---------- */
+  const calEvents = [
+    ...trainings.flatMap(t => t.sessions.map((s, i) => ({ d: s, end: +s + t.durationMin * 60000, type: "class", title: t.topicOf(i), sub: t.title, href: "training.html#" + t.id }))),
+    ...trainings.filter(t => t.assignment).map(t => ({ d: t.assignment.due, type: "due", title: t.assignment.title, sub: t.title, href: "assignment.html#" + t.id })),
+    ...SR.eventRegs().map(id => SR.events.find(e => e.id === id)).filter(Boolean).map(e => ({ d: new Date(e.date), end: e.date + e.mins * 60000, type: "event", title: e.title, sub: "Free " + e.type.toLowerCase(), href: "event.html#" + e.id }))
+  ].sort((a, b) => a.d - b.d);
+  const CAL = { class: ["Live class", "var(--training)"], due: ["Assignment due", "var(--warn)"], event: ["Free event", "var(--success)"] };
+  let calMonth = new Date(NOW.getFullYear(), NOW.getMonth(), 1), calDay = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  function viewCalendar() {
+    const y = calMonth.getFullYear(), m = calMonth.getMonth(), lead = (calMonth.getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate();
+    const cells = Array.from({ length: Math.ceil((lead + len) / 7) * 7 }, (_, i) => new Date(y, m, i - lead + 1));
+    const on = (d) => calEvents.filter(e => sameDay(e.d, d)), picked = on(calDay), next = calEvents.find(e => (e.end || e.d) > NOW);
+    const inMonth = calEvents.filter(e => e.d.getMonth() === m && e.d.getFullYear() === y).length;
+    return `
+    <div class="view-head"><div><h1>Calendar</h1><p>${calEvents.length ? `${inMonth} ${inMonth === 1 ? "item" : "items"} in ${fmtDate(calMonth, { month: "long" })}` : "Your classes and deadlines in one place."}</p></div>${E.trainings.length ? `<button class="btn ghost" data-ics-training="${E.trainings.join(",")}">${ic("cal")}Add classes to my phone</button>` : ""}</div>
+    <div class="cal">
+      <section class="card">
+        <div class="cal-bar"><h2 aria-live="polite">${fmtDate(calMonth, { month: "long", year: "numeric" })}</h2><button class="btn ghost sm" data-cal="0">Today</button><button class="icon-btn" data-cal="-1" aria-label="Previous month">${ic("chevl")}</button><button class="icon-btn" data-cal="1" aria-label="Next month">${ic("chevr")}</button></div>
+        <div class="cal-grid"><div class="cal-dow" aria-hidden="true">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span>${d}</span>`).join("")}</div>
+          ${cells.map(d => { const ev = on(d), out = d.getMonth() !== m; return `<button class="cal-d ${out ? "out" : ""} ${sameDay(d, NOW) ? "today" : ""}" data-day="${+d}" aria-pressed="${sameDay(d, calDay)}" aria-label="${fmtDate(d, { weekday: "long", day: "numeric", month: "long" })}${ev.length ? `, ${ev.length} item${ev.length > 1 ? "s" : ""}` : ""}"><span class="n">${d.getDate()}</span>${ev.slice(0, 2).map(e => `<span class="ev ${e.type}" style="--c:${CAL[e.type][1]}"><i></i><em>${esc(e.title)}</em></span>`).join("")}${ev.length > 2 ? `<span class="more">${ev.length - 2} more</span>` : ""}</button>`; }).join("")}</div>
+        <div class="legend-row">${Object.values(CAL).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>
+      </section>
+      <section class="card cal-side"><div class="card-head"><h2>${dayLabel(calDay)}</h2></div>
+        ${picked.length ? `<ul class="cal-list">${picked.map(e => `<li style="--c:${CAL[e.type][1]}"><span class="t">${e.type === "due" ? "Due by " + fmtTime(e.d) : `${fmtTime(e.d)} to ${fmtTime(e.end)}`}</span><b>${esc(e.title)}</b><span class="small muted">${esc(e.sub)}</span><a class="btn ghost sm" href="${e.href}">${e.type === "due" ? "Open assignment" : e.type === "class" ? "View batch" : "View event"}</a></li>`).join("")}</ul>`
+          : `<p class="muted" style="margin:0">Nothing planned for this day.</p>${next ? `<button class="btn ghost sm" style="margin-top:14px" data-jump="${+next.d}">Go to ${dayWord(next.d)}</button>` : `<a class="btn sm" style="margin-top:14px" href="trainings.html">See live batches</a>`}`}
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Notifications: the full list behind the bell ---------- */
+  let notifTab = "all";
+  function viewNotifications() {
+    const unread = notifications.filter(n => !read.has(n.id)), list = [...(notifTab === "unread" ? unread : notifications)].sort((a, b) => b.when - a.when);
+    const groups = [["Today", n => sameDay(n.when, NOW)], ["Earlier", n => !sameDay(n.when, NOW)]].map(([t, f]) => [t, list.filter(f)]).filter(g => g[1].length);
+    return `
+    <div class="view-head"><div><h1>Notifications</h1><p>${unread.length ? `${unread.length} unread` : "You're all caught up."}</p></div><a class="btn ghost" href="profile.html#notifications">${ic("gear")}Notification settings</a></div>
+    <div class="nt-bar"><div class="seg" role="tablist"><button role="tab" data-ntab="all" aria-selected="${notifTab === "all"}">All <span class="c">${notifications.length}</span></button><button role="tab" data-ntab="unread" aria-selected="${notifTab === "unread"}">Unread <span class="c">${unread.length}</span></button></div>${unread.length ? `<button class="link-btn" data-mark-read>Mark all read</button>` : ""}</div>
+    ${groups.length ? groups.map(([t, items]) => `<h2 class="nt-h">${t}</h2><section class="card nt-list">${items.map(n => `<a href="${n.href}" data-nid="${n.id}" class="${read.has(n.id) ? "" : "unread"}"><span class="ic" style="background:${n.color}1f;color:${n.color}">${ic(n.icon)}</span><span class="tx">${esc(n.text)}<time>${rel(n.when)}</time></span>${read.has(n.id) ? "" : `<span class="pill blue">New</span>`}</a>`).join("")}</section>`).join("")
+      : `<div class="empty">${emptyCTA("bell", "Nothing unread", "New replies, deadlines and class reminders will appear here.", "#overview", "Back to dashboard")}</div>`}`;
+  }
+
   /* =====================================================================
      Router + interactions
   ===================================================================== */
-  const VIEWS = { overview: viewOverview, courses: viewCourses, trainings: viewTrainings, certifications: viewCertifications, certificates: viewCertificates, orders: viewOrders, wishlist: viewWishlist };
+  const VIEWS = { overview: viewOverview, courses: viewCourses, trainings: viewTrainings, certifications: viewCertifications, certificates: viewCertificates, orders: viewOrders, wishlist: viewWishlist, calendar: viewCalendar, notifications: viewNotifications };
   let timer;
   function render() {
     const id = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
     $("#view").innerHTML = VIEWS[id]();
     $$("[data-nav]").forEach(a => a.dataset.nav === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    document.title = (NAV.find(n => n.id === id) || NAV[0]).label.replace("Dashboard", "My Learning") + " · SkillRadius";
+    document.title = (NAV.find(n => n.id === id) || { label: "Notifications" }).label.replace("Dashboard", "My Learning") + " · SkillRadius";
     clearInterval(timer);
     if ($("#countdown")) { tick(); timer = setInterval(tick, 1000); }
   }
@@ -590,6 +640,11 @@
   render();
 
   document.addEventListener("click", e => {
+    const cm = e.target.closest("[data-cal]"), cd = e.target.closest("[data-day],[data-jump]"), nt = e.target.closest("[data-ntab]"), ni = e.target.closest("[data-nid]");
+    if (cm) { const k = +cm.dataset.cal; if (k) calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + k, 1); else { calMonth = new Date(NOW.getFullYear(), NOW.getMonth(), 1); calDay = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()); } render(); $(`[data-cal="${k}"]`).focus(); return; }
+    if (cd) { const d = new Date(+(cd.dataset.day || cd.dataset.jump)); calDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()); calMonth = new Date(d.getFullYear(), d.getMonth(), 1); render(); const b = $(`[data-day="${+calDay}"]`); b && b.focus({ preventScroll: true }); if (innerWidth < 900) $(".cal-side").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    if (nt) { notifTab = nt.dataset.ntab; render(); return; }
+    if (ni) { read.add(ni.dataset.nid); SR.store.set("notifRead", [...read]); renderNotifs(); return; }
     const ct = e.target.closest("[data-ctab]");
     if (ct) { courseTab = ct.dataset.ctab; render(); return; }
     const uw = e.target.closest("[data-unwish]");

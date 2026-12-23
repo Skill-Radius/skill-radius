@@ -19,6 +19,7 @@ python3 -m http.server 8080
 | Trainer | `priya@skillradius.in` / `Trainer@2026`. Opens `trainer.html`. |
 | New sign-up | Enter any details. The email verification code is `482913`. |
 | Coupons | `SKILL10` (10% off) and `WELCOME20` (20% off). Admins can create more. Referral codes look like `REF-NAME1234` and take ₹500 off orders of ₹2,000 or more. |
+| Payment outcomes | At checkout, the UPI ID `fail@bank` shows the failed screen and `pending@bank` shows the pending screen. |
 | Certificate IDs to verify | `CERT-SR-PD-2026-001`, `CERT-SR-RJS-2026-047` |
 
 The login page has a "Use a demo account" picker for all three roles.
@@ -26,7 +27,7 @@ The login page has a "Use a demo account" picker for all three roles.
 All state is kept in `localStorage` (keys prefixed `sr_`), so the whole journey works without a server, including
 admin and trainer actions showing up for learners. Clear site data to reset it.
 
-## Pages (52)
+## Pages
 
 | Area | Pages |
 |---|---|
@@ -38,6 +39,7 @@ admin and trainer actions showing up for learners. Clear site data to reset it.
 | Auth | `login.html`, `signup.html`, `forgot-password.html`, `verify-otp.html`, `reset-password.html` |
 | Purchase | `checkout.html#course/<id>`, `#training/<id>`, `#cert/<id>`, `#path/<id>`, and `invoice.html#<order-id>` (GST tax invoice) |
 | Learner | `dashboard.html` (`#overview`, `#courses`, `#trainings`, `#certifications`, `#certificates`, `#orders`, `#wishlist`), `learn.html#<course>/<module>-<lesson>` (includes lesson Q&A), `assignment.html#<batch>`, `profile.html`, `certificate.html#<CERT-ID>`, `refer.html` |
+| Added Dec 2026 | `compare.html#<cert>,<cert>`, `aptitude.html` (Merit Scholarship test), `learner.html#<handle>` (public profile), `dashboard.html#calendar`, `dashboard.html#notifications` |
 | Exam | `cert-notes.html#<cert>/<module>/<lesson>` (study notes; finishing every module unlocks the test), `mock-test.html#<cert>`, `exam-rules.html#<cert>`, `exam.html#<cert>`, `exam-result.html#<cert>` |
 | Staff | `admin.html`, `trainer.html` |
 | Other | `404.html` |

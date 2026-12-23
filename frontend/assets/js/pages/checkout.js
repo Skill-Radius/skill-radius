@@ -120,7 +120,8 @@
       if (!ok) return;
       const b = $("#pay-btn"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>${item.price ? "Processing payment…" : "Enrolling…"}`;
       const t = totals(), method = (document.querySelector('input[name="pm"]:checked') || {}).value || "Free";
-      setTimeout(() => {
+      const billing = { discount: t.disc, coupon: code, total: t.total, state: $("#b-state").value, method, gstin: $("#b-gst").value.trim().toUpperCase(), name: $("#b-name").value.trim(), email: $("#b-email").value.trim() };
+      const complete = (id) => {
         const parts = type === "path" ? pathParts(item) : [[cfg.store, item.id]];
         parts.forEach(([store, x]) => {
           SR.enroll(store, x);
@@ -128,11 +129,44 @@
           if (store === "certs") { const cp = SR.store.get("certprog", {}) || {}; cp[x] = cp[x] || 0; SR.store.set("certprog", cp); }
         });
         // → Replace with the order created by your server after payment succeeds
-        const order = SR.addOrder({ id: SR.newOrderId(), date: Date.now(), type, ref: item.id, title: item.title, price: item.price, mrp: item.mrp || item.price, discount: t.disc, coupon: code, total: t.total, state: $("#b-state").value, method, status: t.total ? "Paid" : "Free", gstin: $("#b-gst").value.trim().toUpperCase(), name: $("#b-name").value.trim(), email: $("#b-email").value.trim() });
+        const order = SR.addOrder({ id: id || SR.newOrderId(), date: Date.now(), type, ref: item.id, title: item.title, price: item.price, mrp: item.mrp || item.price, ...billing, status: t.total ? "Paid" : "Free" });
         SR.session.del("coupon");
         done(order);
-      }, 1200);
+      };
+      // Demo outcomes, like a gateway's test mode: UPI IDs fail@bank and pending@bank
+      const test = upi ? (upi.value.trim().match(/^(fail|pending)@/) || [])[1] : "";
+      setTimeout(() => test === "fail" ? failed(method) : test === "pending" ? pending(method, t.total, complete) : complete(), 1200);
     });
+  }
+
+  /* Payment didn't go through: say what happened to the money, then offer the ways forward */
+  function failed(method) {
+    $("#main").innerHTML = `
+      <div class="wrap"><div class="card pay-state">
+        <span class="tick bad">${icon("x")}</span>
+        <div class="tx" role="alert"><h1 tabindex="-1">Your payment didn't go through</h1>
+        <p class="muted">Your bank declined the ${esc(method)} payment of <b>${inr(totals().total)}</b>. You haven't been enrolled in <b>${esc(item.title)}</b> yet.</p></div>
+        <div class="btn-row"><button class="btn lg" id="again">${icon("retry")}Try again</button><a class="btn ghost lg" href="support.html">Get help</a></div>
+        <div class="ps-why"><h2>What you can do</h2><ul class="check-list small">${["Use another payment method. Cards and netbanking often work when UPI is busy.", "Check your bank's daily limit and your balance.", "If money left your account, don't pay again yet. Contact support and we'll trace the payment."].map(x => `<li>${icon("check")}${x}</li>`).join("")}</ul></div>
+      </div></div>`;
+    $("#again").addEventListener("click", () => { render(); scrollTo(0, 0); });
+    $("#main h1").focus({ preventScroll: true }); scrollTo(0, 0);
+  }
+
+  /* Bank hasn't confirmed yet: the most important message is "don't pay twice" */
+  function pending(method, total, complete) {
+    const id = SR.newOrderId(), step = (cls, ic, t, d) => `<li class="${cls}"><span>${icon(ic)}</span><div><b>${t}</b><small>${d}</small></div></li>`;
+    $("#main").innerHTML = `
+      <div class="wrap"><div class="card pay-state">
+        <span class="tick wait">${icon("clock")}</span>
+        <div class="tx" role="status"><h1 tabindex="-1">Waiting for your bank</h1>
+        <p class="muted">Your ${esc(method)} payment of <b>${inr(total)}</b> hasn't been confirmed yet. <b>Please don't pay again.</b></p></div>
+        <ol class="ps-steps">${step("ok", "check", "Payment sent", `Order ${id}`)}${step("now", "clock", "Bank confirmation", "Usually takes a few minutes")}${step("", "play", "Enrolment", esc(item.title))}</ol>
+        <div class="btn-row"><button class="btn lg" id="check">${icon("retry")}Check status</button><a class="btn ghost lg" href="support.html">Get help</a></div>
+        <p class="tiny muted" id="ps-note">If the bank rejects the payment, any amount taken goes back to your account.</p>
+      </div></div>`;
+    $("#check").addEventListener("click", () => { const b = $("#check"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>Checking…`; setTimeout(() => complete(id), 1200); });
+    $("#main h1").focus({ preventScroll: true }); scrollTo(0, 0);
   }
 
   function done(order) {
