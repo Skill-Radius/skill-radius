@@ -51,7 +51,7 @@
     };
     let weave = "";
     for (let i = 0; i < 6; i++) { const f = i * Math.PI / 3; weave += wave(B + R, W - B - R, B / 2, f) + wave(B + R, W - B - R, H - B / 2, f) + wave(B + R, H - B - R, B / 2, f, 1) + wave(B + R, H - B - R, W - B / 2, f, 1); }
-    const corner = [[B, B], [W - B, B], [B, H - B], [W - B, H - B]].map(([x, y]) => [10, 19, 28, 37, 46].map((r, i) => `<circle cx="${x}" cy="${y}" r="${r}" ${i ? "" : 'fill="url(#dp-gold)" stroke="none"'}/>`).join("")).join("");
+    const corner = [[B, B], [W - B, B], [B, H - B], [W - B, H - B]].map(([x, y]) => [10, 19, 28, 37, 46].map((r, i) => i ? `<circle cx="${x}" cy="${y}" r="${r}"/>` : `<circle cx="${x}" cy="${y}" r="10" fill="#bd9343" stroke="none"/><circle cx="${x}" cy="${y}" r="7.4" fill="#e9cf86" stroke="none"/>`).join("")).join("");
     const rosette = Array.from({ length: 30 }, (_, i) => `<ellipse cx="500" cy="345" rx="262" ry="118" transform="rotate(${i * 6} 500 345)"/>`).join("");
     return `<svg class="dp-art" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       <defs>
