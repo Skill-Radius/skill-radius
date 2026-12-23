@@ -71,7 +71,7 @@
             <div class="chips">${(p.expertise || []).map(x => `<span class="pill blue">${esc(x)}</span>`).join("")}</div></div>
           <div class="ip-acts">${batches.length ? `<a class="btn" href="#ip-batches">See live batches ${icon("arrow")}</a>` : courses.length ? `<a class="btn" href="#ip-courses">See courses ${icon("arrow")}</a>` : ""}<a class="btn ghost" href="contact.html">Ask a question</a></div>
         </div>
-        <div class="ip-stats"><div><b>${p.rating} ★</b><span>Trainer rating</span></div><div><b>${(p.learners || 0).toLocaleString("en-IN")}</b><span>Learners taught</span></div><div><b>${p.years} yrs</b><span>In the industry</span></div><div><b>${courses.length + batches.length}</b><span>Active programs</span></div></div>
+        <div class="ip-stats"><div><b>${p.rating ? p.rating + " ★" : "New"}</b><span>Trainer rating</span></div><div><b>${(p.learners || 0).toLocaleString("en-IN")}</b><span>Learners taught</span></div><div><b>${p.years} yrs</b><span>In the industry</span></div><div><b>${courses.length + batches.length}</b><span>Active programs</span></div></div>
       </section>
       <section style="margin-top:28px" class="grid-2 ip-about"><div class="card"><h2>About ${esc(p.name.split(" ")[0] === "Dr." ? p.name : p.name.split(" ")[0])}</h2><p>${esc(p.bio)}</p></div>
         <div class="card"><h2>Teaching style</h2><ul class="check-list small"><li>${icon("check")}Project-first: every concept ends in something you build</li><li>${icon("check")}Weekly feedback on your work</li><li>${icon("check")}Answers questions in the course Q&amp;A within 24 hours</li></ul></div></section>

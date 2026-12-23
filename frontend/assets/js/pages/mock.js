@@ -12,6 +12,7 @@
   const N = BANK ? 20 : 10, L = "ABCDEF", NUM = ["", "ONE", "TWO", "THREE", "FOUR"];
   function bank() {
     if (BANK) return BANK.map(b => { const o = b.o.map((_, k) => k); for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [o[k], o[j]] = [o[j], o[k]]; } const multi = Array.isArray(b.a), at = (k) => o.indexOf(k); return { s: b.d, q: b.q, o: o.map(k => b.o[k]), a: multi ? b.a.map(at).sort((x, y) => x - y) : at(b.a), multi, n: multi ? b.a.length : 1, e: b.e }; });
+    if (SR.ownBank(c)) return SR.ownBank(c);
     if (c.id === "python") return SR.examQuestions;
     const others = SR.certifications.filter(x => x.id !== c.id), fm = others.flatMap(o => o.modules), fs = others.flatMap(o => o.skills);
     return Array.from({ length: c.exam.questions }, (_, i) => {

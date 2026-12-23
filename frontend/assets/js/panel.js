@@ -38,15 +38,15 @@ SR.panel = function (cfg) {
   function nav(cur) {
     const items = cfg.nav();
     $("#side-nav").innerHTML = items.map(n => n.section ? `<span class="side-label">${n.section}</span>` : `<a href="#${n.id}" title="${n.label}" ${n.id === cur ? 'aria-current="page"' : ""}>${icon(n.icon)}${n.label}${n.count ? `<span class="count">${n.count}</span>` : ""}</a>`).join("");
-    $("#tabbar").innerHTML = items.filter(n => !n.section).slice(0, 5).map(n => `<a href="#${n.id}" ${n.id === cur ? 'aria-current="page"' : ""}>${icon(n.icon)}<span>${n.short || n.label}</span></a>`).join("");
+    $("#tabbar").innerHTML = items.filter(n => !n.section).slice(0, 4).map(n => `<a href="#${n.id}" ${n.id === cur ? 'aria-current="page"' : ""}>${icon(n.icon)}<span>${n.short || n.label}</span></a>`).join("") + `<button type="button" id="tab-more" class="${items.filter(n => !n.section).slice(0, 4).some(n => n.id === cur) ? "" : "on"}">${icon("menu")}<span>More</span></button>`;
   }
 
   function render() {
     const id = cfg.views[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(cfg.views)[0];
-    nav(id);
+    nav((cfg.parent || {})[id] || id);
     $("#view").innerHTML = cfg.views[id]();
     $("#panel-search").value = "";
-    document.title = (cfg.nav().find(n => n.id === id) || {}).label + " · " + cfg.roleLabel + " · SkillRadius";
+    document.title = ((cfg.nav().find(n => n.id === id) || {}).label || (cfg.titles || {})[id]) + " · " + cfg.roleLabel + " · SkillRadius";
     if (cfg.after) cfg.after(id);
   }
   SR.panelRender = () => { const y = scrollY; render(); scrollTo(0, y); };
@@ -56,14 +56,20 @@ SR.panel = function (cfg) {
     const q = e.target.value.trim().toLowerCase();
     $$("[data-row]").forEach(r => r.hidden = q && !r.textContent.toLowerCase().includes(q));
   });
+  // Phones: every section the sidebar has, in one sheet
+  document.addEventListener("click", e => {
+    if (e.target.closest(".more-nav a")) { $$(".modal-back").forEach(m => m.remove()); return; }
+    if (!e.target.closest("#tab-more")) return;
+    SR.modal(`<h2>All sections</h2><nav class="more-nav" aria-label="All sections">${cfg.nav().filter(n => !n.section).map(n => `<a href="#${n.id}">${icon(n.icon)}<span>${n.label}</span>${n.count ? `<em>${n.count}</em>` : ""}</a>`).join("")}</nav><button class="btn plain" data-close>Close</button>`);
+  });
   addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
   render();
 };
 
 /* Table helper: cols = [[label, row => html, opts?]] */
-SR.ptable = (cols, rows, empty = "Nothing here yet.") => rows.length ? `<div class="table-wrap"><table>
+SR.ptable = (cols, rows, empty = "Nothing here yet.") => rows.length ? `<div class="table-wrap pt"><table>
   <thead><tr>${cols.map(([l, , o = {}]) => `<th class="${o.num ? "num" : ""}">${l}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map(r => `<tr data-row>${cols.map(([, f, o = {}]) => `<td class="${o.cls || ""}">${f(r)}</td>`).join("")}</tr>`).join("")}</tbody>
+  <tbody>${rows.map(r => `<tr data-row>${cols.map(([l, f, o = {}]) => `<td class="${o.cls || ""}" ${l && !/wide|end/.test(o.cls || "") ? `data-l="${l}"` : ""}>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody>
 </table></div>` : `<p class="muted small" style="padding:16px 4px">${empty}</p>`;
 
 /* KPI tile (dashboard.css .kpi) */

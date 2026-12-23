@@ -383,7 +383,7 @@
             <img class="thumb" src="${esc(r.img)}" alt="">
             <span class="why">${esc(r.why)}</span>
             <h3>${esc(r.title)}</h3>
-            <div class="row"><span><span class="stars">★</span> <b>${r.rating}</b> (${(r.reviews / 1000).toFixed(1)}k)</span><span>${r.meta}</span></div>
+            <div class="row">${r.reviews ? `<span><span class="stars">★</span> <b>${r.rating}</b> (${(r.reviews / 1000).toFixed(1)}k)</span>` : "<span>New course</span>"}<span>${r.meta}</span></div>
             <a class="btn ghost sm" href="${r.href}">View details</a>
           </article>`).join("")}</div>
       </section>
@@ -567,7 +567,7 @@
     ${items.length ? `<div class="course-grid">${items.map(c => `
       <article class="ccard"><img src="${esc(c.img)}" alt="">
         <div class="b"><span class="pill blue" style="align-self:flex-start">${esc(c.cat)}</span><h3>${esc(c.title)}</h3><p>${esc(c.subtitle)}</p>
-          <div class="meta"><span><b style="color:var(--ink)">${SR.inr(c.price)}</b> ${c.mrp ? `<s>${SR.inr(c.mrp)}</s>` : ""}</span><span>★ ${c.rating}</span></div>
+          <div class="meta"><span><b style="color:var(--ink)">${SR.inr(c.price)}</b> ${c.mrp ? `<s>${SR.inr(c.mrp)}</s>` : ""}</span><span>${c.rating ? "★ " + c.rating : "New"}</span></div>
           <div class="foot"><button class="btn plain sm" data-unwish="${c.id}">${ic("x")}Remove</button>${SR.isEnrolled("courses", c.id) ? `<a class="btn sm" href="learn.html#${c.id}">Continue</a>` : `<a class="btn sm" href="checkout.html#course/${c.id}">Buy now</a>`}</div>
         </div></article>`).join("")}</div>`
       : `<div class="empty">${emptyCTA("heart", "Your wishlist is empty", "Tap “Save to wishlist” on any course to keep it here.", "courses.html", "Browse courses")}</div>`}`;

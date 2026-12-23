@@ -20,7 +20,7 @@
           <span>${icon("cal")}Starts ${fmtDate(t.start, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
           <span>${icon("clock")}${esc(t.days)} · ${esc(t.time)}</span>
           <span>${icon("training")}${t.weeks ? t.weeks + " weeks · " + ss.length + " sessions" : "2-day workshop"}</span>
-          <span>${icon("star")}${t.rating} batch rating</span>
+          ${t.rating ? `<span>${icon("star")}${t.rating} batch rating</span>` : ""}
         </div>
       </div>
     </section>

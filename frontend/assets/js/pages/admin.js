@@ -48,6 +48,8 @@
     ...(SR.store.get("certificates", []) || []).map(c => ({ ...c, name: "Satish Hebbal" })),
     ...Object.entries(SR.registry).filter(([id]) => !(SR.store.get("certificates", []) || []).some(c => c.id === id)).map(([id, r]) => ({ id, title: r.program, name: r.name, issued: new Date(r.issued).getTime(), kind: "Certification", score: r.score }))
   ];
+  SR.adminLeads = leads;
+  const T = SR.adminTools();
   const reviews = () => Object.entries(SR.store.get("reviews", {}) || {}).flatMap(([cid, list]) => list.map((r, i) => ({ ...r, course: cid, idx: i })));
   const drafts = () => SR.store.get("draftCourses", []) || [];
 
@@ -86,7 +88,7 @@
   }
 
   function vCourses() {
-    const rows = [...SR.courses.map(c => ({ ...c, kind: "live" })), ...drafts().map(d => ({ ...d, kind: "draft" }))];
+    const rows = [...SR.courses.map(c => ({ ...c, kind: "live" })), ...drafts().filter(d => !d.live).map(d => ({ ...d, kind: "draft" }))];
     return `
     <div class="view-head"><div><h1>Courses</h1><p>${SR.courses.length} courses · price and visibility changes apply to the website immediately.</p></div><button class="btn" id="new-course">${icon("plus")}New course</button></div>
     <section class="card">${SR.ptable([
@@ -95,13 +97,13 @@
       ["Learners", c => c.learners ? c.learners.toLocaleString("en-IN") : "–"],
       ["Rating", c => c.rating ? "★ " + c.rating : "–"],
       ["Status", c => statusPill(c.kind === "draft" ? "Draft" : c.published === false ? "Hidden" : "Published")],
-      ["", c => c.kind === "draft" ? `<button class="btn ghost sm" data-del-draft="${c.id}">Delete</button>` : `<button class="btn ghost sm" data-edit-course="${c.id}">${icon("edit")}Edit</button> <a class="btn plain sm" href="course.html#${c.id}" target="_blank">View</a>`, { cls: "end" }]
+      ["", c => c.kind === "draft" ? `<button class="btn sm" data-build="${c.id}">Continue building</button> <button class="btn ghost sm" data-del-draft="${c.id}">Delete</button>` : `<button class="btn ghost sm" data-build="${c.id}">${icon("edit")}Lessons</button> <button class="btn plain sm" data-edit-course="${c.id}">Price</button> <a class="btn plain sm" href="course.html#${c.id}" target="_blank">View</a>`, { cls: "end" }]
     ], rows)}</section>`;
   }
 
   function vBatches() {
     return `
-    <div class="view-head"><div><h1>Batches</h1><p>Live trainings, seats and schedules.</p></div></div>
+    <div class="view-head"><div><h1>Batches</h1><p>Live trainings, seats and schedules.</p></div><button class="btn" data-new-batch>${icon("plus")}New batch</button></div>
     <section class="card">${SR.ptable([
       ["Batch", t => `<b style="font-weight:600">${esc(t.title)}</b><br><span class="tiny muted">${esc(t.batch)} · ${t.mode === "online" ? "Online" : "In-person"}</span>`, { cls: "wide" }],
       ["Starts", t => fmt(t.start)],
@@ -116,7 +118,7 @@
 
   function vCerts() {
     return `
-    <div class="view-head"><div><h1>Certifications</h1><p>Programs, pricing and exam settings.</p></div></div>
+    <div class="view-head"><div><h1>Certifications</h1><p>Programs, pricing and exam settings.</p></div><a class="btn ghost" href="#questions">${icon("quiz")}Exam questions</a></div>
     <section class="card">${SR.ptable([
       ["Program", c => `<b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.code)} · ${esc(c.level)}</span>`, { cls: "wide" }],
       ["Fee", c => `<b class="num">${inr(c.price)}</b>`],
@@ -244,12 +246,12 @@
     const hidden = SR.store.get("postsHidden", []) || [], regs = SR.store.get("eventRegs", []) || [];
     return `
     <div class="view-head"><div><h1>Content</h1><p>Blog articles and free events.</p></div></div>
-    <section class="card" style="margin-bottom:20px"><div class="card-head"><h2>Blog articles</h2></div>${SR.ptable([
+    <section class="card" style="margin-bottom:20px"><div class="card-head"><h2>Blog articles</h2><button class="btn sm" data-new-article="">${icon("plus")}New article</button></div>${SR.ptable([
       ["Title", p => `<b style="font-weight:600">${esc(p.title)}</b>`, { cls: "wide" }], ["Category", p => esc(p.cat)], ["Author", p => esc(SR.trainer(p.author).name)], ["Published", p => fmt(p.date)],
-      ["Status", p => statusPill(hidden.includes(p.slug) ? "Hidden" : "Published")],
-      ["", p => `<a class="btn ghost sm" href="article.html#${p.slug}" target="_blank">View</a> <button class="btn plain sm" data-post="${p.slug}">${hidden.includes(p.slug) ? "Publish" : "Unpublish"}</button>`, { cls: "end" }]
-    ], SR.posts)}</section>
-    <section class="card"><div class="card-head"><h2>Events</h2></div>${SR.ptable([
+      ["Status", p => statusPill(p.draft ? "Draft" : hidden.includes(p.slug) ? "Hidden" : "Published")],
+      ["", p => p.draft ? `<button class="btn sm" data-new-article="${p.slug}">Continue writing</button>` : `${T.custom().posts.some(x => x.slug === p.slug) ? `<button class="btn ghost sm" data-new-article="${p.slug}">Edit</button> ` : ""}<a class="btn ghost sm" href="article.html#${p.slug}" target="_blank">View</a> <button class="btn plain sm" data-post="${p.slug}">${hidden.includes(p.slug) ? "Publish" : "Unpublish"}</button>`, { cls: "end" }]
+    ], [...T.custom().posts.filter(p => p.draft), ...SR.posts].sort((a, b) => b.date - a.date))}</section>
+    <section class="card"><div class="card-head"><h2>Events</h2><button class="btn sm" data-new-event>${icon("plus")}New event</button></div>${SR.ptable([
       ["Event", e => `<b style="font-weight:600">${esc(e.title)}</b><br><span class="tiny muted">${esc(e.type)} · host ${esc(SR.trainer(e.host).name)}</span>`, { cls: "wide" }],
       ["Date", e => when(e.date)], ["Registrations", e => `<b>${e.registered + (regs.includes(e.id) ? 1 : 0)}</b> / ${e.seats}`], ["Status", e => statusPill(e.date < NOW ? "Closed" : "Open")]
     ], SR.events)}</section>`;
@@ -257,13 +259,15 @@
 
   /* ---------- Actions ---------- */
   function after() {
+    T.after();
     const nc = $("#new-course");
-    if (nc) nc.addEventListener("click", () => SR.modal(`<h2>New course</h2><p class="small muted">Creates a draft. Add modules and lessons in the course builder (connect to your CMS).</p>
+    if (nc) nc.addEventListener("click", () => SR.modal(`<h2>New course</h2><p class="small muted">Start with the basics. You add lessons next, and nothing is public until you publish.</p>
       <form class="stack"><div class="field"><label for="n-title">Title</label><input id="n-title"></div><div class="field"><label for="n-cat">Category</label><select id="n-cat">${[...new Set(SR.courses.map(c => c.cat))].map(c => `<option>${c}</option>`).join("")}</select></div><div class="field"><label for="n-price">Price (₹)</label><input id="n-price" type="number" min="0" value="999"></div>
       <div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Create draft</button></div></form>`, (m) => {
       const t = m.querySelector("#n-title").value.trim(); if (!t) { SR.fieldError(m.querySelector("#n-title"), "Add a title."); return false; }
-      SR.store.set("draftCourses", [...drafts(), { id: "draft-" + Date.now().toString(36), title: t, cat: m.querySelector("#n-cat").value, price: +m.querySelector("#n-price").value || 0 }]);
-      SR.panelRender(); SR.toast("Draft created");
+      const id = T.newId(t);
+      SR.store.set("draftCourses", [...drafts(), { id, title: t, cat: m.querySelector("#n-cat").value, price: +m.querySelector("#n-price").value || 0 }]);
+      SR.session.set("builder", id); location.hash = "builder"; SR.toast("Draft created. Now add your lessons.");
     }));
     const cf = $("#coupon-form");
     if (cf) cf.addEventListener("submit", e => {
@@ -385,11 +389,13 @@
     roleLabel: "Admin", badge: "Admin panel", badgeText: "Changes here update the live website.",
     nav: () => [
       { section: "Overview" }, { id: "overview", label: "Dashboard", icon: "home", short: "Home" },
-      { section: "Catalog" }, { id: "courses", label: "Courses", icon: "book" }, { id: "batches", label: "Batches", icon: "training" }, { id: "certifications", label: "Certifications", icon: "cert", short: "Certs" },
-      { section: "People & sales" }, { id: "learners", label: "Learners", icon: "users" }, { id: "orders", label: "Orders", icon: "card", count: allOrders().filter(o => o.status === "Refund requested").length }, { id: "coupons", label: "Coupons", icon: "tag" },
-      { section: "Operations" }, { id: "exams", label: "Exams & certificates", icon: "shield", count: attempts().filter(needsReview).length }, { id: "leads", label: "Leads", icon: "bell", count: leads().filter(l => l.status === "New").length }, { id: "tickets", label: "Support tickets", icon: "help", count: SR.tickets().filter(t => t.status === "Open").length }, { id: "reviews", label: "Reviews", icon: "star" }, { id: "content", label: "Content", icon: "articles" }
+      { section: "Catalog" }, { id: "courses", label: "Courses", icon: "book" }, { id: "batches", label: "Batches", icon: "training" }, { id: "certifications", label: "Certifications", icon: "cert", short: "Certs" }, { id: "questions", label: "Exam questions", icon: "quiz", count: T.noBank() },
+      { section: "People & sales" }, { id: "learners", label: "Learners", icon: "users" }, { id: "trainers", label: "Trainers", icon: "training" }, { id: "orders", label: "Orders", icon: "card", count: allOrders().filter(o => o.status === "Refund requested").length }, { id: "coupons", label: "Coupons", icon: "tag" },
+      { section: "Operations" }, { id: "exams", label: "Exams & certificates", icon: "shield", count: attempts().filter(needsReview).length }, { id: "leads", label: "Leads", icon: "bell", count: leads().filter(l => l.status === "New").length }, { id: "tickets", label: "Support tickets", icon: "help", count: SR.tickets().filter(t => t.status === "Open").length }, { id: "reviews", label: "Reviews", icon: "star" }, { id: "content", label: "Content", icon: "articles" },
+      { section: "Website" }, { id: "emails", label: "Emails", icon: "mail" }, { id: "settings", label: "Settings", icon: "gear" }
     ],
-    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, tickets: vTickets, reviews: vReviews, content: vContent },
+    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, tickets: vTickets, reviews: vReviews, content: vContent, ...T.views },
+    parent: { builder: "courses", article: "content" }, titles: { builder: "Course builder", article: "Article editor" },
     after
   });
 })();

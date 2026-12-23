@@ -22,6 +22,7 @@
   const X = c.exam, PRO = !!X.pro, BANK = X.bank && SR.examBanks && SR.examBanks[X.bank];
   const shuffle = (arr) => { const a = [...arr]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   function legacy() {
+    if (SR.ownBank(c)) return SR.ownBank(c).slice(0, X.questions);
     if (c.id === "python") return SR.examQuestions.slice(0, X.questions);
     const others = SR.certifications.filter(x => x.id !== c.id);
     const foreignMods = others.flatMap(o => o.modules), foreignSkills = others.flatMap(o => o.skills);

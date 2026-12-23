@@ -14,6 +14,7 @@
 
   /* ---------- Lesson content builders ---------- */
   function article(c, l) {
+    if (l.body && l.body.text) return `<div class="kicker">Module ${l.mi + 1} · Notes</div><h1 style="font-size:clamp(22px,3vw,28px);font-weight:700">${esc(l.title)}</h1>` + SR.parseText(l.body.text).map(([t, v]) => t === "h" ? `<h2>${esc(v)}</h2>` : t === "ul" ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : t === "quote" ? `<div class="callout">${esc(v)}</div>` : `<p>${esc(v)}</p>`).join("");
     if (c.id === "ai-automation" && l.key === "0-1") return `
       <div class="kicker">Module 1 · Notes</div>
       <h1 style="font-size:clamp(22px,3vw,28px);font-weight:700">WORKFLOWS &amp; LOGIC – INTRODUCTION NOTES</h1>
@@ -51,6 +52,7 @@
 
   // Build a deterministic 5-question quiz for a module
   function quizFor(c, l) {
+    if (l.body && l.body.qs && l.body.qs.length) return l.body.qs;   // written in the course builder
     if (/react/i.test(c.id) || /Hooks/.test(l.title)) return [
       { q: "Which of the following React hooks is best suited for handling side effects, such as data fetching, subscriptions, or manually changing the DOM in a functional component?", code: "function ExampleComponent() {\n  // Which hook goes here?\n  ???(() => {\n    document.title = `You clicked ${count} times`;\n  });\n}", o: ["useState", "useEffect", "useContext", "useReducer"], a: 1 },
       { q: "When does an effect with an empty dependency array [] run?", o: ["On every render", "Only after the first render", "Never", "Only when state changes"], a: 1 },
@@ -100,6 +102,9 @@
     let stage;
     if (!canOpen(l)) {
       stage = `<div class="video"><img src="${c.img}" alt=""><div class="overlay"><div>${icon("lock", 'width="36" height="36"')}<h3>This lesson is part of the full course</h3><p>Enrol to unlock all ${lessons.length} lessons, quizzes and your certificate.</p><a class="btn" href="course.html#${c.id}">${c.price ? "Buy for " + SR.inr(c.price) : "Enroll for free"}</a></div></div></div>`;
+    } else if (l.type === "video" && l.body && l.body.video) {
+      const yt = SR.ytId(l.body.video);
+      stage = `<div class="video">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="${esc(l.title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<video src="${esc(l.body.video)}" poster="${esc(c.img)}" controls playsinline style="width:100%;height:100%;background:#000"></video>`}</div>`;
     } else if (l.type === "video") {
       stage = `
         <div class="video" id="video" data-dur="${secs(l.dur) || 600}">
@@ -142,7 +147,7 @@
             <button role="tab" aria-selected="false" data-tab="res">Resources</button>
             <button role="tab" aria-selected="false" data-tab="qa">Q&amp;A</button>
           </div>
-          <div class="tab-panel" data-panel="about"><p>${esc(c.subtitle)}</p><p class="small muted" style="margin-top:10px">Instructor: <b>${esc(SR.trainer(c.instructor).name)}</b> · ${c.hours} hours · ${lessons.length} lessons</p></div>
+          <div class="tab-panel" data-panel="about"><p>${esc(c.subtitle)}</p><p class="small muted" style="margin-top:10px">Instructor: <b>${esc(SR.trainer(c.instructor).name)}</b> · ${c.hours} ${c.hours === 1 ? "hour" : "hours"} · ${lessons.length} lessons</p></div>
           <div class="tab-panel" data-panel="notes" hidden>
             ${enrolled ? `<label class="sr-only" for="mynote">Your notes for this lesson</label><textarea class="notes-area" id="mynote" placeholder="Write notes for this lesson. They save automatically.">${esc(((SR.store.get("mynotes", {}) || {})[c.id + "/" + l.key]) || "")}</textarea><p class="tiny muted" id="saved" style="margin-top:6px">Saved to your account</p>` : `<p class="muted">Enrol to take notes that save with each lesson.</p>`}
           </div>

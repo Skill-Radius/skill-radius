@@ -171,7 +171,7 @@
   SR.training = (id) => SR.trainings.find(t => t.id === id);
   SR.cert = (id) => SR.certifications.find(c => c.id === id);
   SR.trainer = (key) => SR.instructors[key] || SR.instructors.skillradius;
-  SR.lessons = (c) => c.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ key: mi + "-" + li, mi, li, title: l[0], type: l[1], dur: l[2], module: m.title })));
+  SR.lessons = (c) => c.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ key: mi + "-" + li, mi, li, title: l[0], type: l[1], dur: l[2], body: l[3] || null, module: m.title })));
   SR.courseHours = (c) => c.hours;
   SR.openTrainings = () => SR.trainings.filter(t => !t.closed);
   // Every session of a batch as a Date (with start time), built from start date + meeting days
@@ -314,6 +314,23 @@
   SR.tickets = () => SR.store.get("tickets", []) || [];
   SR.saveTickets = (t) => SR.store.set("tickets", t);
 
+  /* "## heading", "- list" and "> quote" text → blocks, for articles and lesson notes */
+  SR.parseText = (txt) => { const out = []; txt.split(/\n/).forEach(l => { const s = l.trim(); if (!s) return out.push(null); if (/^## /.test(s)) return out.push(["h", s.slice(3)]); if (/^> /.test(s)) return out.push(["quote", s.slice(2)]); if (/^- /.test(s)) { const p = out[out.length - 1]; return p && p[0] === "ul" ? p[1].push(s.slice(2)) : out.push(["ul", [s.slice(2)]]); } const p = out[out.length - 1]; p && p[0] === "p" ? p[1] += " " + s : out.push(["p", s]); }); return out.filter(Boolean); };
+
+  /* ---------- Added in the admin panel: courses, batches, articles, events, trainers, settings ---------- */
+  SR.settings = () => ({ phone: "+91 98765 43210", email: "support@skillradius.in", hours: "Mon–Sat, 9:30 am – 7 pm IST", ...(SR.store.get("siteSettings", {}) || {}) });
+  (function applyCustom() {
+    const c = SR.store.get("custom", {}) || {}, s = SR.store.get("siteSettings", null);
+    Object.entries(c.trainers || {}).forEach(([k, t]) => { SR.instructors[k] = { ...(SR.instructors[k] || {}), ...t }; });
+    SR.trainings.push(...(c.trainings || [])); SR.events.push(...(c.events || [])); SR.posts.push(...(c.posts || []).filter(p => !p.draft));
+    SR.courses.push(...(SR.store.get("draftCourses", []) || []).filter(d => d.live));
+    if (s) { SR.social = s.social || SR.social; SR.offer = { ends: s.offer || "" }; }
+    const u = SR.store.get("user") || {}, here = location.pathname.split("/").pop();
+    if (s && s.maintenance && u.role !== "admin" && !/^(maintenance|login|admin)/.test(here)) location.replace("maintenance.html");
+  })();
+  /* Questions written in the admin panel; used once there are enough for a full exam */
+  SR.ownBank = (c) => { const b = (SR.store.get("qbank", {}) || {})[c.id]; return b && b.length >= c.exam.questions ? b : null; };
+
   /* ---------- Admin overrides (price changes, unpublished items) ---------- */
   (function applyOverrides() {
     const o = SR.store.get("overrides", {}) || {};
@@ -399,7 +416,7 @@
     document.head.appendChild(s);
   };
   ensureCSS();
-  const ytId = (u) => (String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+  const ytId = SR.ytId = (u) => (String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
   SR.playVideo = (o = {}) => {
     ensureCSS();
     const esc = SR.esc, dur = Math.max(60, (o.mins || 5) * 60), mmss = (s) => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
@@ -562,7 +579,7 @@
         <h3><a href="course.html#${c.id}">${esc(c.title)}</a></h3>
         <p>${esc(c.subtitle)}</p>
         <div class="foot">
-          <span class="rating">${SR.starRow(c.rating)}<span>${c.rating} (${c.reviews.toLocaleString("en-IN")})</span></span>
+          ${c.reviews ? `<span class="rating">${SR.starRow(c.rating)}<span>${c.rating} (${c.reviews.toLocaleString("en-IN")})</span></span>` : `<span class="pill blue">New course</span>`}
           ${mine ? `<a class="btn soft" href="learn.html#${c.id}">Continue</a>` : `<a class="btn" href="course.html#${c.id}">Apply</a>`}
         </div>
       </div>
@@ -739,8 +756,8 @@
             <a class="f-logo" href="index.html" aria-label="SkillRadius home"><img src="assets/img/logo-mark.svg" alt="" width="40" height="40"><img class="word" src="assets/img/logo-word.svg" alt="SkillRadius" height="20"></a>
             <p>Expert-led courses, live trainer batches and industry-recognised certifications, built to help you land and grow in real careers.</p>
             <ul class="f-contact">
-              <li>${icon("phone")}<a href="tel:+919876543210">+91 98765 43210</a><span>Mon–Sat, 9:30 am – 7 pm IST</span></li>
-              <li>${icon("mail")}<a href="mailto:support@skillradius.in">support@skillradius.in</a></li>
+              <li>${icon("phone")}<a href="tel:${esc(SR.settings().phone.replace(/[^+\d]/g, ""))}">${esc(SR.settings().phone)}</a><span>${esc(SR.settings().hours)}</span></li>
+              <li>${icon("mail")}<a href="mailto:${esc(SR.settings().email)}">${esc(SR.settings().email)}</a></li>
               <li>${icon("pin")}<span class="addr">Embassy Golf Links Business Park, Challaghatta, Bengaluru, Karnataka 560071</span></li>
             </ul>
             <div class="f-social">

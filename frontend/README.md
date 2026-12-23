@@ -42,7 +42,7 @@ admin and trainer actions showing up for learners. Clear site data to reset it.
 | Added Dec 2026 | `compare.html#<cert>,<cert>`, `aptitude.html` (Merit Scholarship test), `learner.html#<handle>` (public profile), `dashboard.html#calendar`, `dashboard.html#notifications` |
 | Exam | `cert-notes.html#<cert>/<module>/<lesson>` (study notes; finishing every module unlocks the test), `mock-test.html#<cert>`, `exam-rules.html#<cert>`, `exam.html#<cert>`, `exam-result.html#<cert>` |
 | Staff | `admin.html`, `trainer.html` |
-| Other | `404.html` |
+| Other | `404.html`, `maintenance.html` |
 
 Detail pages read their ID from the URL hash, so the site works from any static host and from `file://`. If you
 move to a router, swap `SR.hashId()` for a path parameter.
@@ -61,6 +61,13 @@ move to a router, swap `SR.hashId()` for a path parameter.
 - **Support tickets**: reply to or close tickets. Replies appear on the learner's Support page.
 - **Reviews**: hide or publish course reviews.
 - **Content**: publish or unpublish blog posts, and see event registrations.
+
+- **Course builder**: modules, lessons, video links, notes and quiz questions, with a publish checklist.
+- **Exam questions**: write the questions for each certification. An exam uses them once there are enough.
+- **Trainers, Emails, Settings**: add trainers, preview the 9 learner emails, change contact details, social links, offer date and maintenance mode.
+- **New batch, New article, New event** buttons on the Batches and Content pages.
+
+The email templates are in `server/emails/`. Run `python3 server/emails/build.py` after editing.
 
 ### Trainer panel (`trainer.html`)
 

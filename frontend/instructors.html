@@ -40,7 +40,7 @@
   const { $, esc, icon } = SR;
   const all = Object.entries(SR.instructors);
   const count = (k) => SR.courses.filter(c => c.instructor === k && c.published !== false).length + SR.trainings.filter(t => t.trainer === k).length;
-  const total = all.reduce((n, [, p]) => n + (p.learners || 0), 0), avg = (all.reduce((n, [, p]) => n + (p.rating || 0), 0) / all.length).toFixed(1), yrs = all.reduce((n, [, p]) => n + (p.years || 0), 0);
+  const total = all.reduce((n, [, p]) => n + (p.learners || 0), 0), avg = (all.reduce((n, [, p]) => n + (p.rating || 0), 0) / all.filter(([, p]) => p.rating).length).toFixed(1), yrs = all.reduce((n, [, p]) => n + (p.years || 0), 0);
   $("#stats").innerHTML = [[`${(total / 1000).toFixed(0)}k+`, "Learners taught"], [`${avg}★`, "Average trainer rating"], [`${yrs}+`, "Years of combined industry experience"], [`${all.length}`, "Featured trainers"]].map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("");
   const groups = { All: () => true, Development: p => /React|Node|Software|Python|System/.test(p.expertise.join()), "Data & AI": p => /Python|SQL|Power BI|AI/.test(p.expertise.join()), Design: p => /design|Figma|User/i.test(p.expertise.join()), Creative: p => /film|editing|video/i.test(p.expertise.join()) };
   let g = "All";
@@ -53,7 +53,7 @@
         <h3><a href="instructor.html#${k}">${esc(p.name)}</a></h3>
         <p class="role">${esc(p.role)}${p.city ? ` · ${esc(p.city)}` : ""}</p>
         <div class="tags">${(p.expertise || []).slice(0, 3).map(x => `<span>${esc(x)}</span>`).join("")}</div>
-        <dl><div><dt>Rating</dt><dd>★ ${p.rating}</dd></div><div><dt>Learners</dt><dd>${(p.learners || 0).toLocaleString("en-IN")}</dd></div><div><dt>Experience</dt><dd>${p.years} yrs</dd></div></dl>
+        <dl><div><dt>Rating</dt><dd>${p.rating ? "★ " + p.rating : "New"}</dd></div><div><dt>Learners</dt><dd>${(p.learners || 0).toLocaleString("en-IN")}</dd></div><div><dt>Experience</dt><dd>${p.years} yrs</dd></div></dl>
         <div class="ft"><span>${count(k) ? `${count(k)} program${count(k) === 1 ? "" : "s"} on SkillRadius` : "Leads our exams &amp; curriculum"}</span><i>${icon("arrow")}</i></div>
       </div>
     </article>`).join("");

@@ -24,10 +24,10 @@
     const revSec = `
           <section class="sec rv-sec">
             <h2>Learner Reviews</h2>
-            <div class="rating-summary">
+            ${c.reviews ? `<div class="rating-summary">
               <div><div class="big">${c.rating}</div><div class="stars">${stars(c.rating)}</div><div class="tiny muted">Course rating · ${c.reviews.toLocaleString("en-IN")} ratings</div></div>
               <div class="bars">${dist.map(([st, p]) => `<div><span>${st} ★</span><span class="bar"><span style="width:${p}%"></span></span><span class="num">${p}%</span></div>`).join("")}</div>
-            </div>
+            </div>` : learnerReviews.length ? "" : `<p class="muted">No reviews yet. Learners can leave one after they start the course.</p>`}
             ${canReview ? `<form class="card stack" id="review-form" style="margin-bottom:16px;background:var(--primary-softer);border-color:var(--primary-line)" novalidate>
               <b>How's the course going? Leave a review</b>
               <div class="star-input" role="radiogroup" aria-label="Your rating">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rs" id="rs${n}" value="${n}"><label for="rs${n}" title="${n} star${n > 1 ? "s" : ""}">★</label>`).join("")}</div>
@@ -36,7 +36,7 @@
             </form>` : enrolled && !myReview ? `<p class="small muted" style="margin-bottom:14px">You can review this course after completing 20% of it.</p>` : ""}
             <div class="review-list">${learnerReviews.slice().reverse().map(r => `
               <div class="review"><div class="top"><span class="avatar-i" style="background:#3c59c8">${SR.initials(r.name)}</span><div><b>${esc(r.name)}${r.email === (user || {}).email ? ' <span class="pill blue">You</span>' : ""}</b><span class="stars tiny">${stars(r.rating)}</span> <span class="tiny muted">${SR.fmtDate(r.at, { day: "numeric", month: "short" })} · verified learner</span></div></div><p>${esc(r.text)}</p></div>`).join("")}
-              ${SR.reviews.map(r => `<div class="review"><div class="top"><span class="avatar-i" style="background:${r.color}">${SR.initials(r.name)}</span><div><b>${esc(r.name)}</b><span class="stars tiny">${stars(r.rating)}</span> <span class="tiny muted">${r.when}</span></div></div><p>${esc(r.text)}</p></div>`).join("")}</div>
+              ${(c.reviews ? SR.reviews : []).map(r => `<div class="review"><div class="top"><span class="avatar-i" style="background:${r.color}">${SR.initials(r.name)}</span><div><b>${esc(r.name)}</b><span class="stars tiny">${stars(r.rating)}</span> <span class="tiny muted">${r.when}</span></div></div><p>${esc(r.text)}</p></div>`).join("")}</div>
           </section>`;
 
     $("#main").innerHTML = `
@@ -47,7 +47,7 @@
         <p class="sub">${esc(c.subtitle)}</p>
         <section class="sec ov"><h2>Course Overview</h2>${c.overview.map(p => `<p>${esc(p)}</p>`).join("")}</section>
         <section class="sec"><h2>This Course Includes</h2>
-          <ul class="inc">${[["schedule", `${c.hours} hours on-demand video`], ["description", `${c.articles} articles`], ["download", `${c.resources} downloadable resources`], ["mobile", "Access on mobile and TV"], ["closed_caption", "Closed captions"], ["award_star", "Certificate of completion"]].map(([i, t]) => `<li>${fi(i)}${t}</li>`).join("")}</ul>
+          <ul class="inc">${[["schedule", `${c.hours} ${c.hours === 1 ? "hour" : "hours"} on-demand video`], ["description", `${c.articles} ${c.articles === 1 ? "article" : "articles"}`], ["download", `${c.resources} downloadable ${c.resources === 1 ? "resource" : "resources"}`], ["mobile", "Access on mobile and TV"], ["closed_caption", "Closed captions"], ["award_star", "Certificate of completion"]].map(([i, t]) => `<li>${fi(i)}${t}</li>`).join("")}</ul>
         </section>
         <section class="sec"><h2>What You'll Learn</h2><p class="note">By the end of this course, you will be able to:</p>
           <ul class="out">${c.outcomes.map(o => `<li><i>${fi("check")}</i>${esc(o)}</li>`).join("")}</ul>
@@ -63,7 +63,7 @@
                   <span class="d">${open ? esc(l[2]) : fi("lock", 'width="15" height="15"')}</span></li>`; }).join("")}</ul>
             </details>`).join("")}</div>
         </section>
-        <section class="sec"><h2>Requirements</h2><ul class="inc">${c.requirements.map(r => `<li>${fi("arrow_forward_ios", 'style="width:14px;height:14px;color:var(--primary)"')}${esc(r)}</li>`).join("")}</ul></section>
+        ${c.requirements.length ? `<section class="sec"><h2>Requirements</h2><ul class="inc">${c.requirements.map(r => `<li>${fi("arrow_forward_ios", 'style="width:14px;height:14px;color:var(--primary)"')}${esc(r)}</li>`).join("")}</ul></section>` : ""}
         <section class="sec" id="instructor"><h2>Instructor</h2>
           <div class="card instructor" style="margin-top:16px">
             <span class="avatar-i" style="background:${tr.color}">${SR.initials(tr.name)}</span>
@@ -88,7 +88,7 @@
           <div class="wh">
             <div class="t">${esc(c.title)}</div>
             <div class="by"><span>Created by <img src="assets/img/logo-mark.svg" alt="">${esc(tr.name === "SkillRadius Studio" ? "SkillRadius" : tr.name)}</span>${c.bestseller ? `<span class="best">${fi("check", 'width="14" height="14"')}Best Seller</span>` : ""}</div>
-            <div class="meta"><span>${fi("schedule")}${c.hours} hours</span><span>${fi("dashboard")}${c.modules.length} Modules</span><span class="sr-stars">${SR.starRow(c.rating, 20)} ${c.rating} (${c.reviews.toLocaleString("en-IN")})</span></div>
+            <div class="meta"><span>${fi("schedule")}${c.hours} ${c.hours === 1 ? "hour" : "hours"}</span><span>${fi("dashboard")}${c.modules.length} Modules</span>${c.reviews ? `<span class="sr-stars">${SR.starRow(c.rating, 20)} ${c.rating} (${c.reviews.toLocaleString("en-IN")})</span>` : `<span class="pill blue">New course</span>`}</div>
             ${enrolled ? `
               <div class="prog"><div class="row"><span><span class="pill green">${icon("check")}You're enrolled</span></span><b>${prog.pct}%</b></div><div class="bar"><span style="width:${prog.pct}%"></span></div><span class="tiny muted">${prog.doneCount} of ${prog.total} lessons complete</span></div>
               <a class="btn block buy" href="learn.html#${c.id}">${prog.doneCount ? "Continue learning" : "Start learning"} ${icon("arrow")}</a>`
