@@ -2,45 +2,48 @@
    certificate's own width, so screen, phone and A4 print are identical. */
 .cx-view { max-width: 960px; margin: 0 auto; }
 @font-face { font-family: "SR Signature"; src: url("../fonts/allura.woff2") format("woff2"); font-display: swap; }
-.cx { container-type: inline-size; position: relative; display: grid; grid-template-columns: 29% 71%; aspect-ratio: 297 / 210; background: #fff; border-radius: 10px; overflow: hidden; color: #1f2430; box-shadow: 0 0 0 1px var(--primary-line), 0 34px 70px -34px rgba(20, 40, 122, .5); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cx { container-type: inline-size; position: relative; display: grid; grid-template-columns: 25% 75%; aspect-ratio: 297 / 210; background: #fff; border-radius: 6px; overflow: hidden; color: #1f2430; box-shadow: 0 0 0 1px var(--primary-line), 0 34px 70px -34px rgba(20, 40, 122, .5); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cx p, .cx h2, .cx dl, .cx dd { margin: 0; }
 
-.cx-side { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5cqw 2.6cqw 4.4cqw; color: #fff; }
+.cx-side { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5.2cqw 2.2cqw 4.6cqw; color: #fff; }
 .cx-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cx-side > :not(.cx-art) { position: relative; }
-.cx-brand { display: flex; align-items: center; gap: 1cqw; font-size: 2.5cqw; font-weight: 700; letter-spacing: -.01em; }
-.cx-brand span { display: grid; place-items: center; width: 4.2cqw; height: 4.2cqw; border-radius: 1cqw; background: #fff; }
+.cx-brand { display: flex; align-items: center; gap: .9cqw; font-size: 2.3cqw; font-weight: 700; letter-spacing: -.01em; }
+.cx-brand span { display: grid; place-items: center; width: 3.8cqw; height: 3.8cqw; border-radius: .8cqw; background: #fff; }
 .cx-brand svg { width: 2.7cqw; height: 2.7cqw; }
-.cx-seal { width: 21cqw; height: 21cqw; filter: drop-shadow(0 1cqw 1.6cqw rgba(8, 18, 70, .35)); }
-.cx-check { display: flex; align-items: center; gap: 1.3cqw; width: 100%; }
-.cx-qr { flex: none; width: 9.6cqw; height: 9.6cqw; padding: .3cqw; border-radius: .9cqw; background: #fff; }
+.cx-seal { width: 18cqw; height: 18cqw; filter: drop-shadow(0 1cqw 1.6cqw rgba(8, 18, 70, .35)); }
+.cx-check { text-align: center; }
+.cx-qr { flex: none; width: 10cqw; height: 10cqw; margin: 0 auto 1.1cqw; padding: .3cqw; border-radius: .6cqw; background: #fff; }
 .cx-qr svg { display: block; width: 100%; height: 100%; }
-.cx-check b { display: block; font-size: 1.6cqw; }
-.cx-check span { display: block; margin-top: .4cqw; font-size: 1.2cqw; line-height: 1.4; color: #dfe6ff; }
+.cx-check b { display: block; font-size: 1.45cqw; }
+.cx-check span { display: block; margin-top: .2cqw; font-size: 1.2cqw; line-height: 1.4; color: #dfe6ff; }
 
-.cx-main { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 5cqw 5.4cqw 3.6cqw 5.8cqw; }
-.cx-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cx-main > :not(.cx-lines) { position: relative; }
-.cx-head small { display: block; font-size: 1.35cqw; font-weight: 600; color: var(--primary); }
-.cx-head h2 { margin-top: .4cqw; font-size: 3.9cqw; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: #14287a; }
-.cx-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: .6cqw; }
-.cx-body p { font-size: 1.55cqw; color: #565d6e; }
-.cx-name { margin: .7cqw 0 1.5cqw; padding-bottom: 1.2cqw; background: linear-gradient(90deg, var(--primary) 9cqw, var(--primary-line) 9cqw) bottom / 100% .2cqw no-repeat; font-weight: 700; letter-spacing: -.025em; line-height: 1.12; color: var(--primary); white-space: nowrap; }
-.cx-prog { margin-top: .7cqw; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; }
-.cx-lvl { margin-top: .6cqw; font-size: 1.5cqw; font-weight: 600; color: var(--primary); }
-.cx-skills { display: flex; flex-wrap: wrap; gap: .7cqw; margin-top: 1.5cqw; }
-.cx-skills span { padding: .45cqw 1.1cqw; border-radius: .7cqw; background: #eef2ff; color: #2a48c4; font-size: 1.2cqw; font-weight: 600; }
-.cx-facts { display: flex; gap: 2.4cqw; padding: 1.3cqw 0; border-block: .1cqw solid var(--primary-line); }
-.cx-facts > div { flex: 1 1 auto; } .cx-facts > div + div { padding-left: 2.4cqw; border-left: .1cqw solid var(--primary-line); }
+.cx-main { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 5.2cqw 5.6cqw 3.4cqw; }
+.cx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; }
+.cx-head h2 { font-size: 3.1cqw; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; color: #14287a; }
+.cx-id { padding-top: .35cqw; text-align: right; } .cx-id span { display: block; font-size: 1.15cqw; color: #656c7e; } .cx-id b { display: block; margin-top: .15cqw; font-size: 1.4cqw; font-weight: 600; white-space: nowrap; }
+.cx-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.cx-body p { font-size: 1.55cqw; line-height: 1.5; color: #4b5263; max-width: 57cqw; }
+.cx-name { margin: .5cqw 0 .9cqw; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: var(--primary); white-space: nowrap; }
+.cx-micro { overflow: hidden; height: .5cqw; margin-bottom: 1.5cqw; font-size: .42cqw; line-height: .5cqw; font-weight: 600; letter-spacing: .02em; white-space: nowrap; color: #6d84dc; -webkit-text-size-adjust: none; text-size-adjust: none; }
+.cx-prog { margin-top: 1cqw; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; color: #1b2030; white-space: nowrap; }
+.cx-lvl { display: flex; align-items: center; margin-top: .6cqw; font-size: 1.45cqw; font-weight: 600; color: var(--primary); } .cx-lvl i { width: .1cqw; height: 1.4cqw; margin: 0 1.2cqw; background: #a9b9f3; }
+.cx-body .cx-skills { margin-top: 1.1cqw; font-size: 1.35cqw; } .cx-skills b { font-weight: 600; color: #1f2430; }
+.cx-facts { display: flex; gap: 2cqw; padding: 1.3cqw 0; border-block: .1cqw solid var(--primary-line); }
+.cx-facts > div { flex: 1 1 auto; } .cx-facts > div + div { padding-left: 2cqw; border-left: .1cqw solid var(--primary-line); }
 .cx-facts dt { font-size: 1.15cqw; color: #656c7e; }
-.cx-facts dd { margin-top: .25cqw; font-size: 1.5cqw; font-weight: 700; white-space: nowrap; }
-.cx-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 5cqw; margin-top: 2.2cqw; }
+.cx-facts dd { margin-top: .25cqw; font-size: 1.4cqw; font-weight: 600; white-space: nowrap; }
+.cx-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw; margin-top: 2.1cqw; }
 .cx-signs i, .cx-signs img { display: block; height: 4.4cqw; padding-left: .4cqw; }
 .cx-signs i { font: 400 3.7cqw/4.4cqw "SR Signature", "Segoe Script", "Snell Roundhand", cursive; color: #14287a; }
 .cx-signs b { display: block; padding-top: .7cqw; border-top: .12cqw solid #aab2c8; font-size: 1.4cqw; }
 .cx-signs span { display: block; margin-top: .15cqw; font-size: 1.2cqw; color: #565d6e; }
 .cx-foot { display: flex; justify-content: space-between; gap: 2cqw; margin-top: 1.8cqw; font-size: 1.15cqw; color: #656c7e; }
 .cx-foot b { color: #1f2430; }
+
+.cx-badge { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 32px; max-width: 760px; margin: 40px auto 0; padding: 28px 32px; border-radius: 24px; background: linear-gradient(100deg, #dfe6ff, #f3f6ff); }
+.cx-badge canvas { display: block; width: 100%; height: auto; } .cx-badge h2 { font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--heading); } .cx-badge p { margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 560px) { .cx-badge { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 26px 20px; gap: 18px; } .cx-badge canvas { max-width: 210px; } }
 
 .cx-zoom { display: none; }
 @media (max-width: 760px) {

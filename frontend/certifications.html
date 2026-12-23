@@ -171,7 +171,7 @@
   $("#n-certs").textContent = all.length; $("[data-ok]").insertAdjacentHTML("afterbegin", SR.ficon("check_circle"));
   // The certificate itself, drawn live so it always matches the real one
   const s0 = all.find(c => c.id === "python") || all[0], now = new Date(), end = new Date(now); end.setFullYear(end.getFullYear() + s0.validity);
-  $$("[data-cert]").forEach(el => el.insertAdjacentHTML("beforeend", SR.certSheet({ id: "CERT-SR-PD-2026-001", isCert: true, name: "Your Name", program: s0.title, code: s0.code, level: s0.level, issued: now, valid: end, score: "80% · Distinction", duration: s0.months + " months", skills: s0.skills.slice(0, 4) })));
+  $$("[data-cert]").forEach(el => el.insertAdjacentHTML("beforeend", SR.certSheet({ id: "CERT-SR-PD-2026-001", isCert: true, name: "Your Name", program: s0.title, code: s0.code, level: s0.level, issued: now, valid: end, score: "80% · Distinction", exam: s0.exam, skills: s0.skills.slice(0, 4) })));
   // Fills whatever is left of the last row, so the grid always ends straight
   const least = (f) => all.reduce((a, b) => f(b) < f(a) ? b : a), pick = (t, c, v) => `<a href="certification.html#${c.id}"><span>${t}</span><b>${esc(c.title.replace(/^Certified (Advanced )?/, ""))}</b><em>${v}</em></a>`;
   const low = least(c => c.price), quick = least(c => c.exam.minutes), long = least(c => -c.months * 1e6 + c.price);

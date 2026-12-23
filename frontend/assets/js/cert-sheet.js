@@ -7,7 +7,9 @@
   const { id, isCert } = d, u = "cx" + (++made);
   const issuer = SR.certIssuer;
   const day = v => fmtDate(v, { day: "numeric", month: "short", year: "numeric" });
-  const facts = [["Issued on", day(d.issued)], d.score && ["Result", d.score], d.duration && ["Duration", d.duration], ["Valid until", d.valid ? day(d.valid) : "No expiry"]].filter(Boolean);
+  const facts = [["Issued", day(d.issued)], ["Expires", d.valid ? day(d.valid) : "Does not expire"], d.exam && ["Examination", `Proctored, ${d.exam.questions} questions, ${d.exam.minutes} min`], !isCert && d.duration && ["Course length", d.duration], d.score && ["Result", d.score]].filter(Boolean);
+  // A hairline made of tiny repeated text: sharp in a real print, blurred in a photocopy
+  const micro = `SKILLRADIUS ${id} `.repeat(14);
   // Long names and titles step down in size so they never wrap badly or overflow
   const fit = (t, max, room) => Math.min(max, room / Math.max(t.length, 1)).toFixed(2);
   const qr = (() => {
@@ -31,30 +33,51 @@
   return `<div class="cx" ${domId ? `id="${domId}"` : ""} role="img" aria-label="${isCert ? "Certification" : "Course completion"} certificate for ${esc(d.name)}, ${esc(d.program)}, ID ${esc(id)}">
       <div class="cx-side">
         <svg class="cx-art" viewBox="0 0 290 707" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="${u}-bg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#4a68e0"/><stop offset=".5" stop-color="#2a48c4"/><stop offset="1" stop-color="#14287a"/></linearGradient></defs>
+          <defs><linearGradient id="${u}-bg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2f4ecb"/><stop offset=".6" stop-color="#1c37a0"/><stop offset="1" stop-color="#101f63"/></linearGradient></defs>
           <path d="M0 0H290V707H0z" fill="url(#${u}-bg)"/>
-          <g fill="none" stroke="#fff" stroke-width=".8">${Array.from({ length: 26 }, (_, i) => `<circle cx="145" cy="330" r="${112 + i * 12}" stroke-opacity="${(.24 - i * .0075).toFixed(3)}"/>`).join("")}</g>
-          <path d="M290 0v96A96 96 0 0 1 194 0z" fill="#fff" fill-opacity=".12"/><path d="M0 707V600a107 107 0 0 1 107 107z" fill="#fff" fill-opacity=".08"/>
+          <g fill="none" stroke="#fff" stroke-width=".7">${Array.from({ length: 14 }, (_, i) => `<circle cx="145" cy="330" r="${124 + i * 24}" stroke-opacity="${(.17 - i * .009).toFixed(3)}"/>`).join("")}</g>
         </svg>
         <div class="cx-brand"><span>${SR.logo()}</span>SkillRadius</div>
         ${seal}
-        <div class="cx-check"><div class="cx-qr">${qr}</div><div><b>Scan to verify</b><span>or visit skillradius.in/verify</span></div></div>
+        <div class="cx-check"><div class="cx-qr">${qr}</div><div><b>Scan to verify</b><span>skillradius.in/verify</span></div></div>
       </div>
       <div class="cx-main">
-        <svg class="cx-lines" viewBox="0 0 710 707" aria-hidden="true"><g fill="none" stroke="#3c5ac7" stroke-opacity=".12">${rings(710, 0, [70, 96, 122, 148, 174])}</g><path d="M710 0v52A52 52 0 0 1 658 0z" fill="#3c5ac7"/><path d="M0 0h5v707H0z" fill="#96a7ff"/></svg>
-        <div class="cx-head"><small>${isCert ? "Professional certification" : "Course certificate"}</small><h2>${isCert ? "Certificate of Achievement" : "Certificate of Completion"}</h2></div>
+        <div class="cx-head"><h2>${isCert ? "Professional Certification" : "Certificate of Completion"}</h2><div class="cx-id"><span>Credential ID</span><b>${esc(id)}</b></div></div>
         <div class="cx-body">
-          <p>This is to certify that</p>
-          <div class="cx-name" style="font-size:${fit(d.name, 6.2, 116)}cqw">${esc(d.name)}</div>
-          <p>${isCert ? "has passed the certification exam and is awarded the title" : "has successfully completed the course"}</p>
-          <div class="cx-prog" style="font-size:${fit(d.program, 3.1, 118)}cqw">${esc(d.program)}</div>
-          ${d.level || d.code ? `<div class="cx-lvl">${[d.level, d.code].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
-          ${d.skills.length ? `<div class="cx-skills">${d.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+          <p>This certifies that</p>
+          <div class="cx-name" style="font-size:${fit(d.name, 6.4, 122)}cqw">${esc(d.name)}</div>
+          <div class="cx-micro" aria-hidden="true">${esc(micro)}</div>
+          <p>${isCert ? `has met the requirements of the ${esc(issuer.company)} certification programme, including a proctored examination, and has earned the credential` : `has completed every lesson and assessment of the ${esc(issuer.company)} course`}</p>
+          <div class="cx-prog" style="font-size:${fit(d.program, 3.4, 124)}cqw">${esc(d.program)}</div>
+          ${d.level || d.code ? `<div class="cx-lvl">${[d.level, d.code && "Program code " + d.code].filter(Boolean).map(esc).join("<i></i>")}</div>` : ""}
+          ${isCert && d.skills.length ? `<p class="cx-skills"><b>Skills assessed:</b> ${d.skills.map(esc).join(", ")}</p>` : ""}
         </div>
         <dl class="cx-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         <div class="cx-signs">${issuer.signers.map(g => `<div>${g.sign ? `<img src="${esc(g.sign)}" alt="">` : `<i>${esc(g.short)}</i>`}<b>${esc(g.name)}</b><span>${esc(g.role)}</span></div>`).join("")}</div>
-        <div class="cx-foot"><span>Certificate ID <b>${esc(id)}</b></span><span>Issued by ${esc(issuer.company)}</span></div>
+        <div class="cx-foot"><span>Check that this credential is current at <b>skillradius.in/verify</b></span><span>Issued by ${esc(issuer.company)}</span></div>
       </div>
     </div>`;
+  };
+
+  // Digital badge for LinkedIn, CVs and email signatures, drawn on a canvas so it saves as a PNG
+  SR.certBadge = async function (cv, d) {
+    const S = 800, c = cv.getContext("2d"), F = '"Instrument Sans", Arial, sans-serif', mid = S / 2; cv.width = cv.height = S;
+    try { await Promise.all([600, 700].map(w => document.fonts.load(`${w} 40px "Instrument Sans"`))); } catch { }
+    const disc = (r, fill) => { c.beginPath(); c.arc(mid, mid, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
+    const grad = (a, b) => { const g = c.createLinearGradient(100, 60, 700, 740); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+    c.beginPath(); for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2, r = i % 2 ? 380 : 394; c[i ? "lineTo" : "moveTo"](mid + r * Math.cos(a), mid + r * Math.sin(a)); } c.closePath(); c.fillStyle = grad("#e6ecff", "#9fb0f5"); c.fill();
+    disc(360, grad("#3c5ac7", "#101f63")); disc(264, "#fff");
+    c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 2.5; c.beginPath(); c.arc(mid, mid, 346, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = "rgba(60,90,199,.35)"; c.beginPath(); c.arc(mid, mid, 250, 0, Math.PI * 2); c.stroke();
+    c.textAlign = "center"; c.textBaseline = "middle";
+    // Words that follow the ring; lower text runs the other way so it reads upright
+    const around = (t, r, low) => { c.font = `700 44px ${F}`; c.fillStyle = "#fff"; const gap = 7, w = [...t].map(x => c.measureText(x).width + gap), sum = w.reduce((x, y) => x + y, 0); let at = -sum / 2; [...t].forEach((x, i) => { const a = (at + w[i] / 2) / r; c.save(); c.translate(mid, mid); c.rotate(low ? -a : a); c.translate(0, low ? r : -r); c.fillText(x, 0, 0); c.restore(); at += w[i]; }); };
+    around("SKILLRADIUS", 305); around(d.isCert ? "CERTIFIED PROFESSIONAL" : "COURSE COMPLETED", 305, true);
+    const logo = new Image(); await new Promise(ok => { logo.onload = logo.onerror = ok; logo.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 51 51">${SR.logo().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`); });
+    try { c.drawImage(logo, mid - 46, 196, 92, 92); } catch { }
+    const words = d.program.replace(/^Certified\s+/, "").split(" "); let size = 58, lines;
+    do { c.font = `700 ${size}px ${F}`; lines = [""]; words.forEach(w => { const t = (lines[lines.length - 1] + " " + w).trim(); if (c.measureText(t).width > 400 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }); size -= 3; } while ((lines.length > 3 || lines.some(l => c.measureText(l).width > 430)) && size > 26);
+    const lh = (size + 3) * 1.12, top = 408 - (lines.length - 1) * lh / 2; c.fillStyle = "#14287a"; lines.forEach((l, i) => c.fillText(l, mid, top + i * lh));
+    c.font = `600 30px ${F}`; c.fillStyle = "#3c5ac7"; c.fillText(d.isCert ? `Valid to ${fmtDate(d.valid, { month: "short", year: "numeric" })}` : `Issued ${fmtDate(d.issued, { month: "short", year: "numeric" })}`, mid, 556);
   };
 })();

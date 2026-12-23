@@ -25,10 +25,12 @@
     level: p ? p.level : "",
     issued: mine ? mine.issued : reg.issued,
     score: /\d/.test(passed) ? passed : "",
-    duration: p ? `${p.months} months` : course ? `${course.hours} hours` : "",
+    exam: p ? p.exam : null,
+    duration: p ? "" : course ? `${course.hours} hours` : "",
     skills: (p ? p.skills : course ? course.outcomes.map(o => o.split(" ").slice(0, 3).join(" ")) : []).slice(0, 4),
     valid: mine ? (mine.validYears ? new Date(new Date(mine.issued).setFullYear(new Date(mine.issued).getFullYear() + mine.validYears)) : null) : reg.valid
   };
+  const ym = (k, v) => { const t = new Date(v); return `&${k}Year=${t.getFullYear()}&${k}Month=${t.getMonth() + 1}`; };
   const fresh = mine && Date.now() - mine.issued < 2 * 864e5;
   document.title = `${d.program} · Certificate · SkillRadius`;
 
@@ -42,14 +44,17 @@
 
     <div class="cert-actions no-print">
       <button class="btn" id="pdf">${icon("download")}Download PDF</button>
-      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(d.program)}&organizationName=SkillRadius&certId=${encodeURIComponent(id)}">${icon("share")}Share to LinkedIn</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(d.program)}&organizationName=SkillRadius${ym("issue", d.issued)}${d.valid ? ym("expiration", d.valid) : ""}&certUrl=${encodeURIComponent(SR.certIssuer.verifyUrl + id)}&certId=${encodeURIComponent(id)}">${icon("share")}Add to LinkedIn</a>
       <a class="btn ghost" href="verify.html#${encodeURIComponent(id)}">${icon("search")}Verify Certificate</a>
       <button class="btn plain" id="copy">${icon("copy")}Copy link</button>
       ${user ? `<a class="btn plain" href="dashboard.html#certificates">${icon("arrowl")}Back to Hub</a>` : ""}
     </div>
+    <section class="cx-badge no-print"><canvas id="badge" role="img" aria-label="Digital badge for ${esc(d.program)}"></canvas><div><h2>Digital badge</h2><p>Use it on your CV, portfolio or email signature, and link it to the Verify page so people can check it.</p><button class="btn" id="badge-dl" type="button">${icon("download")}Download badge</button></div></section>
     <p class="tiny muted center no-print" style="margin-top:14px">Your certificate is permanently stored in your SkillRadius account and can be verified at skillradius.in/verify.</p>
   </div>`;
 
+  SR.certBadge($("#badge"), { ...d, isCert });
+  $("#badge-dl").addEventListener("click", () => $("#badge").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `SkillRadius badge ${id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }));
   $("#zoom").addEventListener("click", e => {
     const on = $("#view").classList.toggle("big"), b = e.currentTarget;
     b.setAttribute("aria-pressed", on); b.querySelector("span").textContent = on ? "Fit to screen" : "View larger";
