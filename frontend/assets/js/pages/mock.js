@@ -8,8 +8,9 @@
   if (!c || !SR.isEnrolled("certs", c.id)) { location.replace(c ? "certification.html#" + c.id : "certifications.html"); return; }
 
   // Same generator the exam uses for certifications without a written bank
-  const BANK = c.exam.bank && SR.examBanks && SR.examBanks[c.exam.bank];
-  const N = BANK ? 20 : 10, L = "ABCDEF", NUM = ["", "ONE", "TWO", "THREE", "FOUR"];
+  const FULL = c.exam.bank && SR.examBanks && SR.examBanks[c.exam.bank], OWN = FULL && FULL.filter(b => b.practice);
+  const BANK = OWN && OWN.length ? OWN : FULL;
+  const N = BANK ? Math.min(20, BANK.length) : 10, L = "ABCDEF", NUM = ["", "ONE", "TWO", "THREE", "FOUR"];
   function bank() {
     if (BANK) return BANK.map(b => { const o = b.o.map((_, k) => k); for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [o[k], o[j]] = [o[j], o[k]]; } const multi = Array.isArray(b.a), at = (k) => o.indexOf(k); return { s: b.d, q: b.q, o: o.map(k => b.o[k]), a: multi ? b.a.map(at).sort((x, y) => x - y) : at(b.a), multi, n: multi ? b.a.length : 1, e: b.e }; });
     if (SR.ownBank(c)) return SR.ownBank(c);
@@ -37,7 +38,7 @@
   function header() {
     const best = ((SR.store.get("mocks", {}) || {})[c.id]) || null;
     return `<ol class="crumbs"><li><a href="certification.html#${c.id}">${esc(c.title)}</a></li><li>${BANK ? "Practice exam" : "Mock test"}</li></ol>
-      <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h1 style="font-size:24px;font-weight:600">${BANK ? "Practice exam" : "Mock test"}</h1><p class="small muted">${N} practice questions${BANK ? " from the full exam bank" : ""} · untimed · every answer explained${best != null ? ` · your best: <b>${best}%</b>` : ""}</p></div><a class="btn plain sm" href="certification.html#${c.id}">${icon("arrowl")}Back to program</a></div>`;
+      <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h1 style="font-size:24px;font-weight:600">${BANK ? "Practice exam" : "Mock test"}</h1><p class="small muted">${N} practice questions${OWN && OWN.length ? ", separate from the ones in the real exam" : BANK ? " from the full exam bank" : ""} · untimed · every answer explained${best != null ? ` · your best: <b>${best}%</b>` : ""}</p></div><a class="btn plain sm" href="certification.html#${c.id}">${icon("arrowl")}Back to program</a></div>`;
   }
 
   function show() {

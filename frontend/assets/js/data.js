@@ -241,7 +241,8 @@ SR.certifications = [
     img: "assets/img/cert-uiux.jpg", price: 4999, mrp: 8499, validity: 2, months: 24, enrolled: 1870, rating: 4.7, passRate: 95, cat: "Design",
     summary: "Validate end-to-end product design skills, from research and IA to high-fidelity prototypes and usability testing.",
     skills: ["User Research", "Wireframing", "Figma", "Design Systems", "Usability Testing"],
-    exam: { questions: 25, minutes: 75, pass: 65 },
+    exam: { questions: 25, minutes: 75, pass: 65, bank: "uiux",
+      domains: [["Design Thinking", 14], ["User Research", 20], ["Information Architecture", 16], ["Wireframing", 16], ["Visual Design", 18], ["Usability Testing", 16]] },
     modules: ["Design Thinking", "User Research", "Information Architecture", "Wireframing", "Visual Design", "Usability Testing"]
   },
   {

@@ -41,7 +41,7 @@
     const doms = X.domains || [...new Set(BANK.map(q => q.d))].map(d => [d, 100 / new Set(BANK.map(q => q.d)).size]);
     let counts = doms.map(([, w]) => Math.round(X.questions * w / 100));
     let diff = X.questions - counts.reduce((a, b) => a + b, 0); for (let k = 0; diff !== 0; k = (k + 1) % counts.length) { counts[k] += Math.sign(diff); diff -= Math.sign(diff); }
-    const chosen = doms.flatMap(([d], k) => shuffle(BANK.map((q, i) => q.d === d ? i : -1).filter(i => i >= 0)).slice(0, counts[k]));
+    const chosen = doms.flatMap(([d], k) => shuffle(BANK.map((q, i) => q.d === d && !q.practice ? i : -1).filter(i => i >= 0)).slice(0, counts[k]));
     return shuffle(chosen).map(i => ({ i, o: shuffle(BANK[i].o.map((_, k) => k)) }));
   }
   const fromPick = (pick) => pick.map(({ i, o }) => {
@@ -560,7 +560,8 @@
           <a class="btn lg block" href="exam-rules.html#${c.id}">${icon("retry")}Retake Exam</a>
           <a class="btn ghost block" href="${hub}">Review study modules</a>`}
         ${PRO ? `<p class="tiny muted" style="text-align:left">To protect the exam, individual questions and answers aren't shown after a professional exam. The practice exam explains every answer.</p>` : ""}
-        ${given && !PRO ? `<details class="acc" style="text-align:left"><summary style="padding:12px 0">Review your answers ${icon("chev")}</summary><div class="stack" style="gap:10px">${Q.map((q, i) => `
+        ${BANK && !PRO ? `<p class="tiny muted" style="text-align:left">To protect the exam, individual questions and answers aren't shown here. The practice exam explains every answer.</p>` : ""}
+        ${given && !PRO && !BANK ? `<details class="acc" style="text-align:left"><summary style="padding:12px 0">Review your answers ${icon("chev")}</summary><div class="stack" style="gap:10px">${Q.map((q, i) => `
           <div class="review-q"><b>${i + 1}. ${esc(q.q)}</b>${q.code ? `<pre class="code" style="font-size:12.5px">${esc(q.code)}</pre>` : ""}
           <div class="ans">${given[i] === q.a ? `<span class="pill green">✓ ${esc(q.o[q.a])}</span>` : `${given[i] === null ? `<span class="pill grey">Not answered</span>` : `<span class="pill red">✕ ${esc(q.o[given[i]])}</span>`}<span class="pill green">Correct: ${esc(q.o[q.a])}</span>`}</div></div>`).join("")}</div></details>` : ""}
       </div>
