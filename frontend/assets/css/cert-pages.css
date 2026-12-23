@@ -105,3 +105,4 @@ body.has-tray .ai-fab { bottom: calc(102px + env(safe-area-inset-bottom, 0px)); 
   .ind .g div { min-height: 0; padding: 14px 60px 14px 16px; } .ind .g span { max-width: none; } .ind { padding-inline: 16px; }
   .cd-cert .r { min-height: 330px; } .cc { padding: 22px 20px 16px; } .cc b { font-size: 23px; } .cc .ok { right: 16px; top: 16px; } .cd-cert .sh:nth-of-type(1) { width: 130px; height: 130px; top: 6px; } .cd-cert .sh:nth-of-type(2), .cd-cert .sh:nth-of-type(3) { width: 100px; height: 100px; }
 }
+.cd .cd-prev { scroll-margin-top: 80px; }
