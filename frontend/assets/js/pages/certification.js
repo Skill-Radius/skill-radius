@@ -56,7 +56,7 @@
       </div>
     </section>
     <div class="cd-stats"><div class="in">
-      <div><b>${c.enrolled.toLocaleString("en-IN")}</b><span>Students Enrolled</span></div><div><b>${c.rating} ★</b><span>Average Rating</span></div><div><b>${c.months}</b><span>Months Program</span></div><div><b>${c.passRate}%</b><span>Pass Rate</span></div>
+      ${c.enrolled ? `<div><b>${c.enrolled.toLocaleString("en-IN")}</b><span>Students Enrolled</span></div><div><b>${c.rating} ★</b><span>Average Rating</span></div>` : `<div><b>${c.exam.questions}</b><span>Exam Questions</span></div><div><b>${c.validity} yrs</b><span>Certificate Validity</span></div>`}<div><b>${c.months}</b><span>Months Program</span></div><div><b>${c.passRate ? c.passRate + "%" : "New"}</b><span>${c.passRate ? "Pass Rate" : "Program"}</span></div>
     </div></div>
 
     ${enrolled ? `<section class="cd-hub"><div class="in">

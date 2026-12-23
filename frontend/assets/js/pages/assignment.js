@@ -25,11 +25,11 @@
           <h1 style="font-size:26px;font-weight:600">${esc(t.assignment.title)}</h1>
           <p class="muted">Set by <b style="color:var(--ink)">${esc(tr.name)}</b> for ${esc(t.title)}.</p>
           <h2 style="font-size:17px;font-weight:600;margin-top:6px">What to build</h2>
-          <p>Use what we covered in the last two sessions to build <b>${esc(t.assignment.title.toLowerCase())}</b>. Keep it small and working: it's better to finish a simple version than to half-finish a big one.</p>
-          <ul class="check-list small">${["Push your code to a public GitHub repository", "Add a README with setup steps and a screenshot", "Write 3–5 lines on what you'd improve with more time"].map(x => `<li>${icon("check")}${x}</li>`).join("")}</ul>
+          ${t.assignment.brief ? `<p style="white-space:pre-line">${esc(t.assignment.brief)}</p>` : `<p>Use what we covered in the last two sessions to build <b>${esc(t.assignment.title.toLowerCase())}</b>. Keep it small and working: it's better to finish a simple version than to half-finish a big one.</p>`}
+          <ul class="check-list small">${(t.assignment.steps && t.assignment.steps.length ? t.assignment.steps : ["Push your code to a public GitHub repository", "Add a README with setup steps and a screenshot", "Write 3–5 lines on what you'd improve with more time"]).map(x => `<li>${icon("check")}${x}</li>`).join("")}</ul>
           <h2 style="font-size:17px;font-weight:600;margin-top:6px">How it's graded (10 points)</h2>
           <div class="table-wrap"><table class="tbl"><tbody>
-            ${[["Works as described", 4], ["Code is clean and readable", 3], ["README and setup steps", 2], ["Reflection", 1]].map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`).join("")}
+            ${(t.assignment.grading || [["Works as described", 4], ["Code is clean and readable", 3], ["README and setup steps", 2], ["Reflection", 1]]).map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`).join("")}
           </tbody></table></div>
         </section>
         <section class="card stack">

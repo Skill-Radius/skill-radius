@@ -52,7 +52,7 @@
       id: t.id, title: t.title, batch: t.batch, mode: t.mode, schedule: `${t.days} · ${t.time}`, total: sessions.length, durationMin: dur,
       trainer: tr, attendance: held.map((_, i) => i === 4 ? "a" : "p"), sessions, topicOf,
       next: nextIdx >= 0 ? { start: sessions[nextIdx], topic: `${t.weeks ? "Session " + (nextIdx + 1) : "Day " + (nextIdx + 1)} · ${topicOf(nextIdx)}`, index: nextIdx } : null,
-      assignment: t.assignment && held.length ? { title: t.assignment.title, due: new Date(new Date(NOW).setHours(23, 59, 0, 0) + t.assignment.dueInDays * DAY) } : null,
+      assignment: t.assignment && (held.length || t.assignment.custom) ? { title: t.assignment.title, due: new Date(new Date(NOW).setHours(23, 59, 0, 0) + t.assignment.dueInDays * DAY) } : null,
       status: !held.length ? "upcoming" : nextIdx < 0 ? "completed" : "ongoing", summary: t.summary, venue: t.mode === "in-person" ? t.batch : null
     };
   });
@@ -94,7 +94,10 @@
     .forEach(c => recommended.push({ ...c, reviews: c.enrolled, href: "certification.html#" + c.id, meta: `${c.validity}-yr cert · ${SR.inr(c.price)}`, why: "Turn your skills into a credential" }));
 
   const read = new Set(SR.store.get("notifRead", []) || []);
+  const news = (SR.store.get("announcements", []) || []).filter(a => E.trainings.includes(a.tid)).sort((a, b) => b.at - a.at);
+  const feedback = () => SR.store.get("batchFeedback", {}) || {};
   const notifications = [
+    ...news.map(a => ({ id: "ann-" + a.id, icon: "bell", color: "#7a4fe0", text: `${a.by}: ${a.title}`, when: new Date(a.at), href: "#trainings" })),
     nextLive && (nextLive.start - NOW) < 3 * DAY && { id: "live-" + nextLive.t.id + nextLive.index, icon: "live", color: "#e2445c", text: `${nextLive.t.title}: ${nextLive.topic} starts ${dayWord(nextLive.start)} at ${fmtTime(nextLive.start)}.`, when: new Date(NOW - 5 * 60000), href: "#trainings" },
     certificates[0] && { id: "cert-" + certificates[0].id, icon: "award", color: "#3461ff", text: `Your certificate ${certificates[0].id} has been issued.`, when: new Date(certificates[0].issued), href: "certificate.html#" + certificates[0].id },
     ...trainings.filter(t => t.assignment).map(t => ({ id: "asg-" + t.id, icon: "notes", color: "#e59a1a", text: `Assignment “${t.assignment.title}” is due ${dayWord(t.assignment.due)}.`, when: new Date(NOW - DAY), href: "#trainings" })),
@@ -443,6 +446,7 @@
           ${t.attendance.length ? `<div style="margin-top:14px"><div class="small muted" style="margin-bottom:6px">Attendance log</div><div class="attend">${t.attendance.map((a, i) => `<i class="${a}" title="Session ${i + 1}: ${a === "p" ? "present" : "absent"}"></i>`).join("")}${Array.from({ length: t.total - t.attendance.length }, () => "<i></i>").join("")}</div></div>` : ""}
         </div>
         <aside>
+          ${news.filter(a => a.tid === t.id).slice(0, 1).map(a => `<div class="tr-news"><b>${esc(a.title)}</b><p>${esc(a.text)}</p><small>${esc(a.by)}, ${rel(a.at)}</small></div>`).join("")}
           <h4>${t.next ? "Next session" : "Batch finished"}</h4>
           ${t.next ? `<div class="when">${dayLabel(t.next.start)}, ${fmtTime(t.next.start)}</div><div class="topic">${esc(t.next.topic)}</div>` : `<div class="topic">All sessions are done. Recordings stay available.</div>`}
           ${t.assignment ? `<div class="small" style="display:flex;gap:8px;align-items:center;background:#fff;padding:8px 10px;border-radius:10px">${ic("notes", 'width="16" height="16" style="color:var(--warn)"')}<span><b>${esc(t.assignment.title)}</b><br><span class="muted">Due ${dayLabel(t.assignment.due)}</span></span></div>` : ""}
@@ -450,6 +454,7 @@
             ${t.mode === "in-person" ? `<a class="btn" href="training.html#${t.id}">${ic("pin")}Venue details</a>`
               : t.next ? `<button class="btn ${soon ? "live" : ""}" ${soon ? `data-join="${t.id}"` : `disabled title="Opens 15 minutes before the session"`}>${ic("video")}${soon ? "Join session" : "Join opens later"}</button>` : ""}
             ${t.status !== "upcoming" ? `<a class="btn ghost" href="assignment.html#${t.id}">${ic("notes")}Assignments</a>` : `<button class="btn ghost" data-ics-training="${t.id}">${ic("cal")}Calendar</button>`}
+            ${t.attendance.length ? `<button class="btn plain" data-rate-batch="${t.id}">${ic("star")}${feedback()[t.id] ? "Edit your feedback" : "Rate this batch"}</button>` : ""}
           </div>
         </aside>
       </article>`; }).join("")}</div>
@@ -549,12 +554,12 @@
     ${orders.length ? `<section class="card"><div class="table-wrap"><table>
       <thead><tr><th>Order</th><th>Item</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>${orders.map(o => `<tr>
-        <td><b>${o.id}</b><br><span class="small muted">${esc(o.method)}</span></td>
+        <td><a href="order.html#${o.id}"><b>${o.id}</b></a><br><span class="small muted">${esc(o.method)}</span></td>
         <td class="wide"><span class="pill blue">${typeLabel[o.type]}</span> <b style="font-weight:600">${esc(o.title)}</b>${o.coupon ? `<br><span class="small muted">Code ${esc(o.coupon)} · saved ${SR.inr(o.discount)}</span>` : ""}</td>
         <td>${fmtDate(o.date)}</td>
         <td class="num"><b>${SR.inr(o.total)}</b></td>
         <td><span class="pill ${o.status === "Paid" ? "green" : o.status === "Refund requested" ? "amber" : "grey"}">${o.status}</span></td>
-        <td class="end" style="white-space:nowrap">${o.total ? `<a class="btn ghost sm" href="invoice.html#${o.id}">${ic("download")}Invoice</a>` : ""} ${refundable(o) ? `<button class="btn plain sm" data-refund="${o.id}">Request refund</button>` : ""}</td></tr>`).join("")}</tbody>
+        <td class="end" style="white-space:nowrap"><a class="btn ghost sm" href="order.html#${o.id}">${/Refund/.test(o.status) ? "Track refund" : "Details"}</a> ${o.total ? `<a class="btn ghost sm" href="invoice.html#${o.id}">${ic("download")}Invoice</a>` : ""} ${refundable(o) ? `<button class="btn plain sm" data-refund="${o.id}">Request refund</button>` : ""}</td></tr>`).join("")}</tbody>
     </table></div></section>
     <p class="small muted" style="margin-top:12px">Refunds: courses within 30 days if under 30% complete · trainings up to 3 days before start · certifications within 7 days if no exam attempt.</p>`
       : `<div class="empty">${emptyCTA("card", "No orders yet", "Your purchases and GST invoices will appear here.", "courses.html", "Browse courses")}</div>`}`;
@@ -649,6 +654,16 @@
     if (ct) { courseTab = ct.dataset.ctab; render(); return; }
     const uw = e.target.closest("[data-unwish]");
     if (uw) { SR.toggleWish(uw.dataset.unwish); render(); SR.toast("Removed from wishlist"); return; }
+    const rb = e.target.closest("[data-rate-batch]");
+    if (rb) {
+      const t = trainings.find(x => x.id === rb.dataset.rateBatch), old = feedback()[t.id] || {}, Q = [["stars", "Overall, how is this batch?"], ["clear", `Does ${t.trainer.name.split(" ")[0]} explain things clearly?`], ["pace", "Is the pace right for you?"]];
+      SR.modal(`<h2>Rate this batch</h2><p class="muted small">${esc(t.title)}, ${esc(t.batch)}. Your trainer sees the ratings and comment, without your name.</p><form class="stack" novalidate>${Q.map(([k, q]) => `<fieldset class="stars-in"><legend>${esc(q)}</legend><div>${[5, 4, 3, 2, 1].map(n => `<input type="radio" id="${k}${n}" name="${k}" value="${n}" ${old[k] === n ? "checked" : ""}><label for="${k}${n}"><span class="sr-only">${n} out of 5</span>${ic("star")}</label>`).join("")}</div></fieldset>`).join("")}
+        <span class="err" id="rb-e" hidden>Rate all three.</span><div class="field"><label for="rb-t">What should we keep or change?</label><textarea id="rb-t" style="min-height:84px" maxlength="500">${esc(old.text || "")}</textarea></div><div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Send feedback</button></div></form>`, (m) => {
+        const v = Object.fromEntries(Q.map(([k]) => [k, +(m.querySelector(`[name=${k}]:checked`) || {}).value || 0])); m.querySelector("#rb-e").hidden = Object.values(v).every(Boolean); if (!Object.values(v).every(Boolean)) return false;
+        const all = feedback(); all[t.id] = { ...v, text: m.querySelector("#rb-t").value.trim(), at: Date.now() }; SR.store.set("batchFeedback", all); render(); SR.toast("Thanks. Your feedback was sent.");
+      });
+      return;
+    }
     const rf = e.target.closest("[data-refund]");
     if (rf) {
       const o = SR.orders().find(x => x.id === rf.dataset.refund);

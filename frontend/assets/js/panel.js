@@ -10,7 +10,7 @@ SR.panel = function (cfg) {
     <aside class="sidebar" aria-label="Sidebar">
       <a class="brand" href="index.html" aria-label="SkillRadius home">${SR.logo(28)}<span>SkillRadius</span></a>
       <nav class="side-nav" id="side-nav" aria-label="Main"></nav>
-      <div class="side-promo" style="background:var(--night)"><h4>${esc(cfg.badge)}</h4><p>${esc(cfg.badgeText)}</p><a href="index.html">View website</a></div>
+      <div class="side-promo" style="background:var(--brand)"><h4>${esc(cfg.badge)}</h4><p>${esc(cfg.badgeText)}</p><a href="index.html">View website</a></div>
     </aside>
     <div class="main">
       <header class="topbar">

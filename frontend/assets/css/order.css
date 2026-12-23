@@ -1,0 +1,12 @@
+/* Order details */
+.od { max-width: 1040px; display: grid; gap: 22px; }
+.od-h { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; } .od-h h1 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; } .od-h p { color: var(--ink-2); margin-top: 6px; }
+.od-g { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; } .od-g > div { display: grid; gap: 22px; }
+.od h2 { font-size: 19px; font-weight: 600; margin-bottom: 18px; }
+.od-i { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center; } .od-i img { width: 150px; aspect-ratio: 3/2; object-fit: cover; border-radius: 12px; } .od-i h3 { font-size: 18px; font-weight: 600; margin: 8px 0 12px; }
+.od-t { list-style: none; margin: 0; padding: 0; } .od-t li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; position: relative; } .od-t li:last-child { padding-bottom: 0; }
+.od-t li:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line); } .od-t li.ok:not(:last-child)::before { background: var(--primary); }
+.od-t span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: var(--ink-3); background: #fff; } .od-t svg { width: 16px; height: 16px; } .od-t .ok span { background: var(--primary); border-color: var(--primary); color: #fff; } .od-t .now span { border-color: var(--warn); color: var(--warn-ink); } .od-t .no span { background: var(--danger); border-color: var(--danger); color: #fff; }
+.od-t b { font-weight: 600; display: block; } .od-t small { font-size: 14px; color: var(--ink-2); display: block; margin-top: 2px; } .od-t .todo b { color: var(--ink-3); }
+.od-s { margin: 0; display: grid; gap: 11px; font-size: 15.5px; } .od-s div { display: flex; justify-content: space-between; gap: 14px; } .od-s dt { color: var(--ink-2); } .od-s dd { margin: 0; text-align: right; } .od-s .tot { border-top: 1px solid var(--line); padding-top: 13px; font-size: 18px; font-weight: 600; } .od-s .tot dt { color: var(--ink); }
+@media (max-width: 860px) { .od-g { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 460px) { .od-i { grid-template-columns: minmax(0, 1fr); } .od-i img { width: 100%; } }

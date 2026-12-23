@@ -39,6 +39,8 @@ admin and trainer actions showing up for learners. Clear site data to reset it.
 | Auth | `login.html`, `signup.html`, `forgot-password.html`, `verify-otp.html`, `reset-password.html` |
 | Purchase | `checkout.html#course/<id>`, `#training/<id>`, `#cert/<id>`, `#path/<id>`, and `invoice.html#<order-id>` (GST tax invoice) |
 | Learner | `dashboard.html` (`#overview`, `#courses`, `#trainings`, `#certifications`, `#certificates`, `#orders`, `#wishlist`), `learn.html#<course>/<module>-<lesson>` (includes lesson Q&A), `assignment.html#<batch>`, `profile.html`, `certificate.html#<CERT-ID>`, `refer.html` |
+| Business | `team.html` (team dashboard: people, programs, reports, billing). Demo: team@skillradius.in / Team@2026 |
+| Orders | `order.html#<order-id>` (order details and refund tracking) |
 | Added Dec 2026 | `compare.html#<cert>,<cert>`, `aptitude.html` (Merit Scholarship test), `learner.html#<handle>` (public profile), `dashboard.html#calendar`, `dashboard.html#notifications` |
 | Exam | `cert-notes.html#<cert>/<module>/<lesson>` (study notes; finishing every module unlocks the test), `mock-test.html#<cert>`, `exam-rules.html#<cert>`, `exam.html#<cert>`, `exam-result.html#<cert>` |
 | Staff | `admin.html`, `trainer.html` |

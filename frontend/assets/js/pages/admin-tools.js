@@ -7,7 +7,7 @@
 ===================================================================== */
 SR.adminTools = function () {
   const { $, $$, esc, icon, inr } = SR;
-  const custom = () => ({ trainings: [], posts: [], events: [], trainers: {}, ...(SR.store.get("custom", {}) || {}) });
+  const custom = () => ({ certs: [], trainings: [], posts: [], events: [], trainers: {}, ...(SR.store.get("custom", {}) || {}) });
   const saveCustom = (c) => SR.store.set("custom", c);
   const slug = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const COVERS = [["full-stack", "Code"], ["react", "React"], ["ai-automation", "Automation"], ["ai-video", "AI video"], ["portfolio", "Portfolio"], ["cert-data-ai", "Data"], ["cert-uiux", "Design"], ["cert-python", "Python"], ["cert-cyber", "Security"], ["cert-dm", "Marketing"]].map(([f, l]) => [`assets/img/${f}.jpg`, l]);
@@ -222,6 +222,31 @@ SR.adminTools = function () {
     }, { wide: true });
   }
 
+  /* ---------- New certification ---------- */
+  const ownCert = (id) => custom().certs.some(c => c.id === id), bankReady = (c) => listFor(c).length >= c.exam.questions;
+  function vCert() {
+    const id = SR.session.get("certedit"), c = SR.certifications.find(x => x.id === id && ownCert(x.id)) || { title: "Certified ", summary: "", level: "Foundation", cat: SR.certifications[0].cat, price: 4999, mrp: 0, months: 6, validity: 2, skills: [], modules: [], exam: { questions: 25, minutes: 60, pass: 60 }, img: "assets/img/cert-python.jpg" };
+    const num = (i, l, v, min = 1, max = "") => fld("ce-" + i, l, `<input id="ce-${i}" type="number" min="${min}" ${max ? `max="${max}"` : ""} value="${v}">`);
+    return `
+    <div class="view-head"><div><a class="back" href="#certifications">${icon("arrowl")}Certifications</a><h1>${c.id ? esc(c.title) : "New certification"}</h1><p>It stays hidden until you publish it, and publishing needs a full set of exam questions.</p></div></div>
+    <form class="st" id="ce-f" novalidate>
+      <section class="card stack"><div class="card-head" style="margin:0"><h2>Basics</h2></div>${fld("ce-t", "Name", `<input id="ce-t" value="${esc(c.title)}">`, 1)}${fld("ce-s", "Short description", `<textarea id="ce-s" style="min-height:76px">${esc(c.summary)}</textarea>`, 1)}<div class="three">${fld("ce-c", "Category", `<select id="ce-c">${opt([...new Set(SR.certifications.map(x => x.cat))], c.cat)}</select>`)}${fld("ce-l", "Level", `<select id="ce-l">${opt([...new Set(["Foundation", ...SR.certifications.map(x => x.level), c.level])], c.level)}</select>`)}${fld("ce-i", "Cover", `<select id="ce-i">${opt([["assets/img/cert-python.jpg", "Python"], ["assets/img/cert-uiux.jpg", "Design"], ["assets/img/cert-data-ai.jpg", "Data"], ["assets/img/cert-cyber.jpg", "Security"], ["assets/img/cert-dm.jpg", "Marketing"], ["assets/img/cert-mern.jpg", "Web"]], c.img)}</select>`)}</div></section>
+      <section class="card stack"><div class="card-head" style="margin:0"><h2>Price and access</h2></div><div class="two">${num("p", "Fee (₹)", c.price, 0)}${num("r", "List price (₹)", c.mrp, 0)}${num("m", "Study access (months)", c.months)}${num("v", "Certificate valid for (years)", c.validity)}</div></section>
+      <section class="card stack"><div class="card-head" style="margin:0"><h2>Exam</h2></div><div class="three">${num("q", "Questions", c.exam.questions, 10, 100)}${num("n", "Minutes", c.exam.minutes, 10, 240)}${num("a", "Pass mark (%)", c.exam.pass, 40, 95)}</div></section>
+      <section class="card stack"><div class="card-head" style="margin:0"><h2>What it covers</h2></div><div class="two">${fld("ce-k", "Skills, one per line", `<textarea id="ce-k" style="min-height:130px">${esc(c.skills.join("\n"))}</textarea>`, 1)}${fld("ce-d", "Study modules, one per line", `<textarea id="ce-d" style="min-height:130px">${esc(c.modules.join("\n"))}</textarea>`, 1)}</div></section>
+      <div class="st-b"><button class="btn" type="submit">${c.id ? "Save changes" : "Save and add questions"}</button></div></form>`;
+  }
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "ce-f") return; e.preventDefault(); const f = e.target, v = (i) => f.querySelector("#ce-" + i).value.trim(), lines = (i) => v(i).split("\n").map(x => x.trim()).filter(Boolean), id0 = SR.session.get("certedit"), rng = (a, b, m) => [x => x !== "" && +x >= a && +x <= b, m];
+    const ok = [need(f, "ce-t", x => x.replace(/^Certified\s*/, "").length > 2, "Name the certification."), need(f, "ce-s", x => x.length > 20, "Describe it in a sentence."), need(f, "ce-p", ...rng(0, 1e6, "Enter a fee.")), need(f, "ce-m", ...rng(1, 60, "Use 1 to 60 months.")), need(f, "ce-v", ...rng(1, 10, "Use 1 to 10 years.")), need(f, "ce-q", ...rng(10, 100, "Use 10 to 100 questions.")), need(f, "ce-n", ...rng(10, 240, "Use 10 to 240 minutes.")), need(f, "ce-a", ...rng(40, 95, "Use 40 to 95%.")), need(f, "ce-k", () => lines("k").length >= 3, "Add at least three skills."), need(f, "ce-d", () => lines("d").length >= 3, "Add at least three modules.")].every(Boolean);
+    if (!ok) { SR.toast("Check the highlighted fields"); return; }
+    const old = SR.certifications.find(x => x.id === id0 && ownCert(x.id)); let id = old ? old.id : slug(v("t").replace(/^Certified\s*/, "")); if (!old) while (SR.certifications.some(x => x.id === id)) id += "-2";
+    const cert = { enrolled: 0, rating: 0, passRate: 0, published: false, code: `SR-${id.split("-").map(x => x[0]).join("").toUpperCase()}-${new Date().getFullYear()}-${String(SR.certifications.length + 1).padStart(3, "0")}`, created: SR.fmtDate(Date.now(), { month: "short", year: "numeric" }), ...(old || {}), id, title: v("t"), summary: v("s"), cat: v("c"), level: v("l"), img: v("i"), price: +v("p"), mrp: Math.max(+v("r") || 0, +v("p")), months: +v("m"), validity: +v("v"), skills: lines("k"), modules: lines("d"), exam: { questions: +v("q"), minutes: +v("n"), pass: +v("a") }, updated: SR.fmtDate(Date.now(), { month: "short", year: "numeric" }) };
+    if (cert.published && !bankReady(cert)) cert.published = false;
+    putCert(cert); qc = id; location.hash = old ? "certifications" : "questions"; SR.toast(old ? "Saved" : "Saved. Now add the exam questions.");
+  });
+  function putCert(cert) { const c = custom(); c.certs = [...c.certs.filter(x => x.id !== cert.id), cert]; saveCustom(c); const i = SR.certifications.findIndex(x => x.id === cert.id); i < 0 ? SR.certifications.push(cert) : SR.certifications[i] = cert; const o = SR.store.get("overrides", {}) || {}; if (o.certs && o.certs[cert.id]) { delete o.certs[cert.id]; SR.store.set("overrides", o); } }
+
   /* ---------- Emails ---------- */
   const MAILS = [["verify-email", "Verify email", "After sign-up"], ["reset-password", "Reset password", "When a learner asks for a code"], ["order-receipt", "Order receipt", "After payment succeeds"], ["payment-failed", "Payment failed", "When a bank declines a payment"], ["class-reminder", "Class reminder", "30 minutes before a live class"], ["assignment-graded", "Assignment graded", "When a trainer gives a score"], ["certificate-issued", "Certificate issued", "After passing an exam"], ["refund-approved", "Refund approved", "When you approve a refund"], ["support-reply", "Support reply", "When you answer a ticket"]];
   let mail = MAILS[0][0], small = false;
@@ -269,7 +294,9 @@ SR.adminTools = function () {
   });
   document.addEventListener("click", e => {
     const t = (s) => e.target.closest(s); let b;
-    if ((b = t("[data-build]"))) { cur = null; SR.session.set("builder", b.dataset.build); location.hash = "builder"; }
+    if ((b = t("[data-new-cert]"))) { b.dataset.newCert ? SR.session.set("certedit", b.dataset.newCert) : SR.session.del("certedit"); location.hash = "certedit"; }
+    else if ((b = t("[data-pub-cert]"))) { const c = SR.cert(b.dataset.pubCert); if (bankReady(c)) { putCert({ ...c, published: true }); SR.panelRender(); SR.toast("Published. It's on the website."); } else { qc = c.id; location.hash = "questions"; SR.toast(`Add ${c.exam.questions - listFor(c).length} more questions first`); } }
+    else if ((b = t("[data-build]"))) { cur = null; SR.session.set("builder", b.dataset.build); location.hash = "builder"; }
     else if ((b = t("[data-add]")) && cur) { const [i, k] = b.dataset.add.split("."); cur.modules[+i].lessons.push(["", k, { video: "10:00", notes: "5 min", quiz: "5 Q" }[k]]); again(); $(`[data-l="${i}.${cur.modules[+i].lessons.length - 1}.0"]`).focus(); }
     else if (t("[data-addmod]")) { cur.modules.push({ title: "", lessons: [] }); again(); $(`[data-m="${cur.modules.length - 1}"]`).focus(); }
     else if ((b = t("[data-ct]"))) { const [i, j] = b.dataset.ct.split(".").map(Number); editContent(i, j); }
@@ -292,5 +319,5 @@ SR.adminTools = function () {
     else if ((b = t("[data-mw]"))) { small = b.dataset.mw === "1"; SR.panelRender(); }
   });
 
-  return { views: { builder: vBuilder, article: vArticle, trainers: () => vTrainers(SR.adminLeads), questions: vQuestions, emails: vEmails, settings: vSettings }, custom, after: checks, newId: (t) => { let s = slug(t) || "course"; while (SR.courses.some(c => c.id === s) || drafts().some(d => d.id === s)) s += "-2"; return s; }, noBank: () => SR.certifications.filter(c => listFor(c).length < c.exam.questions).length };
+  return { isOwnCert: ownCert, bankReady, views: { certedit: vCert, builder: vBuilder, article: vArticle, trainers: () => vTrainers(SR.adminLeads), questions: vQuestions, emails: vEmails, settings: vSettings }, custom, after: checks, newId: (t) => { let s = slug(t) || "course"; while (SR.courses.some(c => c.id === s) || drafts().some(d => d.id === s)) s += "-2"; return s; }, noBank: () => SR.certifications.filter(c => listFor(c).length < c.exam.questions).length };
 };

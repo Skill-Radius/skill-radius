@@ -30,7 +30,7 @@
     const out = [];
     running.forEach(t => {
       (subsStore()[t.id] || []).forEach((s, idx) => out.push({ ...s, t, idx, own: true, name: s.name || "Satish Hebbal", email: SR.DEMO.email, key: `own/${t.id}/${idx}` }));
-      if (t.assignment) L.slice(2, 7).forEach((l, j) => {
+      if (t.assignment && !t.assignment.custom) L.slice(2, 7).forEach((l, j) => {
         const k = `s/${t.id}/${j}`, g = sampleGrades()[k] || {};
         out.push({ title: t.assignment.title, link: `https://github.com/${l.name.split(" ")[0].toLowerCase()}/${t.assignment.title.toLowerCase().replace(/\W+/g, "-")}`, file: j === 1 ? "submission.zip" : "", notes: ["Couldn't finish the delete route, rest works.", "", "Added pagination as an extra.", "Tests are in /tests.", ""][j], at: NOW - (j + 1) * 5 * 3600e3, t, name: l.name, email: l.email, key: k, ...g });
       });
@@ -102,6 +102,44 @@
     </section>`;
   }
 
+  /* Assignments: one open per batch. Closed ones stay in the learner's history. */
+  const setA = () => SR.store.get("batchAssignments", {}) || {};
+  const dueOf = (a) => a.due ? new Date(a.due + "T00:00") : new Date(NOW + a.dueInDays * DAY);
+  function vAssignments() {
+    return `
+    <div class="view-head"><div><h1>Assignments</h1><p>Each batch can have one open assignment at a time.</p></div></div>
+    <div class="tm-g">${batches.map(t => { const a = t.assignment, got = submissions().filter(s => s.t.id === t.id && a && s.title === a.title), n = roster(t).length; return `<section class="card tr-a" data-row><span class="pill violet">${esc(t.batch)}</span><h2>${esc(t.title)}</h2>${a ? `<div class="tr-ab"><b>${esc(a.title)}</b><small>Due ${day(dueOf(a))}</small><span class="tm-b"><span class="bar blue"><span style="width:${pct(got.length, n)}%"></span></span><b>${got.length} of ${n}</b></span></div><div class="cb-acts"><button class="btn ghost sm" data-set-a="${t.id}">${icon("edit")}Edit</button><button class="btn plain sm" data-close-a="${t.id}">Close</button></div>` : `<p class="muted">No open assignment.</p><button class="btn sm" data-set-a="${t.id}">${icon("plus")}Set assignment</button>`}</section>`; }).join("")}</div>`;
+  }
+  function setAssignment(tid) {
+    const t = SR.training(tid), a = t.assignment || {}, f = (id, l, h) => `<div class="field"><label for="${id}">${l}</label>${h}</div>`, G = a.grading || [["Works as described", 4], ["Clean and easy to follow", 3], ["Setup steps are clear", 2], ["Reflection", 1]];
+    SR.modal(`<h2>${a.title ? "Edit assignment" : "Set assignment"}</h2><p class="small muted">${esc(t.title)}, ${esc(t.batch)}</p><form class="stack" novalidate>${f("sa-t", "Title", `<input id="sa-t" value="${esc(a.title || "")}">`)}${f("sa-b", "What to do", `<textarea id="sa-b" style="min-height:96px">${esc(a.brief || "")}</textarea>`)}${f("sa-s", "What to hand in, one per line", `<textarea id="sa-s" style="min-height:76px">${esc((a.steps || ["A link to your work", "A short README"]).join("\n"))}</textarea>`)}${f("sa-d", "Due date", `<input id="sa-d" type="date" value="${(a.title ? dueOf(a) : new Date(NOW + 7 * DAY)).toLocaleDateString("en-CA")}">`)}
+      <fieldset class="tr-g"><legend>How you'll grade it, 10 points in total</legend>${G.map(([n, p], i) => `<div><input data-g="${i}" value="${esc(n)}" aria-label="Criterion ${i + 1}"><input type="number" min="0" max="10" data-p="${i}" value="${p}" aria-label="Points for criterion ${i + 1}"></div>`).join("")}<span class="err" id="sa-e" hidden></span></fieldset><div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">${a.title ? "Save" : "Send to batch"}</button></div></form>`, (m) => {
+      const q = (i) => m.querySelector("#sa-" + i), need = (i, ok, msg) => { SR.fieldError(q(i), ok ? "" : msg); return ok; };
+      const g = G.map((_, i) => [m.querySelector(`[data-g="${i}"]`).value.trim(), +m.querySelector(`[data-p="${i}"]`).value || 0]).filter(x => x[0] && x[1]), sum = g.reduce((s, x) => s + x[1], 0);
+      const ok = [need("t", q("t").value.trim(), "Add a title."), need("b", q("b").value.trim().length > 15, "Explain the task in a sentence or two."), need("d", new Date(q("d").value + "T23:59") > NOW, "Choose today or a later date.")].every(Boolean);
+      q("e").hidden = sum === 10; q("e").textContent = `The points add up to ${sum}. Make it 10.`; if (!ok || sum !== 10) return false;
+      const rec = { title: q("t").value.trim(), brief: q("b").value.trim(), steps: q("s").value.split("\n").map(x => x.trim()).filter(Boolean), due: q("d").value, grading: g }, all = setA(); all[tid] = rec; SR.store.set("batchAssignments", all);
+      t.assignment = { ...rec, custom: true, dueInDays: Math.round((new Date(rec.due + "T00:00") - new Date().setHours(0, 0, 0, 0)) / DAY) }; SR.panelRender(); SR.toast(a.title ? "Assignment updated" : "Assignment sent to the batch");
+    }, { wide: true });
+  }
+
+  /* Announcements reach the batch's dashboard and notifications */
+  const anns = () => SR.store.get("announcements", []) || [];
+  const vAnnounce = () => `
+    <div class="view-head"><div><h1>Announcements</h1><p>Tell a whole batch something at once. It appears on their dashboard.</p></div></div>
+    <div class="grid12"><form class="card s6 full-md stack" id="an-f" novalidate><div class="field"><label for="an-b">Batch</label><select id="an-b">${batches.map(t => `<option value="${t.id}">${esc(t.title)}, ${esc(t.batch)}</option>`).join("")}</select></div><div class="field"><label for="an-t">Title</label><input id="an-t" maxlength="80"></div><div class="field"><label for="an-m">Message</label><textarea id="an-m" maxlength="600" style="min-height:130px"></textarea></div><button class="btn" type="submit" style="justify-self:start">Send announcement</button></form>
+    <section class="card s6 full-md"><div class="card-head"><h2>Sent</h2></div>${anns().filter(a => batches.some(t => t.id === a.tid)).sort((a, b) => b.at - a.at).map(a => `<div class="tr-n" data-row><b>${esc(a.title)}</b><p>${esc(a.text)}</p><small>${esc(SR.training(a.tid).batch)}, ${when(a.at)}</small><button class="btn plain sm" data-del-ann="${a.id}">Delete</button></div>`).join("") || `<p class="muted">Nothing sent yet. Use this for schedule changes, resources or a word of encouragement.</p>`}</section></div>`;
+
+  /* Feedback: learners' ratings, without names */
+  const SAMPLE_FB = [[5, 5, 4, "The live debugging helped me most."], [5, 5, 5, ""], [4, 5, 3, "Please slow down a little during the database part."], [5, 4, 4, "Weekly reviews keep me on track."]];
+  function vFeedback() {
+    const own = SR.store.get("batchFeedback", {}) || {}, mean = (a) => (a.reduce((s, x) => s + x, 0) / a.length).toFixed(1);
+    const list = running.map(t => [t, [...(own[t.id] ? [[own[t.id].stars, own[t.id].clear, own[t.id].pace, own[t.id].text]] : []), ...SAMPLE_FB]]);
+    return `
+    <div class="view-head"><div><h1>Feedback</h1><p>What learners think of your batches. Names are hidden so people can be honest.</p></div></div>
+    ${list.map(([t, r]) => `<section class="card" style="margin-bottom:20px"><div class="card-head"><div><h2>${esc(t.title)}</h2><span class="small muted">${esc(t.batch)}, ${r.length} responses</span></div></div><div class="tr-f"><div class="tr-fs">${[["Overall", 0], ["Clear teaching", 1], ["Right pace", 2]].map(([l, i]) => `<div><span>${l}</span><span class="bar blue"><span style="width:${mean(r.map(x => x[i])) * 20}%"></span></span><b>${mean(r.map(x => x[i]))}</b></div>`).join("")}</div><div>${r.filter(x => x[3]).map(x => `<blockquote><span>★ ${x[0]}</span>${esc(x[3])}</blockquote>`).join("")}</div></div></section>`).join("") || `<div class="empty"><h3>No feedback yet</h3><p>Learners can rate a batch after its first class.</p></div>`}`;
+  }
+
   let subFilter = "pending";
   function vSubmissions() {
     const all = submissions(), rows = all.filter(s => subFilter === "all" || (subFilter === "pending" ? s.score == null : s.score != null));
@@ -162,8 +200,17 @@
     }));
   }
 
+  document.addEventListener("input", e => { if (e.target.dataset.p !== undefined && $("#sa-e")) $("#sa-e").hidden = true; });
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "an-f") return; e.preventDefault();
+    const t = $("#an-t"), m = $("#an-m"); SR.fieldError(t, t.value.trim() ? "" : "Add a title."); SR.fieldError(m, m.value.trim() ? "" : "Write your message."); if (!t.value.trim() || !m.value.trim()) return;
+    SR.store.set("announcements", [...anns(), { id: Date.now().toString(36), tid: $("#an-b").value, title: t.value.trim(), text: m.value.trim(), by: tr.name, at: Date.now() }]); SR.panelRender(); SR.toast("Announcement sent");
+  });
   document.addEventListener("click", e => {
     let b;
+    if ((b = e.target.closest("[data-set-a]"))) return setAssignment(b.dataset.setA);
+    if ((b = e.target.closest("[data-del-ann]"))) { SR.store.set("announcements", anns().filter(a => a.id !== b.dataset.delAnn)); SR.panelRender(); SR.toast("Announcement deleted"); return; }
+    if ((b = e.target.closest("[data-close-a]"))) { const t = SR.training(b.dataset.closeA); SR.modal(`<h2>Close “${esc(t.assignment.title)}”?</h2><p class="muted">Learners won't be able to submit any more. You can still grade what's already in.</p><form><div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Close assignment</button></div></form>`, () => { const all = setA(); all[t.id] = { closed: true }; SR.store.set("batchAssignments", all); t.assignment = null; SR.panelRender(); SR.toast("Assignment closed"); }); return; }
     if ((b = e.target.closest("[data-sub-filter]"))) { subFilter = b.dataset.subFilter; SR.panelRender(); }
     else if ((b = e.target.closest("[data-start]"))) {
       const tid = b.dataset.start, t = SR.training(tid), cur = SR.meetLink(tid);
@@ -228,11 +275,11 @@
   SR.panel({
     roleLabel: "Trainer", badge: "Trainer panel", badgeText: "Need help? Email trainers@skillradius.in",
     nav: () => [
-      { section: "Teaching" }, { id: "overview", label: "Overview", icon: "home", short: "Home" }, { id: "batches", label: "My batches", icon: "training", short: "Batches" }, { id: "attendance", label: "Attendance", icon: "calcheck" },
+      { section: "Teaching" }, { id: "overview", label: "Overview", icon: "home", short: "Home" }, { id: "batches", label: "My batches", icon: "training", short: "Batches" }, { id: "attendance", label: "Attendance", icon: "calcheck" }, { id: "assignments", label: "Assignments", icon: "edit" },
       { id: "submissions", label: "Submissions", icon: "notes", count: pending().length, short: "Grade" }, { id: "qa", label: "Learner Q&A", icon: "help", count: openQs().length, short: "Q&A" },
-      { section: "Plan" }, { id: "schedule", label: "Schedule", icon: "cal" }
+      { section: "Plan" }, { id: "schedule", label: "Schedule", icon: "cal" }, { id: "announcements", label: "Announcements", icon: "bell" }, { id: "feedback", label: "Feedback", icon: "star" }
     ],
-    views: { overview: vOverview, batches: vBatches, attendance: vAttendance, submissions: vSubmissions, qa: vQA, schedule: vSchedule },
+    views: { overview: vOverview, batches: vBatches, attendance: vAttendance, submissions: vSubmissions, qa: vQA, schedule: vSchedule, assignments: vAssignments, announcements: vAnnounce, feedback: vFeedback },
     after
   });
 })();

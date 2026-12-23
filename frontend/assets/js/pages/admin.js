@@ -118,31 +118,49 @@
 
   function vCerts() {
     return `
-    <div class="view-head"><div><h1>Certifications</h1><p>Programs, pricing and exam settings.</p></div><a class="btn ghost" href="#questions">${icon("quiz")}Exam questions</a></div>
+    <div class="view-head"><div><h1>Certifications</h1><p>Programs, pricing and exam settings.</p></div><div class="cb-acts"><a class="btn ghost" href="#questions">${icon("quiz")}Exam questions</a><button class="btn" data-new-cert="">${icon("plus")}New certification</button></div></div>
     <section class="card">${SR.ptable([
       ["Program", c => `<b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.code)} · ${esc(c.level)}</span>`, { cls: "wide" }],
       ["Fee", c => `<b class="num">${inr(c.price)}</b>`],
       ["Enrolled", c => c.enrolled.toLocaleString("en-IN")],
       ["Exam", c => `<span class="small">${c.exam.questions} Q · ${c.exam.minutes} min · pass ${SR.passMark(c)}</span>`],
-      ["Pass rate", c => c.passRate + "%"],
+      ["Pass rate", c => c.passRate ? c.passRate + "%" : "New"],
       ["Status", c => statusPill(c.published === false ? "Hidden" : "Published")],
-      ["", c => `<button class="btn ghost sm" data-edit-cert="${c.id}">${icon("edit")}Edit</button>`, { cls: "end" }]
+      ["", c => `${T.isOwnCert(c.id) ? `<button class="btn ghost sm" data-new-cert="${c.id}">${icon("edit")}Details</button> ${c.published === false ? `<button class="btn sm" data-pub-cert="${c.id}">Publish</button>` : ""}` : ""} <button class="btn ${T.isOwnCert(c.id) ? "plain" : "ghost"} sm" data-edit-cert="${c.id}">Price</button>`, { cls: "end" }]
     ], SR.certifications)}</section>`;
   }
 
   function vLearners() {
     const susp = SR.store.get("suspended", []) || [];
     const acc = Object.values(SR.store.get("accounts", {}) || {}).filter(a => a.email !== SR.DEMO.email).map(a => ({ name: a.firstName + " " + a.lastName, email: a.email, phone: a.phone, joined: NOW, city: "–", enrolments: 0, spent: 0, status: "Active" }));
-    const rows = [{ name: "Satish Hebbal", email: SR.DEMO.email, phone: SR.DEMO.phone, joined: NOW - 120 * DAY, city: "Bengaluru", enrolments: 11, spent: SR.orders().reduce((s, o) => s + o.total, 0), status: "Active" }, ...acc, ...L].map(l => ({ ...l, status: susp.includes(l.email) ? "Suspended" : l.status }));
+    const rows = SR.adminLearners = [{ name: "Satish Hebbal", email: SR.DEMO.email, phone: SR.DEMO.phone, joined: NOW - 120 * DAY, city: "Bengaluru", enrolments: 11, spent: SR.orders().reduce((s, o) => s + o.total, 0), status: "Active" }, ...acc, ...L].map(l => ({ ...l, status: susp.includes(l.email) ? "Suspended" : l.status }));
     return `
     <div class="view-head"><div><h1>Learners</h1><p>${rows.length} learners (sample data plus accounts created in this browser).</p></div><button class="btn ghost" data-csv="export">${icon("download")}Export CSV</button></div>
     <section class="card">${SR.ptable([
-      ["Learner", l => `<div style="display:flex;gap:10px;align-items:center"><span class="avatar-i" style="background:#3c59c8;width:32px;height:32px;font-size:12px">${SR.initials(l.name)}</span><span><b style="font-weight:600">${esc(l.name)}</b><br><span class="tiny muted">${esc(l.email)}</span></span></div>`, { cls: "wide" }],
+      ["Learner", l => `<div style="display:flex;gap:10px;align-items:center"><span class="avatar-i" style="background:#3c59c8;width:32px;height:32px;font-size:12px">${SR.initials(l.name)}</span><span><button class="tm-n" data-learner="${esc(l.email)}">${esc(l.name)}</button><br><span class="tiny muted">${esc(l.email)}</span></span></div>`, { cls: "wide" }],
       ["Phone", l => esc(l.phone || "–")], ["City", l => esc(l.city)], ["Joined", l => fmt(l.joined)],
       ["Enrolments", l => l.enrolments], ["Spent", l => SR.money(l.spent)], ["Status", l => statusPill(l.status)],
       ["", l => l.email === SR.DEMO.email ? "" : `<button class="btn plain sm" data-suspend="${esc(l.email)}">${l.status === "Suspended" ? "Reactivate" : "Suspend"}</button>`, { cls: "end" }]
     ], rows)}</section>`;
   }
+
+  /* One learner: everything support needs on a single screen */
+  function vLearner() {
+    vLearners(); const l = SR.adminLearners.find(x => x.email === SR.session.get("learner"));
+    if (!l) return `<div class="empty"><h3>Choose a learner first</h3><p>Open Learners and pick a name.</p><a class="btn sm" href="#learners">Go to learners</a></div>`;
+    const os = allOrders().filter(o => o.email === l.email), ats = attempts().filter(a => a.email === l.email), cs = certs().filter(c => c.name === l.name), tk = SR.tickets().filter(t => t.email === l.email), notes = (SR.store.get("learnerNotes", {}) || {})[l.email] || [], KIND = { course: "Course", training: "Training", cert: "Certification", path: "Learning path" }, paid = os.filter(o => o.status === "Paid").reduce((s, o) => s + o.total, 0);
+    return `
+    <div class="view-head"><div><a class="back" href="#learners">${icon("arrowl")}Learners</a><h1>${esc(l.name)}</h1><p>${statusPill(l.status)}&nbsp; Joined ${fmt(l.joined)}</p></div>${l.email === SR.DEMO.email ? "" : `<button class="btn plain" data-suspend="${esc(l.email)}">${l.status === "Suspended" ? "Reactivate account" : "Suspend account"}</button>`}</div>
+    <div class="cb"><div class="cb-main">
+      <section class="card"><div class="card-head"><h2>Orders</h2><span class="muted small">${SR.money(paid)} paid</span></div>${SR.ptable([["Order", o => `<b style="font-weight:600">${esc(o.title)}</b><br><span class="tiny muted">${esc(o.id)}, ${KIND[o.type]}</span>`, { cls: "wide" }], ["Date", o => fmt(o.date)], ["Amount", o => inr(o.total)], ["Status", o => statusPill(o.status)], ["", o => o.status === "Refund requested" ? `<button class="btn sm" data-refund-ok="${o.id}">Approve refund</button>` : "", { cls: "end" }]], os, "No orders yet.")}</section>
+      <section class="card"><div class="card-head"><h2>Exam attempts</h2></div>${SR.ptable([["Exam", a => `<b style="font-weight:600">${esc((SR.cert(a.cert) || {}).title || a.cert)}</b>`, { cls: "wide" }], ["Date", a => fmt(a.date)], ["Score", a => SR.examScore(SR.cert(a.cert), a)], ["Result", a => `<span class="pill ${SR.examPassed(SR.cert(a.cert), a) ? "green" : "red"}">${SR.examPassed(SR.cert(a.cert), a) ? "Passed" : "Not passed"}</span>`]], ats, "No exam attempts yet.")}</section>
+      <section class="card"><div class="card-head"><h2>Certificates</h2></div>${SR.ptable([["Certificate", c => `<b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.id)}</span>`, { cls: "wide" }], ["Issued", c => fmt(c.issued)], ["Status", c => statusPill(revoked().includes(c.id) ? "Revoked" : "Valid")]], cs, "No certificates yet.")}</section></div>
+    <aside class="cb-side"><section class="card"><div class="card-head"><h2>Contact</h2></div><dl class="ln-d"><dt>Email</dt><dd><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></dd><dt>Phone</dt><dd>${esc(l.phone || "Not given")}</dd><dt>City</dt><dd>${esc(l.city === "–" ? "Not given" : l.city)}</dd></dl></section>
+      <section class="card"><div class="card-head"><h2>Support tickets</h2><a href="#tickets">All</a></div>${tk.map(t => `<div class="tm-p"><span><b>${esc(t.subject)}</b><small>${esc(t.id)}, ${fmt(t.updated)}</small></span>${statusPill(t.status)}</div>`).join("") || `<p class="muted">No tickets.</p>`}</section>
+      <section class="card"><div class="card-head"><h2>Team notes</h2></div><form id="ln-f" class="stack"><div class="field"><label for="ln-t">Add a note</label><textarea id="ln-t" style="min-height:70px" maxlength="500"></textarea><span class="hint">Only staff can see notes.</span></div><button class="btn sm" type="submit" style="justify-self:start">Save note</button></form>${notes.slice().reverse().map(n => `<div class="tr-n"><p>${esc(n.text)}</p><small>${esc(n.by)}, ${fmt(n.at)}</small></div>`).join("")}</section></aside></div>`;
+  }
+  document.addEventListener("submit", e => { if (e.target.id !== "ln-f") return; e.preventDefault(); const v = $("#ln-t").value.trim(); if (!v) return SR.fieldError($("#ln-t"), "Write a note first."); const a = SR.store.get("learnerNotes", {}) || {}, k = SR.session.get("learner"); a[k] = [...(a[k] || []), { text: v, by: me.firstName + " " + me.lastName, at: Date.now() }]; SR.store.set("learnerNotes", a); SR.panelRender(); SR.toast("Note saved"); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-learner]"); if (b) { SR.session.set("learner", b.dataset.learner); location.hash = "learner"; } });
 
   function vOrders() {
     const rows = allOrders();
@@ -309,7 +327,7 @@
       SR.modal(`<h2>Edit certification</h2><p class="small muted">${esc(c.title)}</p><form class="stack">
         <div class="field"><label for="e-price">Fee (₹)</label><input id="e-price" type="number" min="0" value="${c.price}"></div>
         <div class="field"><label for="e-mrp">List price (₹)</label><input id="e-mrp" type="number" min="0" value="${c.mrp}"></div>
-        <label class="checkbox" style="display:flex;gap:8px"><input type="checkbox" id="e-pub" ${c.published === false ? "" : "checked"}>Published on the website</label>
+        <label class="checkbox" style="display:flex;gap:8px"><input type="checkbox" id="e-pub" ${c.published === false ? "" : "checked"} ${T.isOwnCert(c.id) && !T.bankReady(c) ? "disabled" : ""}>Published on the website</label>
         <div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Save</button></div></form>`, (m) => {
         const patch = { price: +m.querySelector("#e-price").value, mrp: +m.querySelector("#e-mrp").value, published: m.querySelector("#e-pub").checked };
         setOverride("certs", c.id, patch); Object.assign(c, patch); SR.panelRender(); SR.toast("Saved");
@@ -338,7 +356,7 @@
       const s = SR.store.get("suspended", []) || [], em = b.dataset.suspend;
       SR.store.set("suspended", s.includes(em) ? s.filter(x => x !== em) : [...s, em]); SR.panelRender(); SR.toast(s.includes(em) ? "Account reactivated" : "Account suspended");
     } else if ((b = t("[data-refund-ok]"))) {
-      const all = SR.orders(), o = all.find(x => x.id === b.dataset.refundOk); o.status = "Refunded"; SR.store.set("orders", all);
+      const all = SR.orders(), o = all.find(x => x.id === b.dataset.refundOk); o.status = "Refunded"; o.refundedAt = Date.now(); SR.store.set("orders", all);
       const ts = SR.tickets(), tk = ts.find(x => x.order === o.id && x.status !== "Closed");
       if (tk) { tk.messages.push({ from: "support", text: `Your refund of ${inr(o.total)} for ${o.title} is approved. It will reach your original payment method in 7–10 business days.`, at: Date.now() }); tk.status = "Answered"; tk.updated = Date.now(); SR.saveTickets(ts); }
       SR.panelRender(); SR.toast("Refund approved and the learner notified");
@@ -394,8 +412,8 @@
       { section: "Operations" }, { id: "exams", label: "Exams & certificates", icon: "shield", count: attempts().filter(needsReview).length }, { id: "leads", label: "Leads", icon: "bell", count: leads().filter(l => l.status === "New").length }, { id: "tickets", label: "Support tickets", icon: "help", count: SR.tickets().filter(t => t.status === "Open").length }, { id: "reviews", label: "Reviews", icon: "star" }, { id: "content", label: "Content", icon: "articles" },
       { section: "Website" }, { id: "emails", label: "Emails", icon: "mail" }, { id: "settings", label: "Settings", icon: "gear" }
     ],
-    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, tickets: vTickets, reviews: vReviews, content: vContent, ...T.views },
-    parent: { builder: "courses", article: "content" }, titles: { builder: "Course builder", article: "Article editor" },
+    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, tickets: vTickets, reviews: vReviews, content: vContent, learner: vLearner, ...T.views },
+    parent: { builder: "courses", article: "content", learner: "learners", certedit: "certifications" }, titles: { learner: "Learner", certedit: "Certification details", builder: "Course builder", article: "Article editor" },
     after
   });
 })();
