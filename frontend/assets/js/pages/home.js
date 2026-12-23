@@ -65,7 +65,7 @@
   // Category tabs over the course grid ("Popular" keeps the Figma picks)
   const allC = SR.publicCourses(), cats = [...new Set(allC.map(c => c.cat))].filter(c => allC.filter(x => x.cat === c).length);
   const tabs = [["Popular", null], ...cats.map(c => [c, c])];
-  $("#c-tabs").innerHTML = tabs.map(([l, c], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-cat="${c || ""}">${esc(l)}${c ? `<span>${allC.filter(x => x.cat === c).length}</span>` : ""}</button>`).join("");
+  $("#c-tabs").innerHTML = tabs.map(([l, c], i) => `<button type="button" aria-pressed="${i === 0}" data-cat="${c || ""}">${esc(l)}${c ? `<span>${allC.filter(x => x.cat === c).length}</span>` : ""}</button>`).join("");
   const showCourses = (cat, animate) => {
     const list = cat ? allC.filter(c => c.cat === cat).slice(0, 4) : (picks.length ? picks : allC.slice(0, 4));
     const g = $("#course-grid");
@@ -75,10 +75,17 @@
   };
   $("#c-tabs").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    $$("#c-tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    $$("#c-tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     showCourses(b.dataset.cat, true);
   });
   showCourses(null, false);
+
+  /* ---------- Programs: three tabs, arrow keys move between them ---------- */
+  const pt = $$("#pg-tabs button"), openTab = (b, focus) => { pt.forEach(x => { const on = x === b; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; }); if (focus) b.focus(); };
+  pt.forEach((b, i) => { b.addEventListener("click", () => openTab(b)); b.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); openTab(pt[(i + d + pt.length) % pt.length], true); } }); });
+
+  // Counts come from the catalogue, so they always match what visitors can open
+  $("#n-certs").textContent = SR.publicCerts().length; $("#n-trainers").textContent = Object.keys(SR.instructors).length;
 
   /* ---------- Hero announcement: the next batch that is still enrolling ---------- */
   const nextBatch = SR.openTrainings().filter(t => SR.startsAt ? SR.startsAt(t) > Date.now() : true).sort((a, b) => a.start.localeCompare(b.start))[0];

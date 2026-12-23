@@ -107,7 +107,7 @@
   .c-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .c-tabs button { border: 1px solid var(--primary-line); background: #fff; color: var(--ink-2); border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: all .2s; }
   .c-tabs button:hover { border-color: #b9c7ff; color: var(--primary); }
-  .c-tabs button[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 10px 22px -10px rgba(60, 90, 199, .6); }
+  .c-tabs button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 10px 22px -10px rgba(60, 90, 199, .6); }
   .c-tabs button span { opacity: .65; font-weight: 400; margin-left: 4px; }
   @media (min-width: 1281px) { #course-grid { grid-template-columns: repeat(auto-fit, calc((100% - 72px) / 4)); justify-content: center; } }
   #course-grid.swap > * { animation: rv-in .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -513,6 +513,35 @@
     .vb-a { min-height: 270px; } .vb-c { width: calc(100% - 48px); padding: 20px 20px 16px; } .vb-c b { font-size: 21px; } .vb-c .ok { right: 16px; top: 14px; } .vb-a .sh:nth-child(1) { width: 130px; height: 130px; } .vb-a .sh:nth-child(2), .vb-a .sh:nth-child(3) { width: 120px; height: 110px; }
     .t-ring, .t-week, .t-live, .t-cert { grid-column: 1 / -1; } .device { padding: 14px; margin: 8px; } .device::before { inset: -8px; } .toast-chip { right: 6px; top: -16px; }
     }
+
+  /* ---------- Home layout, Dec 2026: one left edge, tighter rhythm, programs in tabs ---------- */
+  .sec { padding-top: max(72px, calc(124 * var(--k))); }
+  .st-sec { padding-top: max(80px, calc(168 * var(--k))); }  /* room for the curved lines */
+  .sec.last { padding-bottom: max(72px, calc(124 * var(--k))); padding-top: 0; }
+  .h-stats { width: min(1400px, 100% - 2 * clamp(16px, 5.5vw, 95px)); }
+  .h-head p { margin-top: max(16px, calc(22 * var(--k))); line-height: 1.45; max-width: 760px; }
+  .h-head .eyebrow + h2 { line-height: 1.15; }
+  .pg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: min(560px, 100%); margin: 34px auto 0; background: var(--tint); border-radius: 99px; padding: 5px; }
+  .pg-tabs button { border: 0; background: none; border-radius: 99px; min-height: 48px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+  .pg-tabs button::first-letter { text-transform: uppercase; }
+  .pg-tabs button:hover { color: var(--primary); } .pg-tabs button[aria-selected="true"] { background: var(--primary); color: #fff; } .pg-tabs button:focus-visible { outline: 3px solid #97acff; outline-offset: 2px; }
+  .pg { margin-top: 40px; } .pg .tt-head h3 { font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; color: var(--heading); line-height: 1.25; } .pg .tt-head p { font-size: 16px; margin-top: 6px; max-width: 720px; }
+  .pg .grid-4 { margin-top: 26px; } .pg .c-tabs { justify-content: flex-start; margin-top: 22px; } .pg .tt { margin-top: 26px; } .c-tabs button { min-height: 40px; }
+  .pg-more { text-align: center; margin-top: 26px; color: var(--ink-2); }
+  @media (min-width: 1281px) { #course-grid { justify-content: start; } }
+  /* Readable sizes: nothing informative below 13px */
+  .cert-card .code, .cert-card .dates, .cert-card .meta, .cert-card .foot .pill, .cert-card .foot .price s, .cert-card .img .pill, .ls-path small, .ls-path .arr, .way-c small, .tt-date .w { font-size: 13px; }
+  .cert-card .meta, .cert-card .dates { flex-wrap: wrap; gap: 4px 10px; } .cert-card .btn { font-size: 15px; } .step p { font-size: 15px; line-height: 1.5; } .way-facts span { font-size: 13px !important; }
+  .h-head p.fine { font-size: 16px; }
+  @media (max-width: 640px) {
+    .sec { padding-top: 64px; } .sec.last { padding-top: 0; padding-bottom: 64px; }
+    .pg-tabs button { font-size: 15px; } .pg-l { display: none; }
+    .pg .tt-head { gap: 6px; } .pg .c-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .pg .c-tabs::-webkit-scrollbar { display: none; } .pg .c-tabs button { flex: none; }
+    .steps { gap: 0; } .step { grid-template-columns: 38px minmax(0, 1fr); gap: 2px 16px; padding: 0 0 24px; border: 0; background: none; border-radius: 0; } .step .n { grid-row: 1 / 3; } .step h3 { align-self: center; justify-self: start; text-align: left; } .step .n { justify-self: start; }
+    .steps .step:not(:last-child)::after { display: block; top: 42px; bottom: 4px; left: 18px; right: auto; width: 0; border-top: 0; border-left: 2px dashed #b8c7ff; }
+    .ways { flex-direction: row; gap: 14px; margin: 0 -16px; max-width: none; padding: 70px 16px 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; } .ways::-webkit-scrollbar { display: none; }
+    .way, .way.on { flex: 0 0 86%; scroll-snap-align: start; } .way-c { flex: 1; align-content: end; }
+  }
 </style>
 <link rel="stylesheet" href="assets/css/future.css">
 </head>
@@ -538,8 +567,8 @@
     </div>
     <div class="stat-strip h-stats" aria-label="SkillRadius in numbers">
       <div><b data-count="50000" data-suffix="+">50,000+</b><span>Certified Professionals</span></div>
-      <div><b data-count="25" data-suffix="+">25+</b><span>Industry Certifications</span></div>
-      <div><b data-count="120" data-suffix="+">120+</b><span>Expert Trainers &amp; Mentors</span></div>
+      <div><b id="n-certs">10</b><span>Professional Certifications</span></div>
+      <div><b id="n-trainers">6</b><span>Expert Trainers</span></div>
       <div><b>ISO Certified</b><span>Organisation</span></div>
     </div>
   </section>
@@ -553,6 +582,22 @@
         <p>Mix and match. Everything you take shows up in one dashboard, with progress, schedules and certificates in one place.</p>
       </div>
       <div class="ways" id="ways" role="tablist" aria-label="Ways to learn"></div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="sec">
+    <div class="wrap c4">
+      <div class="h-head rv">
+        <span class="eyebrow">How It Works</span>
+        <h2>From sign-up to <span class="hl">certified</span> in four steps</h2>
+      </div>
+      <div class="steps gap-t" style="--n:76">
+        <div class="step"><span class="n">1</span><h3>Pick your path</h3><p>Choose a course, join a live batch, or enrol in a certification program.</p></div>
+        <div class="step"><span class="n">2</span><h3>Learn by doing</h3><p>Work through modules, attend sessions and build projects. Progress is saved automatically.</p></div>
+        <div class="step"><span class="n">3</span><h3>Take the exam</h3><p>Sit a proctored online exam when you're ready. Free retakes on most certifications.</p></div>
+        <div class="step"><span class="n">4</span><h3>Share your certificate</h3><p>Get a certificate with a unique ID that employers can verify instantly.</p></div>
+      </div>
     </div>
   </section>
 
@@ -571,44 +616,61 @@
     </div>
   </section>
 
-  <!-- Certifications (Figma) -->
-  <section class="sec">
-    <div class="wrap wide">
-      <div class="h-head rv">
-        <span class="eyebrow">Professional Certifications</span>
-        <h2>Industry-Recognized Credentials That Employers Trust</h2>
-        <p class="fine">Proctored, govt-recognised certifications valid 2–3 years. Boost your resume with proof of expertise.</p>
-      </div>
-      <div class="grid-4 gap-t" style="--n:76" id="cert-grid"></div>
-      <div class="h-more gap-t" style="--n:76"><a class="btn ghost" href="certifications.html">Explore Certifications</a></div>
-    </div>
-  </section>
-
-  <!-- Courses (Figma) -->
-  <section class="sec">
+  <!-- Programs: courses, certifications and live trainings in one place -->
+  <section class="sec" id="programs">
     <div class="wrap c4">
       <div class="h-head rv">
         <h2>Learn <span class="hl">Smarter</span>. Grow <span class="hl">Faster</span>.</h2>
         <p>Browse our most popular programs across technology, business, creativity, and personal development. Every course is built with practical insights, real-world projects, and clear learning paths.</p>
       </div>
-      <div class="c-tabs gap-t" style="--n:56" id="c-tabs" role="tablist" aria-label="Course categories"></div>
-      <div class="grid-4" style="margin-top:28px" id="course-grid" role="tabpanel"></div>
-      <div class="h-more gap-t" style="--n:104"><a class="btn ghost" href="courses.html">See all Courses</a></div>
+      <div class="pg-tabs" id="pg-tabs" role="tablist" aria-label="Type of program">
+        <button type="button" role="tab" id="pg-t-courses" aria-controls="pg-courses" aria-selected="true">Courses</button>
+        <button type="button" role="tab" id="pg-t-certs" aria-controls="pg-certs" aria-selected="false" tabindex="-1">Certifications</button>
+        <button type="button" role="tab" id="pg-t-live" aria-controls="pg-live" aria-selected="false" tabindex="-1"><span class="pg-l">Live </span>trainings</button>
+      </div>
+      <div class="pg" id="pg-courses" role="tabpanel" aria-labelledby="pg-t-courses">
+        <div class="tt-head"><div><h3>Learn in your own time</h3><p>Short lessons, quizzes and projects you can start today.</p></div><a class="tt-all" href="courses.html">See all courses <span data-i="arrow" style="display:grid"></span></a></div>
+        <div class="c-tabs" id="c-tabs" role="group" aria-label="Course categories"></div>
+        <div class="grid-4" id="course-grid"></div>
+      </div>
+      <div class="pg" id="pg-certs" role="tabpanel" aria-labelledby="pg-t-certs" hidden>
+        <div class="tt-head"><div><h3>Industry-Recognized Credentials That Employers Trust</h3><p>Proctored, govt-recognised certifications valid 2–3 years. Boost your resume with proof of expertise.</p></div><a class="tt-all" href="certifications.html">See all certifications <span data-i="arrow" style="display:grid"></span></a></div>
+        <div class="grid-4" id="cert-grid"></div>
+        <p class="pg-more">Deciding between two? <a class="link" href="compare.html">Compare certifications</a></p>
+      </div>
+      <div class="pg" id="pg-live" role="tabpanel" aria-labelledby="pg-t-live" hidden>
+        <div class="tt-head"><div><h3>Learn live with <span class="hl">industry trainers</span></h3><p>Small batches, fixed schedules and real feedback. Every session is recorded, so you never fall behind.</p></div><a class="tt-all" href="trainings.html">See all batches <span data-i="arrow" style="display:grid"></span></a></div>
+        <div class="tt" id="tr-list" role="list" aria-label="Upcoming live batches"></div>
+      </div>
     </div>
   </section>
 
-  <!-- Live trainings: timetable -->
+  <!-- Stories (Figma) -->
+  <section class="sec st-sec" style="isolation:isolate">
+    <div class="s-deco" aria-hidden="true"><img src="assets/img/deco/story-curve-l.svg" alt=""><img src="assets/img/deco/story-curve-r.svg" alt=""></div>
+    <div class="wrap st">
+      <div class="h-head rv">
+        <h2>Learner <span class="hl">Success</span> Stories</h2>
+        <p style="max-width:676px">Discover how <span class="hl">SkillRadius</span> has helped students and professionals unlock new opportunities and level up their careers.</p>
+      </div>
+      <div class="ls-car gap-t" style="--n:80" id="ls-car" aria-roledescription="carousel" aria-label="Learner stories">
+        <div class="ls-view"><div class="stories ls-track" id="stories"></div></div>
+        <div class="ls-ctl"><button type="button" class="ls-btn" id="ls-prev" aria-label="Previous story"><span data-i="arrowl" style="display:grid"></span></button><div class="ls-dots" id="ls-dots" role="tablist" aria-label="Choose a story"></div><button type="button" class="ls-btn" id="ls-next" aria-label="Next story"><span data-i="arrow" style="display:grid"></span></button></div>
+      </div>
+      <div class="ls-sum rv" id="ls-sum"></div>
+    </div>
+  </section>
+
+  <!-- Learning paths -->
   <section class="sec">
     <div class="wrap c4">
-      <div class="tt-head rv">
-        <div>
-          <span class="eyebrow">Live Trainings</span>
-          <h2>Learn live with <span class="hl">industry trainers</span></h2>
-          <p>Small batches, fixed schedules and real feedback. Every session is recorded, so you never fall behind.</p>
-        </div>
-        <a class="tt-all" href="trainings.html">See all batches <span data-i="arrow" style="display:grid"></span></a>
+      <div class="h-head rv">
+        <span class="eyebrow">Learning Paths</span>
+        <h2>Pick a job. We'll map the <span class="hl">whole journey</span>.</h2>
+        <p>Courses, a live batch and a certification, bundled around a real role with placement support.</p>
       </div>
-      <div class="tt rv" id="tr-list" role="list" aria-label="Upcoming live batches"></div>
+      <div class="grid-4 gap-t" style="--n:76" id="paths"></div>
+      <div class="h-more gap-t" style="--n:76"><a class="btn ghost" href="paths.html">Compare all paths</a></div>
     </div>
   </section>
 
@@ -626,7 +688,7 @@
           <li><span class="ic" data-fi="live_tv"></span><div><b>Never miss a live class</b><span>Reminders before every session, with a recording afterwards.</span></div></li>
           <li><span class="ic" data-fi="award_star"></span><div><b>Certificates in one click</b><span>Download, share on LinkedIn, or let employers verify the ID.</span></div></li>
         </ul>
-        <div class="h-more" style="justify-content:flex-start;margin-top:28px"><a class="btn" href="signup.html" id="sc-cta">Start learning free</a></div>
+        <div class="h-more" style="justify-content:flex-start;margin-top:28px"><a class="btn" href="signup.html" id="sc-cta">Create free account</a></div>
       </div>
       <div class="device rv" id="device" style="--d:2" role="img" aria-label="Preview of the SkillRadius learner dashboard showing course progress, weekly learning hours, a live session and a new certificate">
         <span class="toast-chip"><span data-i="flame" style="display:grid"></span>12-day streak!</span>
@@ -636,61 +698,6 @@
         <div class="tile t-live"><span class="dot"></span><div style="min-width:0"><b>Live now: React hooks</b><span>Priya Raman · 42 learners</span></div></div>
         <div class="tile t-cert"><span class="seal" data-fi="award_star"></span><div style="min-width:0"><b>Certificate earned</b><span>Python Development</span></div></div>
         <div class="tile t-course"><h4>Continue learning</h4><div id="sc-courses" style="display:grid;gap:10px"></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Learning paths + how it works -->
-  <section class="sec">
-    <div class="wrap c4">
-      <div class="h-head rv">
-        <span class="eyebrow">Learning Paths</span>
-        <h2>Pick a job. We'll map the <span class="hl">whole journey</span>.</h2>
-        <p>Courses, a live batch and a certification, bundled around a real role with placement support.</p>
-      </div>
-      <div class="grid-4 gap-t" style="--n:76" id="paths"></div>
-      <div class="h-more gap-t" style="--n:76"><a class="btn ghost" href="paths.html">Compare all paths</a></div>
-      <div class="h-head rv gap-t" style="--n:168">
-        <span class="eyebrow">How It Works</span>
-        <h2>From sign-up to <span class="hl">certified</span> in four steps</h2>
-      </div>
-      <div class="steps gap-t" style="--n:76">
-        <div class="step"><span class="n">1</span><h3>Pick your path</h3><p>Choose a course, join a live batch, or enrol in a certification program.</p></div>
-        <div class="step"><span class="n">2</span><h3>Learn by doing</h3><p>Work through modules, attend sessions and build projects. Progress is saved automatically.</p></div>
-        <div class="step"><span class="n">3</span><h3>Take the exam</h3><p>Sit a proctored online exam when you're ready. Free retakes on most certifications.</p></div>
-        <div class="step"><span class="n">4</span><h3>Share your certificate</h3><p>Get a certificate with a unique ID that employers can verify instantly.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stories (Figma) -->
-  <section class="sec" style="isolation:isolate">
-    <div class="s-deco" aria-hidden="true"><img src="assets/img/deco/story-curve-l.svg" alt=""><img src="assets/img/deco/story-curve-r.svg" alt=""></div>
-    <div class="wrap st">
-      <div class="h-head rv">
-        <h2>Learner <span class="hl">Success</span> Stories</h2>
-        <p style="max-width:676px">Discover how <span class="hl">SkillRadius</span> has helped students and professionals unlock new opportunities and level up their careers.</p>
-      </div>
-      <div class="ls-car gap-t" style="--n:80" id="ls-car" aria-roledescription="carousel" aria-label="Learner stories">
-        <div class="ls-view"><div class="stories ls-track" id="stories"></div></div>
-        <div class="ls-ctl"><button type="button" class="ls-btn" id="ls-prev" aria-label="Previous story"><span data-i="arrowl" style="display:grid"></span></button><div class="ls-dots" id="ls-dots" role="tablist" aria-label="Choose a story"></div><button type="button" class="ls-btn" id="ls-next" aria-label="Next story"><span data-i="arrow" style="display:grid"></span></button></div>
-      </div>
-      <div class="ls-sum rv" id="ls-sum"></div>
-    </div>
-  </section>
-
-  <!-- Verify + events / business -->
-  <section class="sec">
-    <div class="wrap c4">
-      <div class="verify-band rv" id="verify-band">
-        <div class="vb-t"><span class="eyebrow">For Employers</span><h2>Verify a SkillRadius certificate in seconds</h2><p>Enter the certificate ID to confirm who earned it, when, and whether it's still valid.</p>
-          <form id="verify-form" novalidate><label class="sr-only" for="cert-id">Certificate ID</label><input id="cert-id" placeholder="Certificate ID" autocomplete="off" spellcheck="false" aria-describedby="vb-m"><button class="btn" type="submit">Verify</button></form>
-          <p class="vb-m" id="vb-m" aria-live="polite">No ID to hand? <button type="button" id="vb-try">Try a sample certificate</button></p></div>
-        <div class="vb-a" id="vb-a" aria-hidden="true"></div>
-      </div>
-      <div class="teasers gap-t" style="--n:40">
-        <a class="teaser rv" href="events.html"><span class="eyebrow">Free Events</span><b>Live webinars with our trainers</b><span id="next-event">Workshops, AMAs and career talks every week.</span><span class="go">See all events →</span></a>
-        <a class="teaser blue rv" style="--d:1" href="business.html"><span class="eyebrow">SkillRadius for Business</span><b>Train your whole team</b><span>Custom paths, live cohorts and certifications with reporting for L&amp;D.</span><span class="go">Talk to sales →</span></a>
       </div>
     </div>
   </section>
@@ -711,6 +718,22 @@
       <h2 class="rv">It’s time to invest in the <span class="hl">future version of you!</span></h2>
       <p class="rv" style="--d:1">Whether you're building new skills or refining existing ones, <span class="hl">SkillRadius</span> gives you the tools, structure, and support to move forward with confidence.</p>
       <div class="cta-btns rv" style="--d:2"><a class="btn" href="signup.html" id="cta-start">Get Started</a><a class="btn ghost" href="courses.html">Explore Courses</a></div>
+    </div>
+  </section>
+
+  <!-- Verify + events / business -->
+  <section class="sec last">
+    <div class="wrap c4">
+      <div class="verify-band rv" id="verify-band">
+        <div class="vb-t"><span class="eyebrow">For Employers</span><h2>Verify a SkillRadius certificate in seconds</h2><p>Enter the certificate ID to confirm who earned it, when, and whether it's still valid.</p>
+          <form id="verify-form" novalidate><label class="sr-only" for="cert-id">Certificate ID</label><input id="cert-id" placeholder="Certificate ID" autocomplete="off" spellcheck="false" aria-describedby="vb-m"><button class="btn" type="submit">Verify</button></form>
+          <p class="vb-m" id="vb-m" aria-live="polite">No ID to hand? <button type="button" id="vb-try">Try a sample certificate</button></p></div>
+        <div class="vb-a" id="vb-a" aria-hidden="true"></div>
+      </div>
+      <div class="teasers gap-t" style="--n:40">
+        <a class="teaser rv" href="events.html"><span class="eyebrow">Free Events</span><b>Live webinars with our trainers</b><span id="next-event">Workshops, AMAs and career talks every week.</span><span class="go">See all events →</span></a>
+        <a class="teaser blue rv" style="--d:1" href="business.html"><span class="eyebrow">SkillRadius for Business</span><b>Train your whole team</b><span>Custom paths, live cohorts and certifications with reporting for L&amp;D.</span><span class="go">Talk to sales →</span></a>
+      </div>
     </div>
   </section>
 </main>

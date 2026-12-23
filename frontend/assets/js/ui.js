@@ -584,7 +584,7 @@
         <p>${esc(c.subtitle)}</p>
         <div class="foot">
           ${c.reviews ? `<span class="rating">${SR.starRow(c.rating)}<span>${c.rating} (${c.reviews.toLocaleString("en-IN")})</span></span>` : `<span class="pill blue">New course</span>`}
-          ${mine ? `<a class="btn soft" href="learn.html#${c.id}">Continue</a>` : `<a class="btn" href="course.html#${c.id}">Apply</a>`}
+          ${mine ? `<a class="btn soft" href="learn.html#${c.id}">Continue</a>` : `<a class="btn" href="course.html#${c.id}">View course</a>`}
         </div>
       </div>
     </article>`;
@@ -601,7 +601,7 @@
           <span class="pill">${c.validity} Years validity</span>
           <div class="price"><s>${inr(c.mrp)}</s><b>${inr(c.price)}</b></div>
         </div>
-        <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View Details"} ${icon("arrow")}</a>
+        <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>
     </article>`;
   SR.trainingCard = (t) => {
