@@ -32,7 +32,10 @@
     { id: "L-S4", type: "job", date: NOW - 6 * DAY, status: "New", name: "Shruti Iyer", email: "shruti@example.com", role: "Frontend Engineer" },
     { id: "L-S5", type: "contact", date: NOW - 1 * DAY, status: "New", name: "Gaurav Singh", email: "gaurav@example.com", topic: "Course question", message: "Is the React course updated for the latest version?" }
   ];
-  const leads = () => [...(SR.store.get("leads", []) || []), ...sampleLeads.filter(s => !(SR.store.get("leadStatus", {}) || {})["x" + s.id] )].map(l => ({ ...l, status: ((SR.store.get("leadStatus", {}) || {})[l.id]) || l.status })).sort((a, b) => b.date - a.date);
+  // Live: requests come from the server. Everything else in this panel still shows sample data.
+  let liveLeads = null;
+  if (SR.live) SR.api("GET", "/admin/leads").then(r => { liveLeads = r.leads.map(l => ({ ...l, date: new Date(l.date).getTime() })); SR.panelRender(); }, err => SR.toast("Couldn't load requests: " + err.message));
+  const leads = () => SR.live ? (liveLeads || []) : [...(SR.store.get("leads", []) || []), ...sampleLeads.filter(s => !(SR.store.get("leadStatus", {}) || {})["x" + s.id] )].map(l => ({ ...l, status: ((SR.store.get("leadStatus", {}) || {})[l.id]) || l.status })).sort((a, b) => b.date - a.date);
   const attempts0 = () => Object.entries(SR.store.get("attempts", {}) || {}).flatMap(([cid, list]) => list.map((a, i) => ({ ...a, cert: cid, key: cid + "-" + i })));
   const attempts = () => {
     const mine = Object.entries(SR.store.get("attempts", {}) || {}).flatMap(([cid, list]) => list.map((a, i) => ({ ...a, cert: cid, idx: i, name: "Satish Hebbal", email: SR.DEMO.email, key: cid + "-" + i })));
@@ -301,6 +304,7 @@
 
   document.addEventListener("change", e => {
     const ls = e.target.closest("[data-lead-status]"); if (!ls) return;
+    if (SR.live) { const l = (liveLeads || []).find(x => x.id === ls.dataset.leadStatus), was = l && l.status; SR.api("PATCH", "/admin/leads/" + encodeURIComponent(ls.dataset.leadStatus), { status: ls.value }).then(r => { if (l) l.status = r.status; SR.toast("Lead marked " + r.status); }, err => { ls.value = was; SR.toast(err.message); }); return; }
     const all = SR.store.get("leadStatus", {}) || {}; all[ls.dataset.leadStatus] = ls.value; SR.store.set("leadStatus", all);
     const stored = SR.store.get("leads", []) || []; const x = stored.find(l => l.id === ls.dataset.leadStatus); if (x) { x.status = ls.value; SR.store.set("leads", stored); }
     SR.toast("Lead marked " + ls.value);

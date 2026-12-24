@@ -7,6 +7,10 @@
 ===================================================================== */
 window.SR = window.SR || {};
 
+/* Where the SkillRadius API lives, for example "https://api.skillradius.in/api/v1".
+   Empty means demo mode: accounts, forms and orders stay in the visitor's browser and no money is taken. */
+SR.API_BASE = window.SR_API_BASE || "";
+
 /* Trainer photos are placeholders (stock models). Replace the files in assets/img/mentors/ with the real photos, keeping the same names. */
 SR.instructors = {
   skillradius: { name: "SkillRadius Studio", photo: "assets/img/logo-mark.svg", logo: true, role: "In-house curriculum team", color: "#3c59c8", bio: "Our curriculum team designs every course with working professionals and reviews it each quarter so the content stays current." },

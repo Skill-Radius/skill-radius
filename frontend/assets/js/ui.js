@@ -286,7 +286,7 @@
   SR.newOrderId = () => "SR-ORD-" + (240100 + SR.orders().length + 1 + Math.floor(Math.random() * 50));
   SR.defaultCoupons = [{ code: "SKILL10", pct: 10, active: true, uses: 214, limit: 0, note: "Site-wide 10%" }, { code: "WELCOME20", pct: 20, active: true, uses: 88, limit: 500, note: "First purchase" }];
   SR.coupons = () => { const extra = SR.store.get("coupons", null); return extra || SR.defaultCoupons; };
-  SR.refCode = (u) => { if (!u) return ""; let h = 0; for (const ch of u.email) h = (h * 31 + ch.charCodeAt(0)) % 9000; return "REF-" + (u.firstName || "SR").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) + (1000 + h); };
+  SR.refCode = (u) => { if (!u) return ""; if (u.refCode) return u.refCode; let h = 0; for (const ch of u.email) h = (h * 31 + ch.charCodeAt(0)) % 9000; return "REF-" + (u.firstName || "SR").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) + (1000 + h); };
   // Returns { kind: "pct"|"flat", value, label } or null
   SR.lookupCoupon = (code, user) => {
     const c = String(code || "").trim().toUpperCase(); if (!c) return null;
@@ -314,6 +314,25 @@
 
   /* ---------- Leads (forms that go to the admin panel) ---------- */
   SR.addLead = (type, data) => { const all = SR.store.get("leads", []) || []; const lead = { id: "L" + Date.now().toString(36).toUpperCase(), type, date: Date.now(), status: "New", ...data }; all.push(lead); SR.store.set("leads", all); return lead; };
+  /* ---------- The API (only when SR.API_BASE is set in data.js) ---------- */
+  SR.live = !!SR.API_BASE;
+  // Resolves with the answer, or rejects with { status, code, message, field } so pages can show the message by the right field
+  SR.api = async (method, path, body) => {
+    let r;
+    try { r = await fetch(SR.API_BASE + path, { method, credentials: "include", headers: body === undefined ? {} : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }); }
+    catch { throw Object.assign(new Error("We couldn't reach SkillRadius. Check your connection and try again."), { code: "offline" }); }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error((data.error && data.error.message) || "Something went wrong. Please try again."), { status: r.status, code: "server_error" }, data.error || {});
+    return data;
+  };
+  // A form request: saved on the server when live, in this browser in the demo
+  SR.sendLead = (type, data) => SR.live ? SR.api("POST", "/leads", { type, ...data }).then(r => ({ id: r.id || "", type, ...data })) : Promise.resolve(SR.addLead(type, data));
+  // What this learner owns, from the server
+  SR.pull = async () => {
+    const [e, o] = await Promise.all([SR.api("GET", "/enrollments"), SR.api("GET", "/orders")]);
+    SR.store.set("enrolled", e.enrolled); SR.store.set("orders", o.orders.map(x => ({ ...x, date: new Date(x.date).getTime() })).reverse());
+    const cp = SR.store.get("certprog", {}) || {}; e.enrolled.certs.forEach(x => { cp[x] = cp[x] || 0; }); SR.store.set("certprog", cp);
+  };
   SR.tickets = () => SR.store.get("tickets", []) || [];
   SR.saveTickets = (t) => SR.store.set("tickets", t);
 
@@ -750,7 +769,11 @@
     document.fonts && document.fonts.ready.then(() => moveInd($('[aria-current="page"]', nav)));
     void staff;
   }
-  document.addEventListener("click", e => { if (e.target.closest("[data-logout]")) { SR.auth.signOut(); location.href = "index.html"; } });
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-logout]")) return; e.preventDefault();
+    const out = () => { SR.auth.signOut(); location.href = "index.html"; };
+    SR.live ? SR.api("POST", "/auth/logout", {}).then(out, out) : out();
+  });
 
   /* Conic "Brand/Accent" shapes used in the footer, auth art and page banners */
   SR.shapes = (list) => list.map(([l, t, w, h, r = 0, extra = ""]) => `<span class="shape-c" aria-hidden="true" style="left:${l};top:${t};width:${w};height:${h};border-radius:${r};${extra}"></span>`).join("");
@@ -814,8 +837,9 @@
     nf.addEventListener("submit", e => {
       e.preventDefault(); const inp = $("#f-news-email"), v = inp.value.trim();
       if (!SR.validEmail(v)) { inp.classList.add("bad"); inp.focus(); SR.toast("Enter a valid email address to subscribe."); return; }
-      inp.classList.remove("bad"); SR.addLead && SR.addLead("newsletter", { email: v }); // → Replace with POST /api/newsletter
-      nf.innerHTML = `<p class="f-done">${icon("check")}<span>You're subscribed. Watch for our next email at <b>${esc(v)}</b>. <a href="email-preferences.html#e=${encodeURIComponent(v)}">Change or unsubscribe</a></span></p>`;
+      inp.classList.remove("bad"); const btn = nf.querySelector("button"); btn.disabled = true;
+      SR.sendLead("newsletter", { email: v }).then(() => { nf.innerHTML = `<p class="f-done">${icon("check")}<span>You're subscribed. Watch for our next email at <b>${esc(v)}</b>. <a href="email-preferences.html#e=${encodeURIComponent(v)}">Change or unsubscribe</a></span></p>`; },
+        err => { btn.disabled = false; SR.toast(err.message); });
     });
   }
   SR.validEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
@@ -888,16 +912,26 @@
         if (msg && !first) first = el;
       });
       if (first) { first.focus(); return; }
-      // → Replace with POST /api/leads
-      const lead = SR.addLead(opts.type || form.dataset.lead, { ...data, ...(opts.extra || {}) });
+      const btn = form.querySelector('[type="submit"]'), label = btn && btn.innerHTML, old = form.querySelector(".lead-err"); if (old) old.remove();
+      if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+      SR.sendLead(opts.type || form.dataset.lead, { ...data, ...(opts.extra || {}) }).then(lead => {
       if (opts.onDone) opts.onDone(lead, data);
       else form.innerHTML = `<div class="center stack" style="justify-items:center;padding:24px 8px"><span style="width:64px;height:64px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center">${icon("check", 'width="32" height="32"')}</span><h3 style="font-size:21px">${esc(opts.title || "Thanks, we've got it")}</h3><p class="muted">${esc(opts.message || "Our team will get back to you within one working day.")} Reference: <b>${lead.id}</b></p></div>`;
+      }, err => {
+        // Nothing typed is lost: the form stays as it was, with the reason shown
+        if (btn) { btn.disabled = false; btn.innerHTML = label; }
+        const el = err.field && form.querySelector(`[name="${err.field}"]`);
+        if (el && el.type !== "checkbox") { SR.fieldError(el, err.message); el.focus(); }
+        else if (btn) btn.insertAdjacentHTML("beforebegin", `<div class="alert error lead-err" role="alert">${icon("warn")}<span>${esc(err.message)}</span></div>`);
+      });
     });
   };
 
   /* ---------- Boot ---------- */
   document.body.insertAdjacentHTML("afterbegin", SR.gradients);
   renderHeader(); renderFooter();
+  // The login shown here is remembered by the browser. Check it is still good on the server.
+  if (SR.live && SR.auth.user()) SR.api("GET", "/auth/me").then(r => SR.store.set("user", { ...SR.auth.user(), ...r.user }), e => { if (e.status === 401) { SR.auth.signOut(); location.reload(); } });
   setTimeout(() => consentBanner(false), 600);
 
   /* Shared page header: SkillRadius shapes, breadcrumb and a branded eyebrow */

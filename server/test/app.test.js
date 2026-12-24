@@ -60,6 +60,7 @@ test("config: secrets are checked at start-up", () => {
   assert.throws(() => loadConfig({ NODE_ENV: "production", MONGODB_URI: "mongodb://x/y" }), /SESSION_SECRET/);
   assert.throws(() => loadConfig({ RAZORPAY_KEY_ID: "rzp_test_1" }), /both/);
   assert.throws(() => loadConfig({ SMTP_URL: "mail.example.com" }));
+  assert.equal(loadConfig({ NODE_ENV: "production", RAZORPAY_API: "http://fake" }).razorpay.api, "https://api.razorpay.com", "production always talks to the real Razorpay");
   assert.equal(loadConfig({}).sessionSecret.length, 64);
 });
 
@@ -79,5 +80,10 @@ test("too many requests in a minute are slowed down", async () => {
   const post = () => fetch(b + "/api/v1/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "newsletter", email: "a@b.in" }) });
   const codes = []; for (let i = 0; i < 12; i++) codes.push((await post()).status);
   assert.deepEqual(codes.slice(0, 10), Array(10).fill(201)); assert.equal(codes[10], 429); assert.equal(codes[11], 429);
+  // A classroom signing in together isn't blocked, but hammering the login is
+  const login = () => fetch(b + "/api/v1/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "a@b.in", password: "x" }) });
+  const tries = []; for (let i = 0; i < 62; i++) tries.push((await login()).status);
+  assert.equal(tries.slice(0, 60).every((c) => c === 401), true); assert.equal(tries[61], 429);
+  assert.equal((await fetch(b + "/api/v1/auth/me")).status, 401, "checking who is logged in is never slowed");
   s.close();
 });

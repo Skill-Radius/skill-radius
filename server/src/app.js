@@ -42,12 +42,15 @@ export function createApp(config, deps = {}) {
   app.use(express.json({ limit: "100kb" }));
 
   const api = express.Router();
-  api.use(limit(120));
+  // Per internet address, per minute. A college lab or office shares one address, so these are generous;
+  // guessing is stopped per account instead (wrong-password lockout, code tries, wait between codes).
+  api.use(limit(600));
   api.get("/", (_req, res) => res.json({ name: "SkillRadius API", version: "v1", payments: razorpay.enabled }));
   // Everything below reads or writes data
   api.use((_req, _res, next) => next(store.ready() ? undefined : new ApiError(503, "db_unavailable", "The service is starting up. Please try again in a moment.")));
   api.use(sess.load);
-  api.use("/auth", limit(30), authRoutes(ctx));
+  const authLimit = limit(60);
+  api.use("/auth", (req, res, next) => (req.method === "GET" ? next() : authLimit(req, res, next)), authRoutes(ctx));
   api.post("/leads", limit(10));
   api.use(leadRoutes(ctx));
   api.use(orders.router);

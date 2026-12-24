@@ -6,7 +6,7 @@ import { newId } from "../lib/secure.js";
 import * as check from "../lib/check.js";
 
 const TYPES = ["contact", "business", "college", "scholarship", "trainer", "job", "newsletter", "event", "callback", "general"];
-const STATUSES = ["New", "Contacted", "Qualified", "Closed"];
+const STATUSES = ["New", "Contacted", "Won", "Lost", "Closed"];
 const MAX_FIELDS = 25, MAX_LEN = 3000;
 
 export function leadRoutes({ store, mailer, sess }) {

@@ -119,6 +119,17 @@ test("profile changes are checked, and email and role can't be changed", async (
   assert.equal((await api.client().patch("/auth/me", { firstName: "X" })).status, 401);
 });
 
+test("change password while logged in: needs the current one, other devices are logged out", async () => {
+  const c = await api.learner(13), p = c.person, phone = api.client();
+  await phone.post("/auth/login", { email: p.email, password: p.password });
+  assert.equal((await c.post("/auth/password", { current: "Wrong@2027", password: "Fresh@2028" })).body.error.field, "current");
+  assert.equal((await c.post("/auth/password", { current: p.password, password: "weak" })).body.error.field, "password");
+  assert.equal((await api.client().post("/auth/password", { current: p.password, password: "Fresh@2028" })).status, 401);
+  assert.equal((await c.post("/auth/password", { current: p.password, password: "Fresh@2028" })).status, 200);
+  assert.equal((await c.get("/auth/me")).status, 200); assert.equal((await phone.get("/auth/me")).status, 401);
+  assert.equal((await api.client().post("/auth/login", { email: p.email, password: "Fresh@2028" })).status, 200);
+});
+
 test("a made-up or expired session cookie is not a login", async () => {
   const c = await api.learner(12);
   const r = await fetch(api.base + "/api/v1/auth/me", { headers: { Cookie: "sr_sid=" + "a".repeat(43) } }); assert.equal(r.status, 401);

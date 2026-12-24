@@ -91,9 +91,10 @@
       SR.fieldError($("#p-phone"), /^[6-9]\d{9}$/.test(phone) ? "" : "Enter a 10-digit mobile number.");
       if (!first || !/^[6-9]\d{9}$/.test(phone)) return;
       const u = { ...SR.auth.user(), firstName: first, lastName: last, phone, city: $("#p-city").value.trim(), jobTitle: $("#p-role").value.trim(), bio: $("#p-bio").value.trim() };
-      SR.auth.signIn(u); saveAccount({ email: u.email, firstName: first, lastName: last, phone });
-      editing = false; render(); SR.toast("Profile updated");
-      document.querySelectorAll(".user-btn .hi").forEach(h => h.textContent = "Hi " + first);
+      const saved = () => { SR.auth.signIn(u); editing = false; render(); SR.toast("Profile updated"); document.querySelectorAll(".user-btn .hi").forEach(h => h.textContent = "Hi " + first); };
+      // Live: name and phone are saved to the account. City, job title and bio stay on this device for now.
+      if (SR.live) { SR.api("PATCH", "/auth/me", { firstName: first, ...(last ? { lastName: last } : {}), phone }).then(saved, err => { const el = { firstName: "#p-first", lastName: "#p-last", phone: "#p-phone" }[err.field]; el ? SR.fieldError($(el), err.message) : SR.toast(err.message); }); return; }
+      saveAccount({ email: u.email, firstName: first, lastName: last, phone }); saved(); return;
     });
     $("#photo").addEventListener("change", e => {
       const f = e.target.files[0]; if (!f) return;
@@ -124,13 +125,20 @@
         <div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Update password</button></div>
         <p class="tiny muted">Forgot it? <a class="link" href="forgot-password.html">Reset with an email code</a></p>
       </form>`, (m) => {
-      const u = SR.auth.user(), acc = accounts()[u.email] || {};
+      const u = SR.auth.user(), acc = SR.live ? {} : accounts()[u.email] || {};
       const cur = $("#m-cur", m).value, nw = $("#m-new", m).value, cf = $("#m-conf", m).value;
       const bad = nw.length < 8 ? "Use at least 8 characters." : !/\d/.test(nw) ? "Add at least one number." : !/[^\w\s]/.test(nw) ? "Add at least one symbol." : "";
       SR.fieldError($("#m-cur", m), acc.password && cur !== acc.password ? "That isn't your current password." : cur ? "" : "Enter your current password.");
       SR.fieldError($("#m-new", m), bad);
       SR.fieldError($("#m-conf", m), cf === nw ? "" : "Passwords don't match.");
       if ((acc.password && cur !== acc.password) || !cur || bad || cf !== nw) return false;
+      if (SR.live) {
+        // The server checks the current password; the window stays open until it answers
+        const btn = m.querySelector('[type="submit"]'); btn.disabled = true;
+        SR.api("POST", "/auth/password", { current: cur, password: nw }).then(() => { m.remove(); SR.auth.signIn({ ...u, pwChanged: Date.now() }); render(); SR.toast("Password updated. Other devices have been logged out."); },
+          err => { btn.disabled = false; SR.fieldError($(err.field === "current" ? "#m-cur" : "#m-new", m), err.message); });
+        return false;
+      }
       saveAccount({ email: u.email, password: nw }); SR.auth.signIn({ ...u, pwChanged: Date.now() }); render(); SR.toast("Password updated");
     }));
     $("#del").addEventListener("click", () => modal(`
@@ -141,6 +149,12 @@
         <div class="btn-row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn danger" type="submit">Delete account</button></div>
       </form>`, (m) => {
       if ($("#m-del", m).value.trim() !== "DELETE") { SR.fieldError($("#m-del", m), "Type DELETE in capitals to confirm."); return false; }
+      if (SR.live) {
+        // Orders and invoices must be kept for tax records, so the team removes the account by hand for now
+        const u = SR.auth.user(), btn = m.querySelector('[type="submit"]'); btn.disabled = true;
+        SR.sendLead("contact", { name: `${u.firstName} ${u.lastName || ""}`.trim(), email: u.email, topic: "Delete my account", message: "Please delete my SkillRadius account and personal data." }).then(l => { m.remove(); SR.toast(`Request sent (${l.id}). We'll confirm by email within 7 days.`); }, err => { btn.disabled = false; SR.fieldError($("#m-del", m), err.message); });
+        return false;
+      }
       const u = SR.auth.user(), all = accounts(); if (u.email !== SR.DEMO.email) { delete all[u.email]; SR.store.set("accounts", all); }
       ["enrolled", "progress", "certprog", "attempts", "certificates", "activity", "seeded", "mynotes", "prefs", "notifRead"].forEach(k => SR.store.del(k));
       SR.auth.signOut(); location.href = "index.html";

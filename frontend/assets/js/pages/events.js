@@ -58,6 +58,6 @@
     const r = ev.target.closest("[data-reg]"); if (!r) return;
     SR.registerEvent(SR.events.find(x => x.id === r.dataset.reg), render);
   });
-  $("#ev-nl").addEventListener("submit", e => { e.preventDefault(); const i = $("#ev-email"), v = i.value.trim(); if (!SR.validEmail(v)) { SR.toast("Enter a valid email address."); i.focus(); return; } e.target.innerHTML = `<p class="sr-band-ok">${icon("check")}Done. The next schedule goes to ${esc(v)}.</p>`; });
+  $("#ev-nl").addEventListener("submit", e => { e.preventDefault(); const i = $("#ev-email"), v = i.value.trim(); if (!SR.validEmail(v)) { SR.toast("Enter a valid email address."); i.focus(); return; } const f = e.target, b = f.querySelector("button"); b.disabled = true; SR.sendLead("newsletter", { email: v, list: "events" }).then(() => { f.innerHTML = `<p class="sr-band-ok">${icon("check")}Done. The next schedule goes to ${esc(v)}.</p>`; }, err => { b.disabled = false; SR.toast(err.message); }); });
   render();
 })();

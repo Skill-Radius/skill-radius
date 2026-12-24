@@ -124,5 +124,14 @@ export function authRoutes({ config, store, mailer, sess }) {
     if (b.phone !== undefined) set.phone = check.phone(b.phone);
     res.json({ user: publicUser(Object.keys(set).length ? await store.users.update({ id: req.user.id }, { set }) : req.user) });
   }));
+  // Changing the password while logged in: needs the current one, and closes every other login
+  r.post("/password", sess.required, wrap(async (req, res) => {
+    const b = check.body(req), pw = passwordProblem(b.password);
+    if (typeof b.current !== "string" || !(await checkPassword(b.current.slice(0, 200), req.user.passwordHash))) throw check.bad("current", "That isn't your current password.");
+    if (pw) throw check.bad("password", pw);
+    await store.users.update({ id: req.user.id }, { set: { passwordHash: await hashPassword(b.password) } });
+    await sess.endAll(req.user.id); await sess.start(res, req.user);
+    res.json({ done: true });
+  }));
   return r;
 }

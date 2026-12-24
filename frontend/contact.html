@@ -132,8 +132,10 @@
     checks.forEach(([s, fn, m]) => { const ok = fn($(s).value); SR.fieldError($(s), ok ? "" : m); if (!ok && !first) first = $(s); });
     if (first) { first.focus(); return; }
     // → Replace with POST /api/contact
-    const ticket = SR.addLead("contact", { name: $("#c-name").value.trim(), email: $("#c-email").value.trim(), phone: $("#c-phone").value.trim(), topic: $("#c-topic").value, message: $("#c-msg").value.trim() }).id;
+    const btn = $("#form").querySelector('[type="submit"]'), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Sending…";
+    SR.sendLead("contact", { name: $("#c-name").value.trim(), email: $("#c-email").value.trim(), phone: $("#c-phone").value.trim(), topic: $("#c-topic").value, message: $("#c-msg").value.trim() }).then(lead => { const ticket = lead.id;
     $("#form").innerHTML = `<div class="sent"><span class="tick">${icon("check")}</span><h2 style="font-size:22px">Message sent</h2><p class="muted">Thanks, ${esc($("#c-name").value.split(" ")[0])}. Your ticket number is <b>${ticket}</b>. We'll reply to ${esc($("#c-email").value)} within one working day.</p><a class="btn ghost" href="index.html">Back to home</a></div>`;
+    }, err => { btn.disabled = false; btn.innerHTML = label; const el = { name: "#c-name", email: "#c-email", phone: "#c-phone", message: "#c-msg" }[err.field]; if (el) { SR.fieldError($(el), err.message); $(el).focus(); } else SR.toast(err.message); });
   });
 })();
 </script>

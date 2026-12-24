@@ -1,6 +1,7 @@
 /* Checkout — checkout.html#course/<id> | #training/<id> | #cert/<id> | #path/<id>
-   Demo payment: no money moves. Wire the "Pay" step to your payment
-   gateway (Razorpay / Stripe) and enrol on the server's success webhook.
+   Live (SR.API_BASE set): the server sets the price, Razorpay takes the payment in its own window
+   (this page never sees card details), and the server enrols the learner once Razorpay confirms.
+   Demo: no money moves. UPI IDs fail@bank and pending@bank show the other outcomes.
    Every purchase creates an order (with GST split) shown under
    My Learning → Orders, with a printable invoice. */
 (function () {
@@ -20,13 +21,16 @@
   const user = SR.auth.user();
   const isOwned = () => type === "path" ? pathParts(item).every(([t, x]) => SR.isEnrolled(t, x)) : SR.isEnrolled(cfg.store, item.id);
   let coupon = null, code = "";
-  const pre = SR.session.get("coupon"); if (pre) { const c = SR.lookupCoupon(pre, user); if (c && !c.error) { coupon = c; code = pre.toUpperCase(); } }
+  const LIVE = SR.live;
+  // Live: the server checks the code and works out the discount
+  const quote = (v) => SR.api("POST", "/orders/quote", { type, ref: item.id, coupon: v }).then(r => ({ kind: "server", disc: r.quote.disc, label: r.quote.label }));
+  const pre = SR.session.get("coupon"); if (pre && !LIVE) { const c = SR.lookupCoupon(pre, user); if (c && !c.error) { coupon = c; code = pre.toUpperCase(); } }
 
 
   const totals = () => {
     const sub = item.price;
     let disc = 0;
-    if (coupon) disc = coupon.kind === "pct" ? Math.round(sub * coupon.value / 100) : (sub >= 2000 ? Math.min(coupon.value, sub) : 0);
+    if (coupon) disc = coupon.kind === "server" ? coupon.disc : coupon.kind === "pct" ? Math.round(sub * coupon.value / 100) : (sub >= 2000 ? Math.min(coupon.value, sub) : 0);
     const total = sub - disc;
     return { sub, disc, total, gst: Math.round(total - total / 1.18) };
   };
@@ -54,7 +58,7 @@
         ${type === "path" ? `<ul class="check-list small">${pathParts(item).map(([t2, x]) => { const it = { courses: SR.course, trainings: SR.training, certs: SR.cert }[t2](x); return `<li>${icon(SR.isEnrolled(t2, x) ? "checkc" : "check")}${esc(it.title)}${SR.isEnrolled(t2, x) ? ' <span class="tiny muted">(owned)</span>' : ""}</li>`; }).join("")}</ul>` : ""}
         ${free ? "" : `
         <form class="coupon" id="coupon-form"><input class="input" id="coupon" placeholder="Coupon code" aria-label="Coupon or referral code" value="${esc(code)}"><button class="btn soft" type="submit">Apply</button></form>
-        <p class="ck-hint" id="coupon-msg">${coupon ? `<span class="ok">${esc(code)} applied: ${coupon.kind === "pct" ? coupon.value + "% off" : (t.disc ? inr(coupon.value) + " off" : "needs an order over ₹2,000")}</span> · <button type="button" class="link" id="rm-coupon">Remove</button>` : "Try SKILL10 for 10% off, or a friend's referral code."}</p>
+        <p class="ck-hint" id="coupon-msg">${coupon ? `<span class="ok">${esc(code)} applied: ${coupon.kind === "pct" ? coupon.value + "% off" : (t.disc ? inr(t.disc) + " off" : "needs an order over ₹2,000")}</span> · <button type="button" class="link" id="rm-coupon">Remove</button>` : "Try SKILL10 for 10% off, or a friend's referral code."}</p>
         <div class="lines">
           ${item.mrp ? `<div><span>${type === "path" ? "If bought separately" : "Original price"}</span><s>${inr(item.mrp)}</s></div>` : ""}
           <div><span>Price</span><span>${inr(t.sub)}</span></div>
@@ -90,7 +94,12 @@
             </div>
             <details class="ck-gst"><summary>${icon("plus")}Add a GSTIN for a business invoice</summary><div class="field"><label for="b-gst">GSTIN</label><input id="b-gst" placeholder="29ABCDE1234F1Z5" style="text-transform:uppercase"></div></details>
           </fieldset>
-          ${free ? "" : `
+          ${free ? "" : LIVE ? `
+          <fieldset class="card ck-card">
+            <legend class="sr-only">Payment</legend>
+            <h2 aria-hidden="true">Payment</h2>
+            <p class="ck-rzp">${icon("lock")}<span>You'll pay in Razorpay's secure window: UPI, cards, netbanking or EMI. We never see your card details.</span></p>
+          </fieldset>` : `
           <fieldset class="card ck-card">
             <legend class="sr-only">Payment method</legend>
             <h2 aria-hidden="true">Payment method</h2>
@@ -106,7 +115,7 @@
             <label class="checkbox"><input type="checkbox" id="agree"><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms &amp; Conditions</a>, <a class="link" href="refund-policy.html" target="_blank">Refund Policy</a> and <a class="link" href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
             <div id="form-alert"></div>
             <button class="btn lg block" type="submit" id="pay-btn"></button>
-            <p>${icon("lock")}Demo checkout: no money is taken.</p>
+            <p>${icon("lock")}${LIVE ? "Payments are handled by Razorpay." : "Demo checkout: no money is taken."}</p>
           </div>
         </form>
         <aside class="card summary" id="sum" aria-label="Order summary"></aside>
@@ -130,7 +139,9 @@
     const cf = $("#coupon-form");
     if (cf) cf.addEventListener("submit", e => {
       e.preventDefault();
-      const v = $("#coupon").value.trim().toUpperCase(), c = SR.lookupCoupon(v, user);
+      const v = $("#coupon").value.trim().toUpperCase();
+      if (LIVE) { if (!v) return; quote(v).then(c => { coupon = c; code = v; summary(); SR.toast(`${v} applied`); }, err => { $("#coupon-msg").innerHTML = `<span style="color:var(--danger)">${esc(err.message)}</span>`; }); return; }
+      const c = SR.lookupCoupon(v, user);
       if (c && !c.error) { coupon = c; code = v; summary(); SR.toast(`${v} applied`); }
       else $("#coupon-msg").innerHTML = `<span style="color:var(--danger)">${c && c.error ? esc(c.error) : `“${esc(v || " ")}” isn't a valid code. Check the spelling and try again.`}</span>`;
     });
@@ -153,13 +164,9 @@
       SR.store.set("state", $("#b-state").value);
       const t = totals(), method = (document.querySelector('input[name="pm"]:checked') || {}).value || "Free";
       const billing = { discount: t.disc, coupon: code, total: t.total, state: $("#b-state").value, method, gstin: $("#b-gst").value.trim().toUpperCase(), name: $("#b-name").value.trim(), email: $("#b-email").value.trim() };
+      if (LIVE) { payLive({ name: billing.name, email: billing.email, phone: $("#b-phone").value, state: billing.state, gstin: billing.gstin }, b); return; }
       const complete = (id) => {
-        const parts = type === "path" ? pathParts(item) : [[cfg.store, item.id]];
-        parts.forEach(([store, x]) => {
-          SR.enroll(store, x);
-          if (store === "courses") SR.setLast(x, "0-0");
-          if (store === "certs") { const cp = SR.store.get("certprog", {}) || {}; cp[x] = cp[x] || 0; SR.store.set("certprog", cp); }
-        });
+        grant();
         // → Replace with the order created by your server after payment succeeds
         const order = SR.addOrder({ id: id || SR.newOrderId(), date: Date.now(), type, ref: item.id, title: item.title, price: item.price, mrp: item.mrp || item.price, ...billing, status: t.total ? "Paid" : "Free" });
         SR.session.del("coupon");
@@ -171,13 +178,49 @@
     });
   }
 
+  // Mark the programs as owned in this browser, so the next page opens straight away
+  function grant() {
+    (type === "path" ? pathParts(item) : [[cfg.store, item.id]]).forEach(([store, x]) => {
+      SR.enroll(store, x);
+      if (store === "courses") SR.setLast(x, "0-0");
+      if (store === "certs") { const cp = SR.store.get("certprog", {}) || {}; cp[x] = cp[x] || 0; SR.store.set("certprog", cp); }
+    });
+  }
+
+  /* ---------- Live payment ---------- */
+  let rzpScript;
+  const loadRazorpay = () => rzpScript || (rzpScript = new Promise((ok, no) => { if (window.Razorpay) return ok(); const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = () => { rzpScript = null; s.remove(); no(new Error("We couldn't open the payment window. Check your connection and try again.")); }; document.head.appendChild(s); }));
+  const finishLive = (order) => { grant(); SR.session.del("coupon"); return SR.pull().catch(() => {}).then(() => done({ ...order, date: new Date(order.date).getTime() })); };
+  function payLive(billing, btn) {
+    const back = (msg) => { btn.disabled = false; btn.textContent = item.price ? `Pay ${inr(totals().total)}` : "Enroll for free"; $("#form-alert").innerHTML = msg ? `<div class="alert error" role="alert">${icon("warn")}<span>${msg}</span></div>` : ""; };
+    SR.api("POST", "/orders", { type, ref: item.id, coupon: code, billing }).then(r => {
+      if (r.enrolled) return finishLive(r.order);
+      const method = "online", settle = (v) => v.enrolled ? finishLive(v.order) : v.order.status === "Pending" ? pending(method, v.order.total, null, v.order.id) : failed(method);
+      return loadRazorpay().then(() => {
+        let paid = false;
+        new window.Razorpay({ ...r.razorpay, theme: { color: "#3c5ac7" },
+          handler: (resp) => { paid = true; btn.innerHTML = `<span class="spinner"></span>Confirming your payment…`; SR.api("POST", `/orders/${r.order.id}/verify`, resp).then(settle, err => err.code === "offline" ? pending(method, r.order.total, null, r.order.id) : back(esc(err.message))); },
+          // Closed without finishing. A UPI payment can still land, so look once before saying it didn't.
+          modal: { ondismiss: () => { if (paid) return; SR.api("GET", `/orders/${r.order.id}`).then(v => v.enrolled ? finishLive(v.order) : back("The payment wasn't completed, so you aren't enrolled yet. If money left your account, contact support before paying again."), () => back("The payment wasn't completed, so you aren't enrolled yet.")); } }
+        }).open();
+      });
+    }).catch(err => {
+      if (err.code === "already_owned") return SR.pull().catch(() => {}).then(() => { grant(); done(null); });
+      const el = { name: "#b-name", email: "#b-email", phone: "#b-phone", state: "#b-state", gstin: "#b-gst" }[err.field];
+      if (el) { back(""); if ($(el).closest("details")) $(el).closest("details").open = true; SR.fieldError($(el), err.message); $(el).focus(); }
+      else if (err.field === "coupon") { coupon = null; code = ""; summary(); back(esc(err.message)); }
+      else if (err.status === 401) { SR.auth.signOut(); SR.session.set("next", "checkout.html" + location.hash); location.href = "login.html"; }
+      else back(esc(err.message));
+    });
+  }
+
   /* Payment didn't go through: say what happened to the money, then offer the ways forward */
   function failed(method) {
     $("#main").innerHTML = `
       <div class="wrap"><div class="card pay-state">
         <span class="tick bad">${icon("x")}</span>
         <div class="tx" role="alert"><h1 tabindex="-1">Your payment didn't go through</h1>
-        <p class="muted">Your bank declined the ${esc(method)} payment of <b>${inr(totals().total)}</b>. You haven't been enrolled in <b>${esc(item.title)}</b> yet.</p></div>
+        <p class="muted">${LIVE ? "The payment" : `Your bank declined the ${esc(method)} payment`} of <b>${inr(totals().total)}</b>${LIVE ? " wasn't completed" : ""}. You haven't been enrolled in <b>${esc(item.title)}</b> yet.</p></div>
         <div class="btn-row"><button class="btn lg" id="again">${icon("retry")}Try again</button><a class="btn ghost lg" href="support.html">Get help</a></div>
         <div class="ps-why"><h2>What you can do</h2><ul class="check-list small">${["Use another payment method. Cards and netbanking often work when UPI is busy.", "Check your bank's daily limit and your balance.", "If money left your account, don't pay again yet. Contact support and we'll trace the payment."].map(x => `<li>${icon("check")}${x}</li>`).join("")}</ul></div>
       </div></div>`;
@@ -186,8 +229,8 @@
   }
 
   /* Bank hasn't confirmed yet: the most important message is "don't pay twice" */
-  function pending(method, total, complete) {
-    const id = SR.newOrderId(), step = (cls, ic, t, d) => `<li class="${cls}"><span>${icon(ic)}</span><div><b>${t}</b><small>${d}</small></div></li>`;
+  function pending(method, total, complete, orderId) {
+    const id = orderId || SR.newOrderId(), step = (cls, ic, t, d) => `<li class="${cls}"><span>${icon(ic)}</span><div><b>${t}</b><small>${d}</small></div></li>`;
     $("#main").innerHTML = `
       <div class="wrap"><div class="card pay-state">
         <span class="tick wait">${icon("clock")}</span>
@@ -197,7 +240,12 @@
         <div class="btn-row"><button class="btn lg" id="check">${icon("retry")}Check status</button><a class="btn ghost lg" href="support.html">Get help</a></div>
         <p class="tiny muted" id="ps-note">If the bank rejects the payment, any amount taken goes back to your account.</p>
       </div></div>`;
-    $("#check").addEventListener("click", () => { const b = $("#check"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>Checking…`; setTimeout(() => complete(id), 1200); });
+    $("#check").addEventListener("click", () => {
+      const b = $("#check"), label = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spinner"></span>Checking…`;
+      if (!LIVE) { setTimeout(() => complete(id), 1200); return; }
+      const wait = (msg) => { b.disabled = false; b.innerHTML = label; $("#ps-note").textContent = msg; };
+      SR.api("GET", `/orders/${id}`).then(v => v.enrolled ? finishLive(v.order) : v.order.status === "Failed" ? failed(method) : wait("Not confirmed yet. Banks usually take a few minutes. We'll also email your receipt as soon as it's done."), err => wait(err.message));
+    });
     $("#main h1").focus({ preventScroll: true }); scrollTo(0, 0);
   }
 
@@ -227,5 +275,6 @@
   }
 
   isOwned() ? done(null) : render();
+  if (LIVE && pre && !isOwned()) quote(pre).then(c => { coupon = c; code = pre.toUpperCase(); summary(); }, () => SR.session.del("coupon"));
 })();
 addEventListener("hashchange", () => location.reload());

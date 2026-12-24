@@ -1,10 +1,11 @@
 /* Auth flow — login, signup, forgot-password, verify-otp, reset-password
-   Demo only: accounts live in localStorage. Replace the marked spots with
-   calls to your auth API. */
+   Live (SR.API_BASE set): every step goes to the API and the password never stays in the browser.
+   Demo: accounts live in localStorage and the code is always 482913. */
 (function () {
   const { $, $$, esc, icon } = SR;
   const page = document.querySelector('meta[name="sr-page"]').content;
-  const DEMO_CODE = "482913";
+  const DEMO_CODE = "482913", LIVE = SR.live;
+  if (LIVE) document.querySelectorAll(".demo, .demo-box").forEach(el => { el.hidden = true; });
   SR.bindPasswordToggles();
   $$(".pw button").forEach(b => b.innerHTML = icon("eye"));
   $$("[data-i]").forEach(el => el.innerHTML = icon(el.dataset.i));
@@ -43,7 +44,16 @@
   /* Busy state on the submit button before moving on */
   const busy = (btn, label, then) => { btn.disabled = true; btn.classList.add("busy"); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${label}`; setTimeout(then, 300); };
 
-  const accounts = () => ({ ...SR.STAFF, [SR.DEMO.email]: { ...SR.DEMO }, ...(SR.store.get("accounts", {}) || {}) });
+  const working = (btn, label) => { btn.disabled = true; btn.classList.add("busy"); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${label}`; };
+  const idle = (btn, label) => { btn.disabled = false; btn.classList.remove("busy"); btn.textContent = label; };
+  // Show a server message beside its field when there is one, otherwise above the button
+  const fail = (err, map = {}) => { const el = map[err.field] && $(map[err.field]); if (el) { SR.fieldError(el, err.message); el.focus(); } else formError(esc(err.message)); };
+  async function signInLive(user) {
+    SR.auth.signIn({ ...user, verified: true });
+    if (user.role === "learner") { SR.seedLearner(true); await SR.pull().catch(() => {}); }
+    SR.auth.afterLogin();
+  }
+  const accounts = () => LIVE ? {} : ({ ...SR.STAFF, [SR.DEMO.email]: { ...SR.DEMO }, ...(SR.store.get("accounts", {}) || {}) });
   const saveAccount = (a) => { const all = accounts(); all[a.email.toLowerCase()] = a; SR.store.set("accounts", all); };
   const formError = (msg) => { $("#form-error").innerHTML = msg ? `<div class="alert error" role="alert">${icon("warn")}<span>${msg}</span></div>` : ""; };
 
@@ -97,6 +107,24 @@
       const email = $("#email").value.trim().toLowerCase(), pw = $("#password").value;
       SR.fieldError($("#email"), SR.validEmail(email) ? "" : "Enter a valid email address, like john.doe@gmail.com.");
       if (!SR.validEmail(email)) return;
+      if (LIVE) {
+        const btn = $("#submit"), label = btn.textContent;
+        if (mode === "code") {
+          working(btn, "Sending code…");
+          SR.api("POST", "/auth/login-code", { email }).then(() => { SR.session.set("pending", { mode: "login", email }); location.href = "verify-otp.html"; }, err => { idle(btn, label); fail(err, { email: "#email" }); });
+          return;
+        }
+        SR.fieldError($("#password"), pw ? "" : "Enter your password.");
+        if (!pw) return;
+        working(btn, "Logging in…");
+        SR.api("POST", "/auth/login", { email, password: pw, remember: $("#remember").checked }).then(r => signInLive(r.user), err => {
+          idle(btn, label);
+          if (err.code === "not_verified") { SR.session.set("pending", { mode: "signup", email }); location.href = "verify-otp.html"; }
+          else if (err.code === "wrong_login") { SR.fieldError($("#password"), err.message); $("#password").select(); }
+          else fail(err, { email: "#email", password: "#password" });
+        });
+        return;
+      }
       const acc = accounts()[email];
       if (mode === "code") {
         // → Replace with POST /api/auth/login-code (server emails the code)
@@ -151,7 +179,15 @@
       const first = show([["#password", pwProblem(v.pw)], ["#confirm", v.confirm && v.confirm === v.pw ? "" : "Passwords don't match."]]);
       if (first) { first.focus(); return; }
       if (!$("#agree").checked) { formError("Please accept the Terms and Privacy Policy to continue."); return; }
-      // → Replace with POST /api/auth/signup (server emails the code)
+      if (LIVE) {
+        const btn = $("#submit"), label = btn.textContent, at = { firstName: "#first", lastName: "#last", email: "#email", phone: "#phone", password: "#password" };
+        working(btn, "Creating your account…");
+        SR.api("POST", "/auth/signup", { firstName: v.first, lastName: v.last, email: v.email, phone: v.phone.slice(-10), password: v.pw, agree: true }).then(() => { SR.session.set("pending", { mode: "signup", email: v.email }); location.href = "verify-otp.html"; }, err => {
+          idle(btn, label); if (at[err.field] && err.field !== "password") go(1);
+          if (err.code === "email_taken") { SR.fieldError($("#email"), "An account with this email already exists. Log in instead."); $("#email").focus(); } else fail(err, at);
+        });
+        return;
+      }
       SR.session.set("pending", { mode: "signup", email: v.email, account: { firstName: v.first, lastName: v.last, email: v.email, phone: v.phone.slice(-10), password: v.pw, role: "learner" } });
       busy($("#submit"), "Creating your account…", () => location.href = "verify-otp.html");
     });
@@ -164,6 +200,7 @@
       const email = $("#email").value.trim().toLowerCase();
       if (!SR.validEmail(email)) { SR.fieldError($("#email"), "Enter a valid email address."); return; }
       SR.fieldError($("#email"), "");
+      if (LIVE) { SR.api("POST", "/auth/forgot", { email }).then(() => { SR.session.set("pending", { mode: "reset", email }); location.href = "verify-otp.html"; }, err => SR.fieldError($("#email"), err.message)); return; }
       // Always continue (don't reveal whether an account exists)
       SR.session.set("pending", { mode: "reset", email });
       location.href = "verify-otp.html";
@@ -188,7 +225,7 @@
     function tick() {
       const t = $("#timer");
       if (left > 0) { t.innerHTML = `Resend code in <b class="num">00:${String(left).padStart(2, "0")}</b>`; left--; }
-      else { clearInterval(iv); t.innerHTML = `Didn’t receive the code? <button type="button" class="link" id="resend" style="border:0;background:none;padding:0;font-size:inherit">Resend</button>`; $("#resend").addEventListener("click", () => { SR.toast("A new code is on its way to " + pending.email); left = 45; tick(); iv = setInterval(tick, 1000); }); }
+      else { clearInterval(iv); t.innerHTML = `Didn’t receive the code? <button type="button" class="link" id="resend" style="border:0;background:none;padding:0;font-size:inherit">Resend</button>`; $("#resend").addEventListener("click", () => { const sent = () => { SR.toast("A new code is on its way to " + pending.email); left = 45; tick(); iv = setInterval(tick, 1000); }; LIVE ? SR.api("POST", "/auth/resend", { email: pending.email, purpose: pending.mode }).then(sent, err => SR.toast(err.message)) : sent(); }); }
     }
     tick(); iv = setInterval(tick, 1000);
 
@@ -196,7 +233,15 @@
       e.preventDefault();
       const code = boxes.map(b => b.value).join("");
       if (code.length < 6) { formError("Enter all 6 digits of the code."); return; }
-      // → Replace with POST /api/auth/verify-code
+      if (LIVE) {
+        const btn = $('#form [type="submit"]'), label = btn.textContent; working(btn, "Checking…");
+        SR.api("POST", "/auth/verify", { email: pending.email, code, purpose: pending.mode }).then(r => {
+          if (pending.mode === "reset") { SR.session.set("pending", { ...pending, verified: true, resetToken: r.resetToken }); location.href = "reset-password.html"; return; }
+          SR.session.del("pending"); if (pending.mode === "signup") SR.toast("Email verified. Welcome to SkillRadius!");
+          return signInLive(r.user);
+        }, err => { idle(btn, label); formError(esc(err.message)); boxes.forEach(b => b.value = ""); boxes[0].focus(); });
+        return;
+      }
       if (code !== DEMO_CODE) { formError("That code isn't right. Check the latest email from us, or resend the code."); boxes.forEach(b => b.value = ""); boxes[0].focus(); return; }
       if (pending.mode === "login") {
         const acc = accounts()[pending.email]; SR.session.del("pending");
@@ -227,7 +272,11 @@
       SR.fieldError($("#password"), pwProblem(pw));
       SR.fieldError($("#confirm"), c === pw ? "" : "Passwords don't match.");
       if (pwProblem(pw) || c !== pw) return;
-      // → Replace with POST /api/auth/reset-password
+      if (LIVE) {
+        SR.api("POST", "/auth/reset", { email: pending.email, resetToken: pending.resetToken, password: pw }).then(() => { SR.session.del("pending"); SR.session.set("flash", "Password updated. Log in with your new password."); location.href = "login.html"; },
+          err => err.field === "password" ? SR.fieldError($("#password"), err.message) : formError(`${esc(err.message)} <a class="link" href="forgot-password.html">Start again</a>`));
+        return;
+      }
       const acc = accounts()[pending.email];
       if (acc) saveAccount({ ...acc, password: pw });
       SR.session.del("pending");

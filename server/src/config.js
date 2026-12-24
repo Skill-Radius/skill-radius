@@ -22,7 +22,8 @@ export function loadConfig(env = process.env) {
   if (!sessionSecret && isProd && mongoUri) throw new Error("SESSION_SECRET is required in production");
   if (!sessionSecret) sessionSecret = randomBytes(32).toString("hex");
 
-  const razorpay = { keyId: (env.RAZORPAY_KEY_ID || "").trim(), keySecret: (env.RAZORPAY_KEY_SECRET || "").trim(), webhookSecret: (env.RAZORPAY_WEBHOOK_SECRET || "").trim(), api: (env.RAZORPAY_API || "https://api.razorpay.com").replace(/\/$/, "") };
+  const razorpay = { keyId: (env.RAZORPAY_KEY_ID || "").trim(), keySecret: (env.RAZORPAY_KEY_SECRET || "").trim(), webhookSecret: (env.RAZORPAY_WEBHOOK_SECRET || "").trim(), // Only local work and tests may point at a stand-in for Razorpay
+    api: ((!isProd && env.RAZORPAY_API) || "https://api.razorpay.com").replace(/\/$/, "") };
   if (!!razorpay.keyId !== !!razorpay.keySecret) throw new Error("Set both RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET, or neither");
 
   const smtpUrl = (env.SMTP_URL || "").trim();
