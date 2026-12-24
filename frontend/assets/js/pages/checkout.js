@@ -10,7 +10,7 @@
   const pathParts = (p) => [...p.courses.map(x => ["courses", x]), ...p.trainings.map(x => ["trainings", x]), ...p.certs.map(x => ["certs", x])];
   const MAP = {
     course: { get: SR.course, store: "courses", label: "Course", back: "course", next: x => `learn.html#${x.id}`, nextLabel: "Start learning", meta: x => `${x.hours} hours · ${x.modules.length} modules · lifetime access` },
-    training: { get: SR.training, store: "trainings", label: "Live training", back: "training", next: x => `training.html#${x.id}`, nextLabel: "View your batch", meta: x => `Starts ${SR.fmtDate(x.start, { day: "numeric", month: "short" })} · ${x.days}, ${x.time}` },
+    training: { get: SR.training, store: "trainings", label: "Industrial training", back: "training", next: x => `training.html#${x.id}`, nextLabel: "View your batch", meta: x => `Starts ${SR.fmtDate(x.start, { day: "numeric", month: "short" })} · ${x.days}, ${x.time}` },
     cert: { get: SR.cert, store: "certs", label: "Certification", back: "certification", next: x => `certification.html#${x.id}`, nextLabel: "Open your program", meta: x => `${x.months} months access · ${x.validity}-year certificate` },
     path: { get: (i) => SR.paths.find(p => p.id === i), store: null, label: "Learning path", back: "path", next: () => "dashboard.html", nextLabel: "Go to My Learning", meta: x => `${pathParts(x).length} programs · ${x.months} months` }
   };

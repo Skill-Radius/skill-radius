@@ -22,15 +22,15 @@
     const from = (list) => { const p = list.map(x => x.price).filter(x => x > 0); return p.length ? inr(Math.min(...p)) : ""; };
     const t0 = tr[0], DUR = 6000;
     const cards = [
-      { ic: "animated_images", tag: "Learn anytime", t: "Self-paced courses", d: "Short video lessons, notes and quizzes. Learn on your own schedule and pick up exactly where you left off.",
-        facts: [`${cs.length} courses`, "Quizzes & projects", "Certificate included"], href: "courses.html", cta: "Browse courses", price: from(cs),
-        fig: `<img class="p" src="assets/img/people/sneha.webp" alt=""><span class="way-chip a"><span class="ic">${fi("animated_images")}</span><span><b>Module 3 of 8</b><span class="bar"><i></i></span></span></span>` },
-      { ic: "live_tv", tag: "Learn with a trainer", t: "Live trainings", d: "Trainer-led batches online or in person. Weekly sessions, code reviews and a capstone project, with every class recorded.",
+      { ic: "live_tv", tag: "Train with the industry", t: "Industrial training", d: "Live batches led by people who work in the field, online or in person. Finish with a real project and a certificate.",
         facts: [`${tr.length} open batches`, "Small groups", "Recordings"], href: "trainings.html", cta: "See batches", price: from(tr),
         fig: `<div class="way-call"><img src="assets/img/live/call.webp" alt=""><span class="lv"><i></i>LIVE</span><span class="att"><img src="assets/img/people/sneha-face.webp" alt=""><img src="assets/img/people/arjun-face.webp" alt=""><img src="assets/img/people/rohan-face.webp" alt=""></span><span class="bar2"><i></i></span></div>${t0 ? `<span class="way-chip b"><span class="ic">${fi("live_tv")}</span><span><b>Next batch ${SR.fmtDate(t0.start, { day: "numeric", month: "short" })}</b><small>${t0.seats - t0.taken} seats left</small></span></span>` : ""}` },
-      { ic: "verified", tag: "Prove your skills", t: "Professional certifications", d: "Pass a proctored exam and earn a credential employers can verify online with a unique certificate ID.",
+      { ic: "verified", tag: "Prove your skills", t: "Industrial certifications", d: "Pass a proctored exam and earn a credential employers can verify online with a unique certificate ID.",
         facts: ["Proctored exam", "Verifiable ID", "Valid 2–3 years"], href: "certifications.html", cta: "View certifications", price: from(ce),
-        fig: `<img class="p" src="assets/img/cert-hero-2.webp" alt=""><span class="way-chip a"><span class="ic ok">${icon("check")}</span><span><b>Certificate verified</b><small>CERT-SR-PD-2026-014</small></span></span>` }
+        fig: `<img class="p" src="assets/img/cert-hero-2.webp" alt=""><span class="way-chip a"><span class="ic ok">${icon("check")}</span><span><b>Certificate verified</b><small>CERT-SR-PD-2026-014</small></span></span>` },
+      { ic: "animated_images", tag: "Fill the gaps", t: "Industry courses", d: "Self-paced video lessons, notes and quizzes. Learn on your own schedule and pick up exactly where you left off.",
+        facts: [`${cs.length} courses`, "Quizzes & projects", "Certificate included"], href: "courses.html", cta: "Browse courses", price: from(cs),
+        fig: `<img class="p" src="assets/img/people/sneha.webp" alt=""><span class="way-chip a"><span class="ic">${fi("animated_images")}</span><span><b>Module 3 of 8</b><span class="bar"><i></i></span></span></span>` }
     ];
     box.innerHTML = cards.map((w, i) => `
       <div class="way${i ? "" : " on"}" role="tab" tabindex="0" aria-selected="${!i}" style="--dur:${DUR}ms">

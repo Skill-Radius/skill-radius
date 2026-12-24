@@ -6,7 +6,7 @@
 
   const items = (p) => [
     ...p.courses.map(id => ({ kind: "Course", it: SR.course(id), href: "course.html#" + id })),
-    ...p.trainings.map(id => ({ kind: "Live training", it: SR.training(id), href: "training.html#" + id })),
+    ...p.trainings.map(id => ({ kind: "Industrial training", it: SR.training(id), href: "training.html#" + id })),
     ...p.certs.map(id => ({ kind: "Certification", it: SR.cert(id), href: "certification.html#" + id }))
   ].filter(x => x.it);
   const separate = (p) => items(p).reduce((s, x) => s + (x.it.price || 0), 0);
@@ -33,7 +33,7 @@
     document.title = p.title + " learning path · SkillRadius";
     const list = items(p), sep = separate(p), mine = owned(p);
     const stepHref = (type, ref) => type === "course" ? "course.html#" + ref : type === "training" ? "training.html#" + ref : type === "cert" ? "certification.html#" + ref : "placements.html";
-    const stepPill = { course: ["Course", "blue"], training: ["Live training", "violet"], cert: ["Certification", "amber"], support: ["Career support", "green"] };
+    const stepPill = { course: ["Course", "blue"], training: ["Industrial training", "violet"], cert: ["Certification", "amber"], support: ["Career support", "green"] };
     $("#main").innerHTML = `
     <section class="band section" style="background:linear-gradient(180deg,#e4e9ff,#f6f8ff 70%,#fff);padding-bottom:48px">
       <div class="wrap split">

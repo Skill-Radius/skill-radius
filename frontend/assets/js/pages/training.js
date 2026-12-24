@@ -29,7 +29,7 @@
     <section class="hero-tr band">
       <img class="tr-pic" src="${SR.batchPic(t)}" alt="" width="1200" height="799">
       <div class="wrap">
-        <ol class="crumbs"><li><a href="index.html">Home</a></li><li><a href="trainings.html">Trainings</a></li><li>${esc(t.cat)}</li></ol>
+        <ol class="crumbs"><li><a href="index.html">Home</a></li><li><a href="trainings.html">Industrial Training</a></li><li>${esc(t.cat)}</li></ol>
         <div class="row" style="gap:8px;margin-bottom:12px"><span class="pill violet">${t.mode === "online" ? "Live online" : "In-person"}</span><span class="pill violet">${esc(t.batch)}</span>${left <= 5 ? `<span class="pill red">Only ${left} seats left</span>` : ""}</div>
         <h1>${esc(t.title)}</h1>
         <p class="lead">${esc(t.summary)}</p>

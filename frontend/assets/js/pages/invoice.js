@@ -11,7 +11,7 @@
   const g = SR.gstSplit(o.total, o.state);
   const money = (n) => "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const invNo = "INV/" + new Date(o.date).getFullYear() + "-" + String(new Date(o.date).getFullYear() + 1).slice(2) + "/" + o.id.replace("SR-ORD-", "");
-  const typeLabel = { course: "Online course (self-paced)", training: "Live training program", cert: "Professional certification program", path: "Learning path bundle" }[o.type];
+  const typeLabel = { course: "Online course (self-paced)", training: "Industrial training program", cert: "Professional certification program", path: "Learning path bundle" }[o.type];
   document.title = invNo + " · SkillRadius";
   const words = (n) => { // Indian-format amount in words (rupees only)
     const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"], b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];

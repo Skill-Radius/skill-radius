@@ -660,7 +660,7 @@
     },
     trainings: () => {
       const list = SR.openTrainings().slice().sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
-      return `<div class="mg mg-tr"><h5>Next live batches</h5>${list.map(t => { const d = new Date(t.start + "T00:00:00"), left = t.seats - t.taken; return `<a class="mg-batch" href="training.html#${t.id}"><span class="dt"><b>${String(d.getDate()).padStart(2, "0")}</b>${d.toLocaleDateString("en-IN", { month: "short" })}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.days)} · ${t.mode === "online" ? "Live online" : "In person"}</small></span><em class="${left <= 8 ? "low" : ""}">${left} seats left</em></a>`; }).join("")}
+      return `<div class="mg mg-tr"><h5>Next industrial training batches</h5>${list.map(t => { const d = new Date(t.start + "T00:00:00"), left = t.seats - t.taken; return `<a class="mg-batch" href="training.html#${t.id}"><span class="dt"><b>${String(d.getDate()).padStart(2, "0")}</b>${d.toLocaleDateString("en-IN", { month: "short" })}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.days)} · ${t.mode === "online" ? "Live online" : "In person"}</small></span><em class="${left <= 8 ? "low" : ""}">${left} seats left</em></a>`; }).join("")}
         <div class="mg-foot"><a class="mg-all" href="trainings.html">See all batches ${icon("arrow")}</a><a class="mg-all soft" href="events.html">Free webinars ${icon("arrow")}</a></div></div>`;
     },
     explore: () => {
@@ -674,7 +674,7 @@
     const u = SR.auth.user(), cur = page(), signed = !!u;
     const staff = u && (u.role === "admin" || u.role === "trainer");
     const homeLink = u ? [u.role === "admin" ? "admin" : u.role === "trainer" ? "trainer" : u.role === "business" ? "team" : "dashboard", SR.homeFor(u), "grid", u.role === "admin" ? "Admin" : u.role === "trainer" ? "My Batches" : u.role === "business" ? "My Team" : "My Learning"] : ["home", "index.html", "home", "Home"];
-    const links = [homeLink, ...(u ? [["courses", "courses.html", "book", "Courses"], ["certifications", "certifications.html", "cert", "Certifications"]] : [["certifications", "certifications.html", "cert", "Certifications"], ["courses", "courses.html", "book", "Courses"]]), ["trainings", "trainings.html", "training", "Trainings"]];
+    const links = [homeLink, ["trainings", "trainings.html", "training", "Industrial Training"], ["certifications", "certifications.html", "cert", "Certifications"], ["courses", "courses.html", "book", "Courses"]];
     const sub = { course: "courses", training: "trainings", certification: "certifications", learn: "dashboard", profile: "", "exam-rules": "certifications", "exam-result": "certifications", certificate: "dashboard", assignment: "dashboard" };
     const navHTML = links.map(([k, href, ic, label]) => `<a href="${href}" ${cur === k || sub[cur] === k ? 'aria-current="page"' : ""}>${icon(ic)}${label}</a>`).join("");
     const moreHTML = [["paths.html", "Learning paths"], ["events.html", "Free events"], ["business.html", "For Business"], ["placements.html", "Placements"], ["blog.html", "Blog"], ["help.html", "Help center"], ["verify.html", "Verify a certificate"], ["contact.html", "Contact"]].map(([h, l]) => `<a href="${h}">${l}</a>`).join("");
@@ -775,7 +775,7 @@
         <div class="f-grid">
           <div class="f-brand">
             <a class="f-logo" href="index.html" aria-label="SkillRadius home"><img src="assets/img/logo-mark.svg" alt="" width="40" height="40"><img class="word" src="assets/img/logo-word.svg" alt="SkillRadius" height="20"></a>
-            <p>Expert-led courses, live trainer batches and industry-recognised certifications, built to help you land and grow in real careers.</p>
+            <p>Industrial training taught by people who work in the field, with certifications and courses to take you further.</p>
             <ul class="f-contact">
               <li>${icon("phone")}<a href="tel:${esc(SR.settings().phone.replace(/[^+\d]/g, ""))}">${esc(SR.settings().phone)}</a><span>${esc(SR.settings().hours)}</span></li>
               <li>${icon("mail")}<a href="mailto:${esc(SR.settings().email)}">${esc(SR.settings().email)}</a></li>
@@ -789,7 +789,7 @@
               <a ${soc("facebook", "Facebook")}>${icon("fb")}</a>
             </div>
           </div>
-          ${col("Learn", [["courses.html", "All courses"], ["certifications.html", "Certifications"], ["trainings.html", "Live trainings"], ["paths.html", "Career paths"], ["events.html", "Free webinars", "Free"], ["scholarships.html", "Scholarships"]])}
+          ${col("Programs", [["trainings.html", "Industrial training"], ["certifications.html", "Certifications"], ["courses.html", "Courses"], ["paths.html", "Career paths"], ["events.html", "Free webinars", "Free"], ["scholarships.html", "Scholarships"]])}
           ${col("Company", [["about.html", "About us"], ["placements.html", "Placements"], ["business.html", "For business"], ["teach.html", "Become a trainer"], ["careers.html", "Careers", "Hiring"], ["press.html", "Press"], ["blog.html", "Blog"]])}
           ${col("Support", [["help.html", "Help centre"], ["contact.html", "Contact us"], ["verify.html", "Verify a certificate"], ["refer.html", "Refer &amp; earn"], ["instructors.html", "Our trainers"], ["sitemap.html", "Sitemap"]])}
           ${col("Legal", [["terms.html", "Terms &amp; conditions"], ["privacy.html", "Privacy policy"], ["refund-policy.html", "Refund policy"], ["delivery-policy.html", "Delivery policy"], ["cookie-policy.html", "Cookie policy"], ["grievance.html", "Grievance redressal"], ["accessibility.html", "Accessibility"]])}

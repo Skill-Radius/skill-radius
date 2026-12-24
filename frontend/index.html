@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SkillRadius · Build Skills That Build Your Future</title>
-<meta name="description" content="Self-paced courses, live trainer-led batches and industry-recognised certifications.">
+<title>SkillRadius · Industrial Training, Certifications and Courses</title>
+<meta name="description" content="Industrial training taught live by people who work in the field, with real projects, proctored certifications and courses.">
 <link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
 <meta name="sr-page" content="home">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -60,6 +60,14 @@
   .h-trusted .track li { flex: none; }
   @keyframes marquee { to { transform: translateX(calc(-25% - 16px)); } }
   @media (prefers-reduced-motion: reduce) { .h-trusted .track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; gap: 24px 48px; } .h-trusted .track li[aria-hidden] { display: none; } .h-trusted .marquee { -webkit-mask-image: none; mask-image: none; } }
+  /* Regular course vs industrial training */
+  .vs { max-width: 1080px; margin-inline: auto; border: 1px solid var(--primary-line); border-radius: 24px; overflow: hidden; background: #fff; }
+  .vs-r { display: grid; grid-template-columns: .7fr 1fr 1.25fr; } .vs-r + .vs-r { border-top: 1px solid var(--primary-line); }
+  .vs-r > * { padding: 18px 24px; font-size: 16px; line-height: 1.45; } .vs-r > b { font-weight: 600; color: var(--ink); } .vs-r > :nth-child(2) { color: var(--ink-2); }
+  .vs-r > :nth-child(3) { display: flex; gap: 10px; background: var(--tint); color: var(--ink); font-weight: 500; } .vs-r i { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--primary); } .vs-r i svg { display: block; width: 20px; height: 20px; }
+  .vs-h > * { font-weight: 600; } .vs-h > :nth-child(3) { background: var(--primary); color: #fff; font-weight: 600; }
+  @media (max-width: 700px) { .vs-h { display: none; } .vs-r { grid-template-columns: minmax(0, 1fr); } .vs-r > * { padding: 10px 18px; font-size: 15px; } .vs-r > b { padding: 16px 18px 2px; } .vs-r > :nth-child(2)::before { content: "Regular course: "; font-weight: 600; } .vs-r > :nth-child(3) { padding-block: 12px; } }
+
   /* Course finder */
   .pf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; background: linear-gradient(135deg, #f8f9ff 0%, #fff 55%, #f3f6ff 100%); border: 1px solid var(--primary-line); border-radius: 26px; padding: clamp(24px, 3.6vw, 56px); position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
   .pf::before { content: ""; position: absolute; right: -120px; top: -140px; width: 380px; height: 380px; border-radius: 50%; background: conic-gradient(from 135deg, #fff, #4e6cff); opacity: .14; z-index: -1; }
@@ -112,7 +120,7 @@
   @media (min-width: 1281px) { #course-grid { grid-template-columns: repeat(auto-fit, calc((100% - 72px) / 4)); justify-content: center; } }
   #course-grid.swap > * { animation: rv-in .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
 
-  /* Live trainings timetable */
+  /* Industrial training timetable */
   .tt-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
   .tt-head .eyebrow { font-size: clamp(14px, 1.1vw, 19px); letter-spacing: .08em; }
   .tt-head h2 { font-size: var(--fs-h1); color: var(--heading); font-weight: 600; line-height: 1.15; margin-top: 10px; }
@@ -554,10 +562,10 @@
     <div class="clip"><img class="h-lines" id="h-lines" src="assets/img/deco/hero-lines.svg" alt="" aria-hidden="true"></div>
     <div class="wrap">
       <a class="h-pill" id="h-pill" href="trainings.html" hidden><span class="tag">New batch</span><span class="tx" id="h-pill-t"></span><span class="ar" data-i="arrow"></span></a>
-      <h1>Build <span class="hl">Skills</span> That Build Your <span class="hl">Future</span></h1>
-      <p class="lead">At <b>SkillRadius</b>, we connect ambitious learners with expert mentors, hands-on lessons, and a vibrant learning community. Whether you're building career skills or exploring new passions, your growth starts here.</p>
+      <h1><span class="hl">Industrial Training</span> That Makes You <span class="hl">Job-Ready</span></h1>
+      <p class="lead">Train live with people who work in the industry, build a real project, then prove it with a proctored certification. <b>SkillRadius</b> is for students, fresh graduates and working professionals.</p>
       <div class="h-cta">
-        <a class="btn" href="courses.html">Explore Courses <span data-i="arrow" style="display:grid"></span></a>
+        <a class="btn" href="trainings.html">Explore Industrial Training <span data-i="arrow" style="display:grid"></span></a>
         <a class="btn ghost" href="certifications.html">View Certifications <span data-i="arrow" style="display:grid"></span></a>
       </div>
     </div>
@@ -577,11 +585,30 @@
   <section class="sec">
     <div class="wrap c4">
       <div class="h-head rv">
-        <span class="eyebrow">Three Ways to Learn</span>
-        <h2>Learn at your pace, live with a trainer, or <span class="hl">get certified</span></h2>
-        <p>Mix and match. Everything you take shows up in one dashboard, with progress, schedules and certificates in one place.</p>
+        <span class="eyebrow">Train. Certify. Learn.</span>
+        <h2>Start with training, then <span class="hl">prove it</span></h2>
+        <p>Join an industrial training batch, add a certification, and use courses to fill the gaps. Everything shows up in one dashboard, with progress, schedules and certificates in one place.</p>
       </div>
       <div class="ways" id="ways" role="tablist" aria-label="Ways to learn"></div>
+    </div>
+  </section>
+
+  <!-- Why industrial training -->
+  <section class="sec">
+    <div class="wrap c4">
+      <div class="h-head rv">
+        <span class="eyebrow">Why Industrial Training</span>
+        <h2>Not just another <span class="hl">online course</span></h2>
+        <p>Watching videos teaches you about the work. Industrial training has you do it.</p>
+      </div>
+      <div class="vs gap-t rv" style="--n:76" role="table" aria-label="Regular online course compared with industrial training">
+        <div class="vs-r vs-h" role="row"><span role="columnheader"><span class="sr-only">What to compare</span></span><span role="columnheader">Regular online course</span><span role="columnheader">SkillRadius industrial training</span></div>
+        <div class="vs-r" role="row"><b role="rowheader">Who teaches</b><span role="cell">Recorded videos you watch alone</span><span role="cell"><i data-i="check" aria-hidden="true"></i>A trainer who works in the field, live</span></div>
+        <div class="vs-r" role="row"><b role="rowheader">What you do</b><span role="cell">Lessons and quizzes</span><span role="cell"><i data-i="check" aria-hidden="true"></i>Live sessions and a project you finish</span></div>
+        <div class="vs-r" role="row"><b role="rowheader">Feedback</b><span role="cell">Little or none</span><span role="cell"><i data-i="check" aria-hidden="true"></i>From your trainer, on your own work</span></div>
+        <div class="vs-r" role="row"><b role="rowheader">Schedule</b><span role="cell">Start and stop any time, easy to drop</span><span role="cell"><i data-i="check" aria-hidden="true"></i>Fixed dates with a batch that keeps you going</span></div>
+        <div class="vs-r" role="row"><b role="rowheader">What you leave with</b><span role="cell">A completion certificate</span><span role="cell"><i data-i="check" aria-hidden="true"></i>A finished project, a training certificate and the option of a proctored exam</span></div>
+      </div>
     </div>
   </section>
 
@@ -590,12 +617,12 @@
     <div class="wrap c4">
       <div class="h-head rv">
         <span class="eyebrow">How It Works</span>
-        <h2>From sign-up to <span class="hl">certified</span> in four steps</h2>
+        <h2>From your first session to <span class="hl">certified</span> in four steps</h2>
       </div>
       <div class="steps gap-t" style="--n:76">
-        <div class="step"><span class="n">1</span><h3>Pick your path</h3><p>Choose a course, join a live batch, or enrol in a certification program.</p></div>
-        <div class="step"><span class="n">2</span><h3>Learn by doing</h3><p>Work through modules, attend sessions and build projects. Progress is saved automatically.</p></div>
-        <div class="step"><span class="n">3</span><h3>Take the exam</h3><p>Sit a proctored online exam when you're ready. Free retakes on most certifications.</p></div>
+        <div class="step"><span class="n">1</span><h3>Join a training batch</h3><p>Pick your field and a schedule that fits your college or work week.</p></div>
+        <div class="step"><span class="n">2</span><h3>Build a real project</h3><p>Attend live sessions, work the way teams do, and get feedback from your trainer.</p></div>
+        <div class="step"><span class="n">3</span><h3>Take the certification exam</h3><p>Sit a proctored online exam when you're ready. Free retakes on most certifications.</p></div>
         <div class="step"><span class="n">4</span><h3>Share your certificate</h3><p>Get a certificate with a unique ID that employers can verify instantly.</p></div>
       </div>
     </div>
@@ -606,7 +633,7 @@
     <div class="wrap c4">
       <div class="pf rv">
         <div class="pf-side">
-          <span class="eyebrow">Course Finder</span>
+          <span class="eyebrow">Program Finder</span>
           <h2>Not sure where to start? <span class="hl">Answer three questions.</span></h2>
           <p>Tell us what you're aiming for and we'll match you with a path, a live batch and a certification that fit.</p>
           <ol class="pf-steps" aria-label="Progress"><li class="on">Your goal</li><li>What excites you</li><li>Your time</li></ol>
@@ -620,15 +647,15 @@
   <section class="sec" id="programs">
     <div class="wrap c4">
       <div class="h-head rv">
-        <h2>Learn <span class="hl">Smarter</span>. Grow <span class="hl">Faster</span>.</h2>
-        <p>Browse our most popular programs across technology, business, creativity, and personal development. Every course is built with practical insights, real-world projects, and clear learning paths.</p>
+        <h2>Choose your <span class="hl">training</span>, <span class="hl">certification</span> or <span class="hl">course</span></h2>
+        <p>Every program is built around the work you will do on the job, in development, data, design, AI and business.</p>
       </div>
       <div class="pg-tabs" id="pg-tabs" role="tablist" aria-label="Type of program">
-        <button type="button" role="tab" id="pg-t-courses" aria-controls="pg-courses" aria-selected="true">Courses</button>
+        <button type="button" role="tab" id="pg-t-live" aria-controls="pg-live" aria-selected="true"><span class="pg-l">Industrial </span>training</button>
         <button type="button" role="tab" id="pg-t-certs" aria-controls="pg-certs" aria-selected="false" tabindex="-1">Certifications</button>
-        <button type="button" role="tab" id="pg-t-live" aria-controls="pg-live" aria-selected="false" tabindex="-1"><span class="pg-l">Live </span>trainings</button>
+        <button type="button" role="tab" id="pg-t-courses" aria-controls="pg-courses" aria-selected="false" tabindex="-1">Courses</button>
       </div>
-      <div class="pg" id="pg-courses" role="tabpanel" aria-labelledby="pg-t-courses">
+      <div class="pg" id="pg-courses" role="tabpanel" aria-labelledby="pg-t-courses" hidden>
         <div class="tt-head"><div><h3>Learn in your own time</h3><p>Short lessons, quizzes and projects you can start today.</p></div><a class="tt-all" href="courses.html">See all courses <span data-i="arrow" style="display:grid"></span></a></div>
         <div class="c-tabs" id="c-tabs" role="group" aria-label="Course categories"></div>
         <div class="grid-4" id="course-grid"></div>
@@ -638,8 +665,8 @@
         <div class="grid-4" id="cert-grid"></div>
         <p class="pg-more">Deciding between two? <a class="link" href="compare.html">Compare certifications</a></p>
       </div>
-      <div class="pg" id="pg-live" role="tabpanel" aria-labelledby="pg-t-live" hidden>
-        <div class="tt-head"><div><h3>Learn live with <span class="hl">industry trainers</span></h3><p>Small batches, fixed schedules and real feedback. Every session is recorded, so you never fall behind.</p></div><a class="tt-all" href="trainings.html">See all batches <span data-i="arrow" style="display:grid"></span></a></div>
+      <div class="pg" id="pg-live" role="tabpanel" aria-labelledby="pg-t-live">
+        <div class="tt-head"><div><h3>Train live with <span class="hl">industry professionals</span></h3><p>Small batches, fixed schedules and a project to finish. Every session is recorded, so you never fall behind.</p></div><a class="tt-all" href="trainings.html">See all batches <span data-i="arrow" style="display:grid"></span></a></div>
         <div class="tt" id="tr-list" role="list" aria-label="Upcoming live batches"></div>
       </div>
     </div>
@@ -681,7 +708,7 @@
         <div class="h-head">
           <span class="eyebrow">One Dashboard</span>
           <h2>See your progress <span class="hl">grow</span>, every single day</h2>
-          <p>Courses, live sessions and certifications in one place, so you always know what's next.</p>
+          <p>Your training, certifications and courses in one place, so you always know what's next.</p>
         </div>
         <ul class="sc-list">
           <li><span class="ic" data-fi="show_chart"></span><div><b>Progress you can see</b><span>Lesson-by-lesson tracking and a weekly learning streak.</span></div></li>
@@ -717,7 +744,7 @@
     <div class="wrap">
       <h2 class="rv">It’s time to invest in the <span class="hl">future version of you!</span></h2>
       <p class="rv" style="--d:1">Whether you're building new skills or refining existing ones, <span class="hl">SkillRadius</span> gives you the tools, structure, and support to move forward with confidence.</p>
-      <div class="cta-btns rv" style="--d:2"><a class="btn" href="signup.html" id="cta-start">Get Started</a><a class="btn ghost" href="courses.html">Explore Courses</a></div>
+      <div class="cta-btns rv" style="--d:2"><a class="btn" href="signup.html" id="cta-start">Get Started</a><a class="btn ghost" href="trainings.html">See Training Batches</a></div>
     </div>
   </section>
 

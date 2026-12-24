@@ -103,7 +103,7 @@
 
   function vBatches() {
     return `
-    <div class="view-head"><div><h1>Batches</h1><p>Live trainings, seats and schedules.</p></div><button class="btn" data-new-batch>${icon("plus")}New batch</button></div>
+    <div class="view-head"><div><h1>Batches</h1><p>Industrial training batches, seats and schedules.</p></div><button class="btn" data-new-batch>${icon("plus")}New batch</button></div>
     <section class="card">${SR.ptable([
       ["Batch", t => `<b style="font-weight:600">${esc(t.title)}</b><br><span class="tiny muted">${esc(t.batch)} · ${t.mode === "online" ? "Online" : "In-person"}</span>`, { cls: "wide" }],
       ["Starts", t => fmt(t.start)],

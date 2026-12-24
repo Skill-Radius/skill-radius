@@ -47,7 +47,7 @@
           <p>This certifies that</p>
           <div class="cx-name" style="font-size:${fit(d.name, 6.4, 122)}cqw">${esc(d.name)}</div>
           <div class="cx-micro" aria-hidden="true">${esc(micro)}</div>
-          <p>${isCert ? `has met the requirements of the ${esc(issuer.company)} certification programme, including a proctored examination, and has earned the credential` : d.live ? `has completed the ${esc(issuer.company)} live training, including its final project` : `has completed every lesson and assessment of the ${esc(issuer.company)} course`}</p>
+          <p>${isCert ? `has met the requirements of the ${esc(issuer.company)} certification programme, including a proctored examination, and has earned the credential` : d.live ? `has completed the ${esc(issuer.company)} industrial training, including its final project` : `has completed every lesson and assessment of the ${esc(issuer.company)} course`}</p>
           <div class="cx-prog" style="font-size:${fit(d.program, 3.4, 124)}cqw">${esc(d.program)}</div>
           ${d.level || d.code ? `<div class="cx-lvl">${[d.level, d.code && "Program code " + d.code].filter(Boolean).map(esc).join("<i></i>")}</div>` : ""}
           ${isCert && d.skills.length ? `<p class="cx-skills"><b>Skills assessed:</b> ${d.skills.map(esc).join(", ")}</p>` : ""}
