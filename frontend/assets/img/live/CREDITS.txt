@@ -9,11 +9,11 @@ film.webp  https://www.pexels.com/photo/16903907/
 online.webp  https://www.pexels.com/photo/8770667/
 studio.webp  https://www.pexels.com/photo/3184291/
 finish.webp  https://www.pexels.com/photo/7683910/
-trainer.webp  https://www.pexels.com/photo/7581111/
-learner-1.webp  https://www.pexels.com/photo/6102858/
-learner-2.webp  https://www.pexels.com/photo/7580636/
-learner-3.webp  https://www.pexels.com/photo/8720868/
-learner-4.webp  https://www.pexels.com/photo/41397526/
+cam-host.webp  https://www.pexels.com/photo/8867434/
+cam-1.webp  https://www.pexels.com/photo/6102858/
+cam-2.webp  same photo shoot as https://www.pexels.com/photo/7658237/
+cam-3.webp  https://www.pexels.com/photo/41397526/
+call.webp  https://www.pexels.com/photo/4226140/
 teach.webp  https://www.pexels.com/photo/7581110/
 
 assets/img/courses:
