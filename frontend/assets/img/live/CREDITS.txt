@@ -7,10 +7,21 @@ design.webp  https://www.pexels.com/photo/196644/
 mern.webp  https://www.pexels.com/photo/7988742/
 film.webp  https://www.pexels.com/photo/16903907/
 online.webp  https://www.pexels.com/photo/8770667/
-studio.webp  https://www.pexels.com/photo/7581110/
+studio.webp  https://www.pexels.com/photo/3184291/
 finish.webp  https://www.pexels.com/photo/7683910/
-trainer.webp  https://www.pexels.com/photo/7658430/
+trainer.webp  https://www.pexels.com/photo/7581111/
 learner-1.webp  https://www.pexels.com/photo/6102858/
-learner-2.webp  https://www.pexels.com/photo/2590287/
+learner-2.webp  https://www.pexels.com/photo/7580636/
 learner-3.webp  https://www.pexels.com/photo/8720868/
 learner-4.webp  https://www.pexels.com/photo/41397526/
+teach.webp  https://www.pexels.com/photo/7581110/
+
+assets/img/courses:
+ai-automation.webp  https://www.pexels.com/photo/8386440/
+full-stack.webp  https://www.pexels.com/photo/7988116/
+ai-video.webp  https://www.pexels.com/photo/8774464/
+mobile-cinematography.webp  https://www.pexels.com/photo/10421300/
+portfolio.webp  https://www.pexels.com/photo/8842337/
+productivity.webp  https://www.pexels.com/photo/33266805/
+react.webp  https://www.pexels.com/photo/2004161/
+finance.webp  https://www.pexels.com/photo/9821387/

@@ -80,3 +80,15 @@
 .lv-people .lv-p small { padding: 5px; border-radius: 50%; } .lv-people .lv-p small svg { display: block; width: 13px; height: 13px; } .lv-people .lv-p img { object-position: 50% 35%; }
 .lv-two article > img { object-position: 50% 45%; } .lv-cta > img { object-position: 50% 45%; }
 .lv-chat b { color: #4a5688; font-size: 13px; }
+
+/* Live class window, with the trainer as the main video */
+.lv-stage { display: block; position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 9.4; }
+.lv-stage .lv-host { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; box-shadow: none; object-fit: cover; object-position: 0 22%; } .lv-stage::after { content: ""; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px #57d9a3; pointer-events: none; }
+.lv-name { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 9px; border-radius: 9px; background: rgba(10, 18, 58, .84); font-size: 14px; font-weight: 600; } .lv-name i { width: 3px; height: 8px; border-radius: 2px; background: #57d9a3; } .lv-name i:nth-of-type(2) { height: 14px; } .lv-name svg + i { margin-left: 4px; }
+.lv-stage .lv-screen { position: absolute; right: 12px; bottom: 12px; width: 49%; min-height: 0; border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(8, 14, 48, .65); }
+.lv-tabs { justify-content: space-between; align-items: center; } .lv-tabs .sh { padding: 3px 9px; margin-right: 8px; border-radius: 20px; background: #dff7ec; color: #0f6b4c; font-size: 12px; font-weight: 600; }
+.lv-stage .lv-code { padding: 9px 0 11px; } .lv-stage .lv-code code { font-size: clamp(10.5px, .84vw, 13px); line-height: 1.75; min-height: 1.75em; } .lv-stage .lv-code code::before { width: 20px; margin-right: 8px; }
+.lv-people .lv-p { aspect-ratio: 1.2; } .lv-people .lv-p img { object-position: 50% 30%; }
+@media (max-width: 1100px) and (min-width: 961px) { .lv-stage { aspect-ratio: 16 / 11; } .lv-stage .lv-screen { width: 56%; } }
+@media (max-width: 640px) { .lv-stage { aspect-ratio: auto; overflow: visible; } .lv-stage::after { display: none; } .lv-stage .lv-host { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 14px; } .lv-name { bottom: auto; left: 10px; top: 10px; font-size: 13px; } .lv-stage .lv-screen { position: relative; right: auto; bottom: auto; width: auto; margin: -58px 10px 0; } .lv-stage .lv-code code { font-size: 12px; } }
+@media (max-width: 640px) { .lv-name { left: auto; right: 10px; } }

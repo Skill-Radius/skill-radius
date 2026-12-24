@@ -578,7 +578,7 @@
     const mine = SR.isEnrolled("courses", c.id);
     return `
     <article class="course-card">
-      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="366" height="184">${c.bestseller ? `<span class="pill solid">Best Seller</span>` : ""}</div>
+      <div class="img"><img src="${c.img}" alt="" loading="lazy" width="1000" height="667">${c.bestseller ? `<span class="pill solid">Best Seller</span>` : ""}<span class="cat">${esc(c.cat)}</span></div>
       <div class="b">
         <h3><a href="course.html#${c.id}">${esc(c.title)}</a></h3>
         <p>${esc(c.subtitle)}</p>

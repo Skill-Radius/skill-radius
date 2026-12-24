@@ -20,7 +20,7 @@ SR.courses = [
   {
     id: "ai-automation", title: "AI Automation: Automate Any Process Without Coding", short: "AI Automation",
     subtitle: "Build smart systems that handle emails, meetings, data entry, reports and repetitive tasks automatically.",
-    cat: "AI & Automation", img: "assets/img/ai-automation.jpg", level: "Beginner", lang: "English",
+    cat: "AI & Automation", img: "assets/img/courses/ai-automation.webp", level: "Beginner", lang: "English",
     rating: 4.2, reviews: 1506, learners: 8420, hours: 3, articles: 14, resources: 80, price: 1200, mrp: 7300, bestseller: true,
     instructor: "skillradius", updated: "Jan 2026",
     overview: [
@@ -41,7 +41,7 @@ SR.courses = [
   {
     id: "full-stack", title: "Full Stack Development", short: "Full Stack",
     subtitle: "Master React, Node.js and modern databases by building and deploying three real projects.",
-    cat: "Development", img: "assets/img/full-stack.jpg", level: "Beginner", lang: "English",
+    cat: "Development", img: "assets/img/courses/full-stack.webp", level: "Beginner", lang: "English",
     rating: 4.5, reviews: 1506, learners: 12840, hours: 42, articles: 38, resources: 120, price: 2499, mrp: 9999, bestseller: true,
     instructor: "priya", updated: "Feb 2026",
     overview: ["Go from HTML basics to a deployed full stack app. You'll build a task manager, an e-commerce store and a real-time chat app using React, Node.js, Express and PostgreSQL.", "Every module ends with a project milestone, so by the end you'll have a portfolio you can show employers."],
@@ -58,7 +58,7 @@ SR.courses = [
   {
     id: "ai-video", title: "AI video generation full Course", short: "AI Video",
     subtitle: "Master AI-powered video creation from script to final render. Learn Veo, generative AI and smart editing workflows.",
-    cat: "AI & Automation", img: "assets/img/ai-video.jpg", level: "All levels", lang: "English",
+    cat: "AI & Automation", img: "assets/img/courses/ai-video.webp", level: "All levels", lang: "English",
     rating: 4.4, reviews: 1218, learners: 6930, hours: 18, articles: 12, resources: 45, price: 1499, mrp: 5999,
     instructor: "kabir", updated: "Mar 2026",
     overview: ["Learn to write, generate and edit cinematic videos with today's AI tools. You'll plan shots like a director and use generative models to produce them.", "Finish with a 60-second AI short film for your portfolio."],
@@ -74,7 +74,7 @@ SR.courses = [
   {
     id: "mobile-cine", title: "Mobile Cinematography full Course", short: "Mobile Cinematography",
     subtitle: "Learn storytelling, camera movement and VN editing. Create pro-level content without expensive gear.",
-    cat: "Creative", img: "assets/img/mobile-cinematography.jpg", level: "Beginner", lang: "English, Hindi",
+    cat: "Creative", img: "assets/img/courses/mobile-cinematography.webp", level: "Beginner", lang: "English, Hindi",
     rating: 4.3, reviews: 864, learners: 5210, hours: 12, articles: 9, resources: 30, price: 999, mrp: 3999,
     instructor: "kabir", updated: "Dec 2025",
     overview: ["Turn the phone in your pocket into a cinema camera. You'll learn framing, lighting, movement and editing in VN, step by step.", "Each module ends with a short shooting assignment reviewed by the community."],
@@ -90,7 +90,7 @@ SR.courses = [
   {
     id: "portfolio", title: "Design your first portfolio!", short: "Portfolio",
     subtitle: "Design and launch your personal brand website, from concept to a live portfolio in simple steps.",
-    cat: "Design", img: "assets/img/portfolio.jpg", level: "Beginner", lang: "English",
+    cat: "Design", img: "assets/img/courses/portfolio.webp", level: "Beginner", lang: "English",
     rating: 4.6, reviews: 2031, learners: 9480, hours: 8, articles: 10, resources: 25, price: 799, mrp: 2999,
     instructor: "neha", updated: "Jan 2026",
     overview: ["Plan, design and publish a portfolio that gets you noticed. You'll write case studies, design pages in Figma and launch them with a no-code builder."],
@@ -106,7 +106,7 @@ SR.courses = [
   {
     id: "automation", title: "Become More Productive with Automation", short: "Productivity Automation",
     subtitle: "Automate notes, meetings and daily workflows. Save hours every week with smart AI automation.",
-    cat: "Productivity", img: "assets/img/automation.jpg", level: "All levels", lang: "English",
+    cat: "Productivity", img: "assets/img/courses/productivity.webp", level: "All levels", lang: "English",
     rating: 4.5, reviews: 977, learners: 4380, hours: 10, articles: 8, resources: 20, price: 899, mrp: 3499,
     instructor: "skillradius", updated: "Feb 2026",
     overview: ["Practical automations for your everyday work: meeting notes, inbox zero, recurring reports and personal dashboards using Notion, Zapier and AI assistants."],
@@ -121,7 +121,7 @@ SR.courses = [
   {
     id: "react", title: "React JS Web Development", short: "React JS",
     subtitle: "Components, hooks, context and routing. Build fast, maintainable single-page apps with modern tooling.",
-    cat: "Development", img: "assets/img/react.jpg", level: "Intermediate", lang: "English",
+    cat: "Development", img: "assets/img/courses/react.webp", level: "Intermediate", lang: "English",
     rating: 4.7, reviews: 3120, learners: 15200, hours: 24, articles: 20, resources: 60, price: 1999, mrp: 6999, bestseller: true,
     instructor: "priya", updated: "Mar 2026",
     overview: ["A focused course on modern React: hooks, context, routing, data fetching and performance. You'll build a production-style dashboard app."],
@@ -137,7 +137,7 @@ SR.courses = [
   {
     id: "finance-basics", title: "Personal Finance Essentials", short: "Personal Finance",
     subtitle: "Budgeting, saving, investing basics and taxes for young professionals in India.",
-    cat: "Business", img: "assets/img/cert-data-ai.jpg", level: "Beginner", lang: "English, Hindi",
+    cat: "Business", img: "assets/img/courses/finance.webp", level: "Beginner", lang: "English, Hindi",
     rating: 4.4, reviews: 642, learners: 3120, hours: 6, articles: 10, resources: 15, price: 0, mrp: 0,
     instructor: "skillradius", updated: "Jan 2026",
     overview: ["A free, practical introduction to managing money: budgets, emergency funds, SIPs, insurance and filing your income tax return."],
@@ -167,7 +167,7 @@ SR.trainings = [
   {
     id: "fsd-oct", closed: true, title: "Full Stack Web Development Bootcamp", batch: "October Weekend Batch", mode: "online",
     start: srDay(-30, 6), weeks: 12, days: "Sat & Sun", time: "10:00–12:00 IST", seats: 40, taken: 40, price: 24999, mrp: 34999,
-    trainer: "priya", rating: 4.8, cat: "Development", img: "assets/img/full-stack.jpg", next: "fsd-weekend",
+    trainer: "priya", rating: 4.8, cat: "Development", img: "assets/img/courses/full-stack.webp", next: "fsd-weekend",
     summary: "12-week trainer-led bootcamp: React, Node.js, PostgreSQL and deployment, with weekly code reviews and a capstone project.",
     assignment: { title: "Build a Todo REST API", dueInDays: 3 },
     topics: ["Kick-off & dev setup", "Modern JavaScript", "Git & GitHub workflows", "Async JavaScript deep-dive", "React components & props", "React state patterns", "Hooks & side effects", "Routing & forms", "Node.js modules & npm", "REST APIs with Express", "Auth with JWT", "Testing APIs", "PostgreSQL basics", "Prisma & data modelling", "Deploying to the cloud"],
@@ -188,7 +188,7 @@ SR.trainings = [
   {
     id: "fsd-weekend", title: "Full Stack Web Development Bootcamp", batch: "Weekend Batch", mode: "online",
     start: srDay(14, 6), weeks: 12, days: "Sat & Sun", time: "10:00–12:00 IST", seats: 40, taken: 33, price: 24999, mrp: 34999,
-    trainer: "priya", rating: 4.8, cat: "Development", img: "assets/img/full-stack.jpg",
+    trainer: "priya", rating: 4.8, cat: "Development", img: "assets/img/courses/full-stack.webp",
     summary: "12-week trainer-led bootcamp: React, Node.js, PostgreSQL and deployment, with weekly code reviews and a capstone project.",
     includes: ["48 hours of live sessions", "Recordings of every session", "Weekly 1:1 code reviews", "Capstone project with feedback", "Course certificate", "Placement prep sessions"],
     syllabus: [["Weeks 1–2", "JavaScript & Git", "Modern JS, async code, Git workflows"], ["Weeks 3–5", "React", "Components, hooks, routing, state"], ["Weeks 6–8", "Node.js & APIs", "Express, REST, auth, testing"], ["Weeks 9–10", "Databases", "PostgreSQL, Prisma, data modelling"], ["Weeks 11–12", "Capstone & deploy", "Build, review and deploy your project"]]
@@ -220,7 +220,7 @@ SR.trainings = [
   {
     id: "film-weekend", title: "Mobile Filmmaking Weekend", batch: "Mumbai Studio", mode: "in-person",
     start: srDay(48, 6), weeks: 0, days: "Sat & Sun", time: "10:00–18:00", seats: 20, taken: 6, price: 4999, mrp: 7499,
-    trainer: "kabir", rating: 4.8, cat: "Creative", img: "assets/img/mobile-cinematography.jpg",
+    trainer: "kabir", rating: 4.8, cat: "Creative", img: "assets/img/courses/mobile-cinematography.webp",
     summary: "Shoot and edit a short film in two days, on your phone. Small group, hands-on, with a screening at the end.",
     includes: ["2 full days in person", "Lighting and audio kit provided", "Screening of your film", "Workshop certificate"],
     syllabus: [["Day 1 AM", "Story & shots", "Script, shot list, framing"], ["Day 1 PM", "Shooting", "Light, sound, movement"], ["Day 2 AM", "Editing", "VN, colour, music"], ["Day 2 PM", "Screening", "Feedback and showcase"]]
@@ -393,7 +393,7 @@ const srInstr = {
 Object.keys(srInstr).forEach(k => Object.assign(SR.instructors[k], srInstr[k]));
 
 SR.paths = [
-  { id: "full-stack-developer", title: "Full Stack Developer", role: "Junior Full Stack Developer", img: "assets/img/full-stack.jpg", months: 6, level: "Beginner to job-ready", price: 34999, mrp: 52496, salary: "₹4.5–9 LPA", color: "#3c59c8",
+  { id: "full-stack-developer", title: "Full Stack Developer", role: "Junior Full Stack Developer", img: "assets/img/courses/full-stack.webp", months: 6, level: "Beginner to job-ready", price: 34999, mrp: 52496, salary: "₹4.5–9 LPA", color: "#3c59c8",
     summary: "Go from zero to job-ready: self-paced foundations, a 12-week live bootcamp, and the MERN certification to prove it.",
     courses: ["full-stack", "react"], trainings: ["fsd-weekend"], certs: ["mern"],
     skills: ["HTML & CSS", "JavaScript", "React", "Node.js", "PostgreSQL", "MongoDB", "Git", "Deployment"],
@@ -408,7 +408,7 @@ SR.paths = [
     courses: ["portfolio"], trainings: ["uiux-workshop"], certs: ["uiux"],
     skills: ["User research", "Wireframing", "Figma", "Prototyping", "Usability testing", "Portfolio"],
     steps: [["Portfolio first", "Design your first portfolio: case studies and a live site.", "course", "portfolio"], ["Design sprint", "2-day in-person workshop with a real client brief.", "training", "uiux-workshop"], ["Get certified", "Certified Advanced UI/UX Design.", "cert", "uiux"], ["Placement support", "Portfolio critique and design interview prep.", "support", ""]] },
-  { id: "ai-automation-specialist", title: "AI Automation Specialist", role: "Automation / AI Ops Specialist", img: "assets/img/ai-automation.jpg", months: 2, level: "Beginner", price: 5499, mrp: 16798, salary: "₹3.5–8 LPA", color: "#7a4fe0",
+  { id: "ai-automation-specialist", title: "AI Automation Specialist", role: "Automation / AI Ops Specialist", img: "assets/img/courses/ai-automation.webp", months: 2, level: "Beginner", price: 5499, mrp: 16798, salary: "₹3.5–8 LPA", color: "#7a4fe0",
     summary: "Automate real business workflows with AI and no-code tools. Freelance-ready in 8 weeks.",
     courses: ["ai-automation", "automation", "ai-video"], trainings: [], certs: ["digital-marketing"],
     skills: ["n8n", "Zapier", "AI agents", "Prompting", "Workflow design", "Client delivery"],
@@ -418,28 +418,28 @@ SR.paths = [
 const srAt = (days, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.getTime(); };
 SR.events = [
   { id: "career-in-data", title: "How to start a career in data in 2027", type: "Webinar", date: srAt(2, 19, 0), mins: 60, host: "arjun", seats: 500, registered: 412, img: "assets/img/cert-data-ai.jpg", topics: ["Roles and salaries", "Skills that matter", "Live Q&A"], desc: "A practical walk-through of data roles in India, the skills hiring managers test for, and a 90-day plan to get started." },
-  { id: "react-19", title: "What's new in React: hands-on session", type: "Workshop", date: srAt(5, 18, 30), mins: 90, host: "priya", seats: 150, registered: 133, img: "assets/img/react.jpg", topics: ["Actions and forms", "Server components", "Live coding"], desc: "Build a small app live and learn the newest React patterns you'll be asked about in interviews." },
-  { id: "portfolio-review", title: "Live portfolio review for designers", type: "AMA", date: srAt(9, 17, 0), mins: 75, host: "neha", seats: 200, registered: 96, img: "assets/img/portfolio.jpg", topics: ["Case study structure", "What recruiters skim", "Live critiques"], desc: "Submit your portfolio link when you register. Neha reviews a selection live and answers your questions." },
-  { id: "automation-freelance", title: "Freelancing with AI automation", type: "Webinar", date: srAt(14, 19, 30), mins: 60, host: "skillradius", seats: 500, registered: 220, img: "assets/img/ai-automation.jpg", topics: ["Finding first clients", "Pricing automation work", "Tool stack"], desc: "How learners are landing their first automation clients, with real proposals and price sheets." },
-  { id: "phone-film", title: "Shoot a short film on your phone", type: "Workshop", date: srAt(-6, 11, 0), mins: 90, host: "kabir", seats: 300, registered: 300, img: "assets/img/mobile-cinematography.jpg", topics: ["Framing", "Natural light", "VN editing"], desc: "Recording available. Learn the 5 shots every phone film needs." },
+  { id: "react-19", title: "What's new in React: hands-on session", type: "Workshop", date: srAt(5, 18, 30), mins: 90, host: "priya", seats: 150, registered: 133, img: "assets/img/courses/react.webp", topics: ["Actions and forms", "Server components", "Live coding"], desc: "Build a small app live and learn the newest React patterns you'll be asked about in interviews." },
+  { id: "portfolio-review", title: "Live portfolio review for designers", type: "AMA", date: srAt(9, 17, 0), mins: 75, host: "neha", seats: 200, registered: 96, img: "assets/img/courses/portfolio.webp", topics: ["Case study structure", "What recruiters skim", "Live critiques"], desc: "Submit your portfolio link when you register. Neha reviews a selection live and answers your questions." },
+  { id: "automation-freelance", title: "Freelancing with AI automation", type: "Webinar", date: srAt(14, 19, 30), mins: 60, host: "skillradius", seats: 500, registered: 220, img: "assets/img/courses/ai-automation.webp", topics: ["Finding first clients", "Pricing automation work", "Tool stack"], desc: "How learners are landing their first automation clients, with real proposals and price sheets." },
+  { id: "phone-film", title: "Shoot a short film on your phone", type: "Workshop", date: srAt(-6, 11, 0), mins: 90, host: "kabir", seats: 300, registered: 300, img: "assets/img/courses/mobile-cinematography.webp", topics: ["Framing", "Natural light", "VN editing"], desc: "Recording available. Learn the 5 shots every phone film needs." },
   { id: "python-interviews", title: "Cracking Python interviews", type: "Webinar", date: srAt(-15, 19, 0), mins: 60, host: "rahul", seats: 500, registered: 488, img: "assets/img/cert-python.jpg", topics: ["Common questions", "Live coding tips", "Certification prep"], desc: "Recording available. The questions we see most in Python interviews, and how to answer them." }
 ];
 
 const srDate = (days) => { const d = new Date(); d.setDate(d.getDate() - days); return d.getTime(); };
 SR.posts = [
-  { slug: "learn-react-2027", title: "How to learn React in 2027: a 12-week plan", cat: "Development", date: srDate(3), read: 8, author: "priya", img: "assets/img/react.jpg",
+  { slug: "learn-react-2027", title: "How to learn React in 2027: a 12-week plan", cat: "Development", date: srDate(3), read: 8, author: "priya", img: "assets/img/courses/react.webp",
     excerpt: "A week-by-week plan that takes you from JavaScript basics to shipping a real React app.",
     body: [["p", "React is still the most requested front-end skill in Indian job listings. The good news: you don't need to learn everything at once."], ["h", "Weeks 1–3: JavaScript first"], ["p", "Most React confusion is really JavaScript confusion. Get comfortable with arrays, objects, functions, promises and modules before you touch JSX."], ["h", "Weeks 4–7: Components and hooks"], ["ul", ["Build 5 small components a week", "Use useState and useEffect until they feel boring", "Rebuild one UI you use every day"]], ["h", "Weeks 8–12: Ship something"], ["p", "Pick a project with real data: a habit tracker, a budget app, a portfolio. Deploy it and write a short case study. That's what gets interviews."], ["quote", "Recruiters don't ask what you studied. They ask what you built."]] },
   { slug: "data-analyst-roadmap", title: "Data analyst roadmap: the skills that actually get you hired", cat: "Data", date: srDate(8), read: 6, author: "arjun", img: "assets/img/cert-data-ai.jpg",
     excerpt: "SQL, Excel, a BI tool and storytelling. Here's how to prioritise them.",
     body: [["p", "After reviewing hundreds of analyst interviews, the pattern is clear: SQL matters more than anything else."], ["h", "1. SQL, every day"], ["p", "Joins, group by, window functions. Practise on real datasets for 30 minutes a day."], ["h", "2. One BI tool, deeply"], ["p", "Power BI or Tableau. Pick one and build three dashboards that answer business questions."], ["h", "3. Tell the story"], ["ul", ["Lead with the answer", "Show one chart per point", "End with a recommendation"]]] },
-  { slug: "portfolio-mistakes", title: "7 portfolio mistakes that cost designers interviews", cat: "Design", date: srDate(15), read: 5, author: "neha", img: "assets/img/portfolio.jpg",
+  { slug: "portfolio-mistakes", title: "7 portfolio mistakes that cost designers interviews", cat: "Design", date: srDate(15), read: 5, author: "neha", img: "assets/img/courses/portfolio.webp",
     excerpt: "Too many projects, no process, and other easy fixes.",
     body: [["p", "Your portfolio is skimmed in under a minute. Make that minute count."], ["ul", ["Showing 12 projects instead of 3 strong ones", "No problem statement", "Hiding your process", "No outcomes or metrics", "Walls of text", "Broken prototype links", "Not tailoring to the role"]], ["p", "Fix the first three and you'll already be ahead of most applicants."]] },
-  { slug: "automation-first-client", title: "How our learners landed their first automation client", cat: "AI & Automation", date: srDate(21), read: 7, author: "skillradius", img: "assets/img/ai-automation.jpg",
+  { slug: "automation-first-client", title: "How our learners landed their first automation client", cat: "AI & Automation", date: srDate(21), read: 7, author: "skillradius", img: "assets/img/courses/ai-automation.webp",
     excerpt: "Real proposals, pricing and the tools they used.",
     body: [["p", "Small businesses are drowning in repetitive work. That's an opportunity."], ["h", "Start with one painful process"], ["p", "Invoices, lead follow-ups and appointment reminders are the most common first projects."], ["h", "Price the outcome, not the hours"], ["p", "Learners who priced by hours saved earned 2–3x more than those who billed hourly."]] },
-  { slug: "phone-filmmaking-basics", title: "Phone filmmaking: 5 shots every short film needs", cat: "Creative", date: srDate(30), read: 4, author: "kabir", img: "assets/img/mobile-cinematography.jpg",
+  { slug: "phone-filmmaking-basics", title: "Phone filmmaking: 5 shots every short film needs", cat: "Creative", date: srDate(30), read: 4, author: "kabir", img: "assets/img/courses/mobile-cinematography.webp",
     excerpt: "Wide, medium, close-up, insert and reaction. Here's how to use each.",
     body: [["p", "Great phone films aren't about gear. They're about shot choice."], ["ul", ["Wide: where are we?", "Medium: who is here?", "Close-up: how do they feel?", "Insert: what matters?", "Reaction: what changed?"]], ["p", "Shoot all five for every scene and editing becomes easy."]] },
   { slug: "proctored-exam-tips", title: "How to prepare for a proctored certification exam", cat: "Certifications", date: srDate(40), read: 5, author: "rahul", img: "assets/img/cert-python.jpg",

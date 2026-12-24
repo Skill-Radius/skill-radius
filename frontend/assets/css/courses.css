@@ -71,3 +71,5 @@
 }
 @media (min-width: 961px) and (max-width: 1240px) { .catalog #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .kh-cta { position: relative; isolation: isolate; overflow: hidden; } .kh-cta .arc { position: absolute; z-index: -1; left: 50%; top: 0; width: max(1100px, 121vw); max-width: none; height: auto; transform: translateX(-50%); }
+
+.kp-video .kp-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; } .kp-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 40, 122, .12) 30%, rgba(12, 22, 74, .86)); } .kp-video > :not(.kp-img) { z-index: 1; }

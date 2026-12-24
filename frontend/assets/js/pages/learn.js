@@ -108,7 +108,7 @@
     } else if (l.type === "video") {
       stage = `
         <div class="video" id="video" data-dur="${secs(l.dur) || 600}">
-          <img src="${l.mi === 0 && l.li === 0 && c.id === "ai-automation" ? "assets/img/lesson-poster.jpg" : c.img}" alt="">
+          <img src="${c.img}" alt="">
           <button class="play" id="play" aria-label="Play lesson">${icon("playf")}</button>
           <div class="controls">
             <button id="pp" aria-label="Play">${icon("playf")}</button>

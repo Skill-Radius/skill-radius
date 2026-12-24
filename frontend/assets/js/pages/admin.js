@@ -92,7 +92,7 @@
     return `
     <div class="view-head"><div><h1>Courses</h1><p>${SR.courses.length} courses · price and visibility changes apply to the website immediately.</p></div><button class="btn" id="new-course">${icon("plus")}New course</button></div>
     <section class="card">${SR.ptable([
-      ["Course", c => `<div style="display:flex;gap:10px;align-items:center"><img src="${c.img || "assets/img/full-stack.jpg"}" alt="" style="width:56px;height:34px;object-fit:cover;border-radius:6px"><span><b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.cat)}${c.instructor ? " · " + esc(SR.trainer(c.instructor).name) : ""}</span></span></div>`, { cls: "wide" }],
+      ["Course", c => `<div style="display:flex;gap:10px;align-items:center"><img src="${c.img || "assets/img/courses/full-stack.webp"}" alt="" style="width:56px;height:34px;object-fit:cover;border-radius:6px"><span><b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.cat)}${c.instructor ? " · " + esc(SR.trainer(c.instructor).name) : ""}</span></span></div>`, { cls: "wide" }],
       ["Price", c => `<b class="num">${inr(c.price)}</b>${c.mrp ? `<br><s class="tiny muted">${inr(c.mrp)}</s>` : ""}`],
       ["Learners", c => c.learners ? c.learners.toLocaleString("en-IN") : "–"],
       ["Rating", c => c.rating ? "★ " + c.rating : "–"],
