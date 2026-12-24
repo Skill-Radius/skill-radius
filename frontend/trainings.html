@@ -33,7 +33,7 @@
         <div class="lv-top"><span class="lv-live"><i></i>Live</span><b>Full Stack Web Development Bootcamp</b><span>Session 5 of 24</span></div>
         <div class="lv-main">
           <div class="lv-screen"><span class="f">Counter.jsx</span><code><i>const</i> [n, setN] = <u>useState</u>(0);</code><code>&nbsp;</code><code><u>useEffect</u>(() =&gt; {</code><code>&nbsp;&nbsp;document.title = <em>`${n} new`</em>;</code><code>}, [n]);</code><span class="lv-hand">Trainer is sharing code</span></div>
-          <div class="lv-side"><span class="t" style="--c:#7a4fe0"><b>PR</b>Trainer</span><span style="--c:#1b7f45"><b>AK</b>Asha</span><span style="--c:#c2410c"><b>RV</b>Ravi</span></div>
+          <div class="lv-side"><span class="t" style="--c:#7a4fe0"><b>PR</b>Trainer</span><span class="ph"><img src="assets/img/people/sneha-face.webp" alt="">Asha</span><span class="ph"><img src="assets/img/people/rohan-face.webp" alt="">Ravi</span></div>
         </div>
         <div class="lv-chat"><p><b>Ravi</b>Why do we need the [n] at the end?</p><p class="me"><b>Trainer</b>Good question. Let me show you what breaks without it.</p></div>
       </div>
@@ -105,8 +105,9 @@
     </div>
   </section>
 
-  <section class="s-cta kh-cta">
+  <section class="s-cta kh-cta lv-cta">
     <img class="arc" src="assets/img/deco/cta-arc.svg" alt="" aria-hidden="true">
+    <img class="st l" src="assets/img/student-1.webp" alt="" aria-hidden="true" loading="lazy"><img class="st r" src="assets/img/student-2.webp" alt="" aria-hidden="true" loading="lazy">
     <div class="wrap"><h2>Ready to <span class="hl">learn live?</span></h2><p>Reserve a seat, or bring a private batch to your team.</p>
     <div class="kh-go"><a class="btn" href="#batches" data-all>See upcoming batches</a><a class="btn ghost" href="business.html">Train my team</a></div></div>
   </section>
@@ -115,6 +116,7 @@
 <footer id="site-footer"></footer>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/batch-art.js"></script>
 <script src="assets/js/fx.js"></script>
 <script src="assets/js/vendor/qrcode.js"></script>
 <script src="assets/js/cert-sheet.js"></script>
@@ -135,7 +137,7 @@
     const rated = open.filter(t => t.rating); $("#n-r").textContent = (rated.reduce((a, t) => a + t.rating, 0) / rated.length).toFixed(1) + "★";
     $("#steps").innerHTML = [["cal", "Reserve your seat", "Pay in full or in 3 interest-free instalments. Full refund up to 3 days before the start."], ["download", "Get set up", "For coding batches, a setup guide arrives a week before the first session."], ["video", "Attend live", "Ask questions as you go. If you miss an online session, the recording is up within a few hours."], ["award", "Build and finish", "Submit your capstone project, get feedback and receive your certificate."]].map(([i, h, p]) => `<li><span>${icon(i)}</span><h3>${h}</h3><p>${p}</p></li>`).join("");
     const kind = (m) => { const l = open.filter(t => t.mode === m); return [l.length, SR.inr(Math.min(...l.map(t => t.price)))]; }, [on, onp] = kind("online"), [off, offp] = kind("in-person");
-    $("#two").innerHTML = [["video", "Live online", ["Join from any laptop, in the browser", "Up to 40 learners", "Every session recorded", "8 to 12 weeks, on weekends or weekdays"], `${on} batches open, from ${onp}`, "Live online"], ["pin", "In person", ["At our Bengaluru or Mumbai studio", "Up to 24 learners", "Hands-on, with materials or kit provided", "One weekend, from start to finish"], `${off} workshops open, from ${offp}`, "In-person"]].map(([i, h, l, n, f]) => `<article><span class="ic">${icon(i)}</span><h3>${h}</h3><ul>${l.map(x => `<li>${ficon("check_circle")}${x}</li>`).join("")}</ul><p>${n}</p><a class="btn ghost" href="#mode=${encodeURIComponent(f)}" data-mode="${f}">See ${h.toLowerCase()} batches</a></article>`).join("");
+    $("#two").innerHTML = [["video", "Live online", ["Join from any laptop, in the browser", "Up to 40 learners", "Every session recorded", "8 to 12 weeks, on weekends or weekdays"], `${on} batches open, from ${onp}`, "Live online"], ["pin", "In person", ["At our Bengaluru or Mumbai studio", "Up to 24 learners", "Hands-on, with materials or kit provided", "One weekend, from start to finish"], `${off} workshops open, from ${offp}`, "In-person"]].map(([i, h, l, n, f]) => `<article><img src="assets/img/people/${f === "In-person" ? "rohan" : "sneha"}.webp" alt="" loading="lazy"><span class="ic">${icon(i)}</span><h3>${h}</h3><ul>${l.map(x => `<li>${ficon("check_circle")}${x}</li>`).join("")}</ul><p>${n}</p><a class="btn ghost" href="#mode=${encodeURIComponent(f)}" data-mode="${f}">See ${h.toLowerCase()} batches</a></article>`).join("");
     $("#trainers").innerHTML = [...new Set(open.map(t => t.trainer))].map(k => { const r = SR.trainer(k), l = open.filter(t => t.trainer === k); return `<article><span class="avatar-i" style="background:${r.color}">${SR.initials(r.name)}</span><h3>${esc(r.name)}</h3><p>${esc(r.role)}</p><ul>${l.map(t => `<li><a href="training.html#${t.id}">${esc(t.title)}</a></li>`).join("")}</ul><a class="lk" href="instructor.html#${k}">View profile</a></article>`; }).join("");
     $("#paper").innerHTML = SR.courseCert({ title: open[0].title, hours: 48, live: true });
     const go = () => $("#batches").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -160,7 +162,7 @@
       "price-desc": (a, b) => b.price - a.price
     },
     card: t => SR.trainingCard(t),
-    filler: `<div class="kh-fill"><h3>No date that suits you?</h3><p>Tell us which training and timing you need, and we'll let you know when a batch opens.</p><a class="btn" href="contact.html">Request a batch</a><a class="lk" href="courses.html">Or learn at your own pace</a></div>`,
+    filler: `<div class="kh-fill"><svg class="lv-cal" viewBox="0 0 150 112" aria-hidden="true"><rect x="6" y="14" width="124" height="94" rx="14" fill="#fff"/><path d="M6 28a14 14 0 0 1 14-14h96a14 14 0 0 1 14 14v10H6z" fill="#3c5ac7"/><path d="M36 6v16M100 6v16" stroke="#14287a" stroke-width="6" stroke-linecap="round"/><g fill="#dfe6ff">${Array.from({ length: 15 }, (_, i) => `<rect x="${19 + (i % 5) * 21}" y="${48 + Math.floor(i / 5) * 19}" width="14" height="12" rx="4"/>`).join("")}</g><rect x="61" y="67" width="14" height="12" rx="4" fill="#ffd166"/><circle cx="124" cy="88" r="20" fill="#14287a" stroke="#e0e6ff" stroke-width="5"/><path d="M124 79v18M115 88h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><h3>No date that suits you?</h3><p>Tell us which training and timing you need, and we'll let you know when a batch opens.</p><a class="btn" href="contact.html">Request a batch</a><a class="lk" href="courses.html">Or learn at your own pace</a></div>`,
     after: () => { cutGrid(); fillRow(); if (SR.tickCountdowns) SR.tickCountdowns(); },
     empty: { title: "No batches match", hint: "New batches open every month. Try another filter, or browse self-paced courses.", alt: [["Browse courses", "courses.html"]] }
   });

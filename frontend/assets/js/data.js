@@ -210,7 +210,7 @@ SR.trainings = [
     syllabus: [["Day 1 AM", "Understand", "Brief, interviews, mapping"], ["Day 1 PM", "Sketch", "Crazy 8s, solution sketches"], ["Day 2 AM", "Decide & prototype", "Storyboard, Figma prototype"], ["Day 2 PM", "Test", "User tests and presentation"]]
   },
   {
-    id: "mern-intensive", title: "MERN Stack Intensive", batch: "Weekday Morning", mode: "online",
+    id: "mern-intensive", art: "mern", title: "MERN Stack Intensive", batch: "Weekday Morning", mode: "online",
     start: srDay(36, 1), weeks: 10, days: "Mon, Wed & Fri", time: "07:00–08:30 IST", seats: 40, taken: 9, price: 19999, mrp: 27999,
     trainer: "priya", rating: 4.8, cat: "Development", img: "assets/img/cert-mern.jpg",
     summary: "Early-morning batch for working professionals. MongoDB, Express, React and Node with a production-ready capstone.",

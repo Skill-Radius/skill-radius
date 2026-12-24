@@ -606,12 +606,12 @@
         <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>
     </article>`;
-  // A batch's picture: its start date, drawn in the brand's radius rings
-  const COVERS = { Development: ["#3c5ac7", "#14287a", "widgets"], Data: ["#1f7fae", "#0d3f66", "bar_chart_4_bars"], Design: ["#7259d6", "#35217f", "frame_inspect"], Creative: ["#0f8a83", "#0a4a50", "smart_display"] };
+  // A batch's picture: its start date beside a drawing of what you'll make (batch-art.js)
+  const COVERS = { Development: ["#3c5ac7", "#14287a"], Data: ["#1f7fae", "#0d3f66"], Design: ["#7259d6", "#35217f"], Creative: ["#0f8a83", "#0a4a50"] };
   SR.batchCover = (t) => {
-    const [c1, c2, ic] = COVERS[t.cat] || COVERS.Development, d = new Date(t.start + "T00:00:00");
-    return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[46, 64, 84, 106, 130, 156, 184, 214].map((r, i) => `<circle cx="312" cy="85" r="${r}" stroke-opacity="${(.34 - i * .037).toFixed(3)}"/>`).join("")}</g><circle cx="312" cy="85" r="46" fill="#fff" fill-opacity=".14"/></svg>
-      <span class="bcov-d"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "long" })}<small>${d.toLocaleDateString("en-IN", { weekday: "long" })}</small></span></span><span class="bcov-i">${SR.ficon(ic)}</span></span>`;
+    const [c1, c2] = COVERS[t.cat] || COVERS.Development, d = new Date(t.start + "T00:00:00");
+    return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[70, 92, 116, 142, 170, 200, 232, 266].map((r, i) => `<circle cx="284" cy="85" r="${r}" stroke-opacity="${(.3 - i * .034).toFixed(3)}"/>`).join("")}</g>${SR.batchArt ? SR.batchArt(t) : ""}</svg>
+      <span class="bcov-d"><small>${d.toLocaleDateString("en-IN", { month: "long" })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { weekday: "long" })}</small></span></span>`;
   };
   SR.trainingCard = (t) => {
     const tr = SR.trainer(t.trainer), left = t.seats - t.taken;
