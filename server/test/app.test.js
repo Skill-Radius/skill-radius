@@ -60,6 +60,9 @@ test("config: secrets are checked at start-up", () => {
   assert.throws(() => loadConfig({ NODE_ENV: "production", MONGODB_URI: "mongodb://x/y" }), /SESSION_SECRET/);
   assert.throws(() => loadConfig({ RAZORPAY_KEY_ID: "rzp_test_1" }), /both/);
   assert.throws(() => loadConfig({ SMTP_URL: "mail.example.com" }));
+  assert.throws(() => loadConfig({ SMTP_HOST: "email-smtp.ap-south-1.amazonaws.com" }), /SMTP_USER/);
+  assert.throws(() => loadConfig({ SMTP_HOST: "h", SMTP_USER: "u", SMTP_PASS: "p", SMTP_PORT: "25" }));
+  assert.deepEqual({ ...loadConfig({ SMTP_HOST: "h", SMTP_USER: "u", SMTP_PASS: "a+b/c=" }).mail.smtp }, { host: "h", port: 465, user: "u", pass: "a+b/c=" });
   assert.equal(loadConfig({ NODE_ENV: "production", RAZORPAY_API: "http://fake" }).razorpay.api, "https://api.razorpay.com", "production always talks to the real Razorpay");
   assert.equal(loadConfig({}).sessionSecret.length, 64);
 });
