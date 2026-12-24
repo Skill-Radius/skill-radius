@@ -25,5 +25,8 @@
       + sh(`<g transform="rotate(-6 348 130)">${r(316, 108, 64, 44, 5, "#16262b")}${[318, 334, 350, 366].map(x => `<path d="M${x} 108h9l-6 9h-9z" fill="#fff"/>`).join("")}${r(322, 124, 34, 3.400, 1.700, "#7ea6a8")}${r(322, 132, 46, 3.400, 1.700, "#4f7376")}${r(322, 140, 26, 3.400, 1.700, "#4f7376")}</g>`)
   };
   const BY_CAT = { Development: "fullstack", Data: "data", Design: "design", Creative: "film" };
-  SR.batchArt = (t) => ART[t.art] || ART[BY_CAT[t.cat]] || ART.fullstack;
+  SR.batchKey = (t) => ART[t.art] ? t.art : BY_CAT[t.cat] || "fullstack";
+  SR.batchArt = (t) => ART[SR.batchKey(t)];
+  // The scene for a batch: assets/img/live/<name>.webp
+  SR.batchPic = (t) => `assets/img/live/${SR.batchKey(t)}.webp`;
 })();

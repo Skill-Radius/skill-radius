@@ -11,7 +11,7 @@
       return `<div class="mcal" role="img" aria-label="${name}: sessions on ${ss.filter(d => d.getMonth() === m && d.getFullYear() === y).map(d => d.getDate()).join(", ")}"><h3>${name}</h3><div>${["M", "T", "W", "T", "F", "S", "S"].map(x => `<i>${x}</i>`).join("")}${days.join("")}</div></div>`; }).join(""); };
   // Phones: the price bar appears once the main button has scrolled away
   let io;
-  const watch = () => { if (io) io.disconnect(); const b = $(".buy-box .btn.block"), bar = $("#buybar"); if (!b || !bar || !window.IntersectionObserver) return; io = new IntersectionObserver(([x]) => { const on = !x.isIntersecting && x.boundingClientRect.top < 0; bar.classList.toggle("on", on); document.body.classList.toggle("has-kbuy", on); }); io.observe(b); };
+  const watch = () => { if (io) io.disconnect(); const b = $(".buy-box .btn.block"), bar = $("#buybar"); if (!b || !bar || !window.IntersectionObserver) return; io = new IntersectionObserver(([x]) => { const on = !x.isIntersecting && x.boundingClientRect.top < 0; bar.classList.toggle("on", on); document.body.classList.toggle("has-kbuy", on); }, { rootMargin: "0px 0px 99999px 0px" }); io.observe(b); };
   // A real calendar file with every session, in Indian time
   const icsFile = (t, ss) => { const p = (n) => String(n).padStart(2, "0"), end = t.time.match(/(\d{1,2}):(\d{2})/g)[1].split(":"), day = (d) => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`, txt = (x) => x.replace(/([,;\\])/g, "\\$1");
     return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SkillRadius//Live trainings//EN", "BEGIN:VTIMEZONE", "TZID:Asia/Kolkata", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0530", "TZOFFSETTO:+0530", "TZNAME:IST", "END:STANDARD", "END:VTIMEZONE",
@@ -27,7 +27,7 @@
 
     $("#main").innerHTML = `
     <section class="hero-tr band">
-      <img class="tr-man" src="assets/img/people/${t.mode === "online" ? "sneha" : "rohan"}.webp" alt="" aria-hidden="true">
+      <img class="tr-pic" src="${SR.batchPic(t)}" alt="" width="1200" height="799">
       <div class="wrap">
         <ol class="crumbs"><li><a href="index.html">Home</a></li><li><a href="trainings.html">Trainings</a></li><li>${esc(t.cat)}</li></ol>
         <div class="row" style="gap:8px;margin-bottom:12px"><span class="pill violet">${t.mode === "online" ? "Live online" : "In-person"}</span><span class="pill violet">${esc(t.batch)}</span>${left <= 5 ? `<span class="pill red">Only ${left} seats left</span>` : ""}</div>

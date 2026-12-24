@@ -613,11 +613,17 @@
     return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[70, 92, 116, 142, 170, 200, 232, 266].map((r, i) => `<circle cx="284" cy="85" r="${r}" stroke-opacity="${(.3 - i * .034).toFixed(3)}"/>`).join("")}</g>${SR.batchArt ? SR.batchArt(t) : ""}</svg>
       <span class="bcov-d"><small>${d.toLocaleDateString("en-IN", { month: "long" })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { weekday: "long" })}</small></span></span>`;
   };
+  // On cards: the batch's scene with its start date on a calendar leaf
+  SR.batchPhoto = (t) => {
+    if (!SR.batchPic) return SR.batchCover(t);
+    const d = new Date(t.start + "T00:00:00"), f = (o) => d.toLocaleDateString("en-IN", o);
+    return `<span class="bpic"><img src="${SR.batchPic(t)}" alt="" width="1200" height="799" loading="lazy"><span class="bpic-d"><small>${f({ month: "short" })}</small><b>${d.getDate()}</b><small>${f({ weekday: "short" })}</small></span></span>`;
+  };
   SR.trainingCard = (t) => {
     const tr = SR.trainer(t.trainer), left = t.seats - t.taken;
     return `
     <article class="tr-card">
-      ${SR.batchCover(t)}
+      ${SR.batchPhoto(t)}
       <div class="top"><span class="pill blue">${t.mode === "online" ? "Live online" : "In-person · " + esc(t.batch.replace(" Studio", ""))}</span>${left <= 5 ? `<span class="pill red">Only ${left} seats left</span>` : `<span class="pill green">Enrolling now</span>`}</div>
       <h3><a href="training.html#${t.id}">${esc(t.title)}</a></h3>
       <dl>
