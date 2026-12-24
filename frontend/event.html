@@ -78,7 +78,7 @@
           <p class="lead2">${esc(e.desc)}</p>
           ${(e.topics || []).length ? `<h2>What we'll cover</h2><ol class="ev-agenda">${e.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
           <h2>Your host</h2>
-          <div class="ev-host"><span class="avatar-i" style="background:${h.color}">${SR.initials(h.name)}</span><div><b>${esc(h.name)}</b><span>${esc(h.role)}</span></div>${e.host && SR.instructors[e.host] ? `<a href="instructor.html#${e.host}">View profile →</a>` : ""}</div>
+          <div class="ev-host"><span class="avatar-i" style="background:${h.color}">${SR.face(h)}</span><div><b>${esc(h.name)}</b><span>${esc(h.role)}</span></div>${e.host && SR.instructors[e.host] ? `<a href="instructor.html#${e.host}">View profile →</a>` : ""}</div>
         </div>
         <aside class="ev-card" id="ev-card">
           <div class="ev-date"><span class="cal"><span>${d.toLocaleDateString("en-IN", { month: "short" })}</span><b>${d.getDate()}</b></span><div><b>${d.toLocaleDateString("en-IN", { weekday: "long" })}, ${d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</b><span>${e.mins} minutes · Online</span></div></div>

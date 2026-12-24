@@ -139,7 +139,7 @@
     ["shield", "Verifiable credentials", "Every certificate has a unique ID, so employers can trust what it says in seconds."],
     ["heart", "Support that shows up", "Mentors, community and a human support team, so nobody gets stuck alone."]
   ].map(([i, t, d]) => `<div class="value"><span class="ic">${SR.icon(i)}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
-  SR.$("#people").innerHTML = ["priya", "arjun", "neha", "kabir"].map(k => { const p = SR.instructors[k]; return `<a class="person" href="instructor.html#${k}"><span class="avatar-i" style="background:${p.color}">${SR.initials(p.name)}</span><b>${SR.esc(p.name)}</b><span>${SR.esc(p.role)}</span><em>View profile →</em></a>`; }).join("");
+  SR.$("#people").innerHTML = ["priya", "arjun", "neha", "kabir"].map(k => { const p = SR.instructors[k]; return `<a class="person" href="instructor.html#${k}"><span class="avatar-i" style="background:${p.color}">${SR.face(p)}</span><b>${SR.esc(p.name)}</b><span>${SR.esc(p.role)}</span><em>View profile →</em></a>`; }).join("");
 </script>
 </body>
 </html>

@@ -64,7 +64,7 @@
           <section>
             <h2>Your trainer</h2>
             <div class="card instructor">
-              <span class="avatar-i" style="background:${tr.color}">${SR.initials(tr.name)}</span>
+              <span class="avatar-i" style="background:${tr.color}">${SR.face(tr)}</span>
               <div><h3>${esc(tr.name)}</h3><p class="small muted">${esc(tr.role)}</p><p style="margin-top:10px">${esc(tr.bio)}</p>${SR.instructors && SR.instructors[t.trainer] ? `<a class="link small" href="instructor.html#${t.trainer}" style="display:inline-block;margin-top:8px">View profile →</a>` : ""}</div>
             </div>
           </section>

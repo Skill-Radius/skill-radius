@@ -48,7 +48,7 @@
     $("#tf").innerHTML = Object.keys(groups).map(k => `<button type="button" class="bl-cat" aria-pressed="${k === g}" data-g="${k}">${k}<span>${all.filter(([, p]) => groups[k](p)).length}</span></button>`).join("");
     $("#grid").innerHTML = all.filter(([, p]) => groups[g](p)).map(([k, p], i) => `
     <article class="in-card" style="--c:${p.color};--i:${i}">
-      <div class="cov"><span class="r1"></span><span class="r2"></span><span class="av">${SR.initials(p.name)}</span>${p.rating >= 4.8 ? `<span class="top">${SR.ficon("verified")}Top rated</span>` : ""}</div>
+      <div class="cov"><span class="r1"></span><span class="r2"></span><span class="av">${SR.face(p)}</span>${p.rating >= 4.8 ? `<span class="top">${SR.ficon("verified")}Top rated</span>` : ""}</div>
       <div class="b">
         <h3><a href="instructor.html#${k}">${esc(p.name)}</a></h3>
         <p class="role">${esc(p.role)}${p.city ? ` · ${esc(p.city)}` : ""}</p>

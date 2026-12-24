@@ -67,7 +67,7 @@
       <section class="ip-hero" style="--c:${p.color}">
         <div class="ip-cover"><span class="ip-tag">${icon("award")}SkillRadius trainer${p.rating >= 4.8 ? " · Top rated" : ""}</span><img src="assets/img/logo-mark.svg" alt=""></div>
         <div class="ip-body">
-          <span class="avatar-i" style="background:${p.color}">${SR.initials(p.name)}</span>
+          <span class="avatar-i" style="background:${p.color}">${SR.face(p)}</span>
           <div><h1>${esc(p.name)}</h1><p class="role">${esc(p.role)} · ${esc(p.city || "India")}</p>
             <div class="chips">${(p.expertise || []).map(x => `<span class="pill blue">${esc(x)}</span>`).join("")}</div></div>
           <div class="ip-acts">${batches.length ? `<a class="btn" href="#ip-batches">See live batches ${icon("arrow")}</a>` : courses.length ? `<a class="btn" href="#ip-courses">See courses ${icon("arrow")}</a>` : ""}<a class="btn ghost" href="contact.html">Ask a question</a></div>

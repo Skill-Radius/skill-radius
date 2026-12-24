@@ -437,7 +437,7 @@
           <div class="top"><span class="pill violet">${t.mode === "online" ? "Live online" : "In-person"}</span><span class="pill grey">${esc(t.batch)}</span>${t.status === "upcoming" ? `<span class="pill blue">Starts ${fmtDate(t.sessions[0], { day: "numeric", month: "short" })}</span>` : t.status === "completed" ? `<span class="pill green">Completed</span>` : ""}</div>
           <h3><a href="training.html#${t.id}" style="text-decoration:none">${esc(t.title)}</a></h3>
           <p class="desc">${esc(t.summary)}</p>
-          <div class="trainer"><span class="avatar-i" style="background:${t.trainer.color}">${initials(t.trainer.name)}</span><div><b>${esc(t.trainer.name)}</b><span>${esc(t.trainer.role)}</span></div></div>
+          <div class="trainer"><span class="avatar-i" style="background:${t.trainer.color}">${SR.face(t.trainer)}</span><div><b>${esc(t.trainer.name)}</b><span>${esc(t.trainer.role)}</span></div></div>
           <div class="facts">
             <div><b>${t.attendance.length}/${t.total}</b><span>Sessions held</span></div>
             <div><b>${t.attendance.length ? pct(present, t.attendance.length) + "%" : "–"}</b><span>Attendance</span></div>

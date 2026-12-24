@@ -1,0 +1,10 @@
+PLACEHOLDER PHOTOS. Stock models from Pexels, not the real trainers.
+Replace each file with the trainer's own photo (square, about 480 x 480, same file name) before the site goes live.
+
+priya.webp  https://www.pexels.com/photo/7580948/
+arjun.webp  https://www.pexels.com/photo/8134707/
+neha.webp  https://www.pexels.com/photo/17943555/
+kabir.webp  https://www.pexels.com/photo/16444651/
+rahul.webp  https://www.pexels.com/photo/5876516/
+
+https://www.pexels.com/license/

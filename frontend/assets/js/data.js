@@ -7,13 +7,14 @@
 ===================================================================== */
 window.SR = window.SR || {};
 
+/* Trainer photos are placeholders (stock models). Replace the files in assets/img/mentors/ with the real photos, keeping the same names. */
 SR.instructors = {
-  skillradius: { name: "SkillRadius Studio", role: "In-house curriculum team", color: "#3c59c8", bio: "Our curriculum team designs every course with working professionals and reviews it each quarter so the content stays current." },
-  priya: { name: "Priya Raman", role: "Senior Engineer, ex-Flipkart", color: "#7a4fe0", bio: "Priya has shipped web platforms used by millions and has trained 3,000+ developers in React and Node.js over the last six years." },
-  arjun: { name: "Arjun Menon", role: "Analytics Lead, Fintech", color: "#1b7f45", bio: "Arjun leads a 12-person analytics team and teaches practical, business-first data analysis with Python, SQL and Power BI." },
-  neha: { name: "Neha Kapoor", role: "Product Designer", color: "#e2445c", bio: "Neha designs consumer apps and runs hands-on design sprints for startups and student teams across Bengaluru." },
-  kabir: { name: "Kabir Shah", role: "Filmmaker & Creator", color: "#c2410c", bio: "Kabir shoots brand films on phones and mirrorless cameras and has taught mobile filmmaking to 20,000+ creators." },
-  rahul: { name: "Dr. Rahul Sharma", role: "Director, SkillRadius Academy", color: "#1e3fbf", bio: "Rahul oversees certification standards and exam quality at SkillRadius and has 15 years of experience in software education." }
+  skillradius: { name: "SkillRadius Studio", photo: "assets/img/logo-mark.svg", logo: true, role: "In-house curriculum team", color: "#3c59c8", bio: "Our curriculum team designs every course with working professionals and reviews it each quarter so the content stays current." },
+  priya: { name: "Priya Raman", photo: "assets/img/mentors/priya.webp", role: "Senior Engineer, ex-Flipkart", color: "#7a4fe0", bio: "Priya has shipped web platforms used by millions and has trained 3,000+ developers in React and Node.js over the last six years." },
+  arjun: { name: "Arjun Menon", photo: "assets/img/mentors/arjun.webp", role: "Analytics Lead, Fintech", color: "#1b7f45", bio: "Arjun leads a 12-person analytics team and teaches practical, business-first data analysis with Python, SQL and Power BI." },
+  neha: { name: "Neha Kapoor", photo: "assets/img/mentors/neha.webp", role: "Product Designer", color: "#e2445c", bio: "Neha designs consumer apps and runs hands-on design sprints for startups and student teams across Bengaluru." },
+  kabir: { name: "Kabir Shah", photo: "assets/img/mentors/kabir.webp", role: "Filmmaker & Creator", color: "#c2410c", bio: "Kabir shoots brand films on phones and mirrorless cameras and has taught mobile filmmaking to 20,000+ creators." },
+  rahul: { name: "Dr. Rahul Sharma", photo: "assets/img/mentors/rahul.webp", role: "Director, SkillRadius Academy", color: "#1e3fbf", bio: "Rahul oversees certification standards and exam quality at SkillRadius and has 15 years of experience in software education." }
 };
 
 SR.courses = [

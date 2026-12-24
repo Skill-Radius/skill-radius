@@ -136,7 +136,7 @@
     return `<div class="tt-row" role="listitem">
       <div class="tt-date"><span class="d">${String(d.getDate()).padStart(2, "0")}</span><span class="m">${d.toLocaleDateString("en-IN", { month: "short" })}</span><span class="w">${days > 1 ? "in " + days + " days" : days === 1 ? "tomorrow" : "today"}</span></div>
       <img class="tt-img" src="${t.img}" alt="" loading="lazy">
-      <div class="tt-main"><h3><a href="training.html#${t.id}">${esc(t.title)}</a></h3><div class="tt-by"><i style="background:${tr.color}">${SR.initials(tr.name)}</i>${esc(tr.name)} <span>· ${esc(tr.role)}</span></div></div>
+      <div class="tt-main"><h3><a href="training.html#${t.id}">${esc(t.title)}</a></h3><div class="tt-by"><i style="background:${tr.color}">${SR.face(tr)}</i>${esc(tr.name)} <span>· ${esc(tr.role)}</span></div></div>
       <div class="tt-when">${esc(t.days)}, ${esc(t.time)}<small>${t.mode === "online" ? "Live online" : "In person · " + esc(t.batch.replace(" Studio", ""))} · ${t.weeks ? t.weeks + " weeks" : "2 days"}</small></div>
       <div class="tt-seats${left <= 8 ? " low" : ""}"><b>${left} of ${t.seats}</b> seats left<div class="bar"><span style="width:${Math.round(t.taken / t.seats * 100)}%"></span></div></div>
       <div class="tt-buy"><span class="p">${inr(t.price)}${t.mrp > t.price ? `<s>${inr(t.mrp)}</s>` : ""}</span><a class="btn${left <= 8 ? "" : " ghost"}" href="training.html#${t.id}">${SR.isEnrolled("trainings", t.id) ? "View batch" : "Reserve seat"}</a></div>

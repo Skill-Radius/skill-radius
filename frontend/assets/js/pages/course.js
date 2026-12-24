@@ -73,7 +73,7 @@
         ${c.requirements.length ? `<section class="sec"><h2>Requirements</h2><ul class="inc">${c.requirements.map(r => `<li>${fi("arrow_forward_ios", 'style="width:14px;height:14px;color:var(--primary)"')}${esc(r)}</li>`).join("")}</ul></section>` : ""}
         <section class="sec" id="instructor"><h2>Instructor</h2>
           <div class="card instructor" style="margin-top:16px">
-            <span class="avatar-i" style="background:${tr.color}">${SR.initials(tr.name)}</span>
+            <span class="avatar-i" style="background:${tr.color}">${SR.face(tr)}</span>
             <div><h3>${esc(tr.name)}</h3><p class="small muted">${esc(tr.role)}</p><p style="margin-top:10px">${esc(tr.bio)}</p>${c.instructor !== "skillradius" ? `<a class="link small" href="instructor.html#${c.instructor}" style="display:inline-block;margin-top:8px">View profile →</a>` : ""}</div>
           </div>
         </section>

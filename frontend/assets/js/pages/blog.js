@@ -4,7 +4,7 @@
   const page = document.querySelector('meta[name="sr-page"]').content;
   const author = (k) => SR.trainer(k);
   const byline = (p) => `${esc(author(p.author).name)} · ${SR.fmtDate(p.date, { day: "numeric", month: "short", year: "numeric" })} · ${p.read} min read`;
-  const av = (k) => { const a = author(k); return `<span class="avatar-i" style="background:${a.color}">${SR.initials(a.name)}</span>`; };
+  const av = (k) => { const a = author(k); return `<span class="avatar-i" style="background:${a.color}">${SR.face(a)}</span>`; };
   const date = (p) => SR.fmtDate(p.date, { day: "numeric", month: "short", year: "numeric" });
   const card = (p, i = 0) => `<article class="post-card" style="--i:${i}"><div class="im"><img src="${p.img}" alt="" loading="lazy"><span class="cat">${esc(p.cat)}</span></div><div class="b"><h3><a href="article.html#${p.slug}">${esc(p.title)}</a></h3><p>${esc(p.excerpt)}</p><div class="by">${av(p.author)}<span><b>${esc(author(p.author).name)}</b>${date(p)} · ${p.read} min read</span><i class="go">${icon("arrow")}</i></div></div></article>`;
 
@@ -58,7 +58,7 @@
           <span class="ar-cat">${esc(p.cat)}</span>
           <h1>${esc(p.title)}</h1>
           <p class="ar-dek">${esc(p.excerpt)}</p>
-          <div class="ar-meta"><a class="ar-au" href="instructor.html#${p.author}"><span class="avatar-i" style="background:${a.color}">${SR.initials(a.name)}</span><span><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span></a>
+          <div class="ar-meta"><a class="ar-au" href="instructor.html#${p.author}"><span class="avatar-i" style="background:${a.color}">${SR.face(a)}</span><span><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span></a>
             <span class="ar-d">${fi("schedule")}${SR.fmtDate(p.date, { day: "numeric", month: "long", year: "numeric" })}</span><span class="ar-d">${fi("auto_stories")}${p.read} min read</span></div>
         </div>
       </section>
@@ -74,7 +74,7 @@
         <article class="ar-body">
           <div class="prose">${body}</div>
           <div class="ar-tags"><span>Filed under</span><a href="blog.html">${esc(p.cat)}</a><a href="blog.html">Careers</a><a href="blog.html">Learning</a></div>
-          <div class="ar-author"><span class="avatar-i" style="background:${a.color}">${SR.initials(a.name)}</span><div><small>Written by</small><b>${esc(a.name)}</b><span>${esc(a.role)}</span><p>${esc(a.bio || "")}</p><a class="link small" href="instructor.html#${p.author}">View profile ${icon("arrow")}</a></div></div>
+          <div class="ar-author"><span class="avatar-i" style="background:${a.color}">${SR.face(a)}</span><div><small>Written by</small><b>${esc(a.name)}</b><span>${esc(a.role)}</span><p>${esc(a.bio || "")}</p><a class="link small" href="instructor.html#${p.author}">View profile ${icon("arrow")}</a></div></div>
         </article>
         <aside class="ar-side">
           ${heads.length ? `<nav class="ar-toc" aria-label="In this article"><b>In this article</b><div class="lg-prog" aria-hidden="true"><i id="ar-bar"></i></div><ol>${heads.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join("")}</ol></nav>` : ""}

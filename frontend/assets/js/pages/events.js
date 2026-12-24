@@ -6,7 +6,7 @@
   let type = "All";
   const isReg = (id) => SR.eventRegs().includes(id);
   const when = (d) => d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  const host = (h) => `<div class="ev-host"><span class="avatar-i" style="background:${h.color}">${SR.initials(h.name)}</span><span><b>${esc(h.name)}</b><small>${esc(h.role)}</small></span></div>`;
+  const host = (h) => `<div class="ev-host"><span class="avatar-i" style="background:${h.color}">${SR.face(h)}</span><span><b>${esc(h.name)}</b><small>${esc(h.role)}</small></span></div>`;
   const action = (e, big) => {
     const full = e.registered >= e.seats;
     return isReg(e.id) ? `<button class="btn ${big ? "" : "sm "}ok" type="button" data-ics="${e.id}">${icon("cal")}Added · Add to calendar</button>`

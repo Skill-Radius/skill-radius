@@ -43,7 +43,9 @@
     const t = last.date + c.exam.retakeDays * 864e5; return t > Date.now() ? t : 0;
   };
   SR.money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
-  Object.assign(SR, { $, $$, esc, inr, off, pct, initials, fmtDate, stars, hashId });
+  /* Inside a trainer's circle: their photo, or initials if there is none */
+  const face = (p) => p.photo ? `<img class="face${p.logo ? " logo" : ""}" src="${esc(p.photo)}" alt="">` : initials(p.name);
+  Object.assign(SR, { $, $$, esc, inr, off, pct, initials, face, fmtDate, stars, hashId });
 
   /* ---------- Icons ---------- */
   const P = {
@@ -632,7 +634,7 @@
       </dl>
       ${SR.countdownHTML ? SR.countdownHTML(t) : ""}
       <div class="seats">${t.taken} of ${t.seats} seats filled<div class="bar"><span style="width:${pct(t.taken, t.seats)}%"></span></div></div>
-      <div class="trainer"><span class="avatar-i" style="background:${tr.color}">${initials(tr.name)}</span><div><b>${esc(tr.name)}</b><span>${esc(tr.role)}</span></div></div>
+      <div class="trainer"><span class="avatar-i" style="background:${tr.color}">${face(tr)}</span><div><b>${esc(tr.name)}</b><span>${esc(tr.role)}</span></div></div>
       <div class="end"><span class="price"><s>${inr(t.mrp)}</s><b>${inr(t.price)}</b></span><a class="btn" href="training.html#${t.id}">${SR.isEnrolled("trainings", t.id) ? "View batch" : "Reserve a seat"}</a></div>
     </article>`;
   };
