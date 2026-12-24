@@ -9,10 +9,11 @@
   const article = (x, open) => `<details ${open ? "open" : ""}><summary>${esc(x.q)}${icon("plus")}</summary><div class="body">${esc(x.a)}</div>${feedback}</details>`;
 
   function showTopic() {
-    const c = SR.help.find(x => x.id === location.hash.slice(1));
+    // #q=<question> comes from the site search and opens that answer
+    const want = new URLSearchParams(location.hash.slice(1)).get("q"), one = want && all.find(x => x.q === want), c = one ? one.cat : SR.help.find(x => x.id === location.hash.slice(1));
     $$(".help-cat").forEach(a => a.style.borderColor = c && a.dataset.cat === c.id ? "var(--primary)" : "");
     if (!c) { $("#topic").innerHTML = `<h2 style="font-size:22px;font-weight:600;margin-bottom:14px">Popular questions</h2><div class="acc faq">${["How do I get a GST invoice?", "How do refunds work?", "Where do I find the join link?", "When can I take the exam?", "What happens if I fail?", "How does the proctored exam work?"].map(q => all.find(x => x.q === q)).filter(Boolean).map(x => article(x)).join("")}</div>`; return; }
-    $("#topic").innerHTML = `<h2 style="font-size:22px;font-weight:600;margin-bottom:14px">${esc(c.title)}</h2><div class="acc faq">${c.items.map(([q, a], i) => article({ q, a }, i === 0)).join("")}</div>`;
+    $("#topic").innerHTML = `<h2 style="font-size:22px;font-weight:600;margin-bottom:14px">${esc(c.title)}</h2><div class="acc faq">${c.items.map(([q, a], i) => article({ q, a }, one ? q === want : i === 0)).join("")}</div>`;
   }
   function search(q) {
     const box = $("#results");
@@ -31,4 +32,5 @@
   });
   addEventListener("hashchange", () => { showTopic(); $("#topic").scrollIntoView({ behavior: "smooth", block: "start" }); });
   showTopic();
+  if (location.hash.startsWith("#q=")) requestAnimationFrame(() => { const d = $("#topic details[open]"); if (d) d.scrollIntoView({ block: "center" }); });
 })();

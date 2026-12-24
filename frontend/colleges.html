@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Industrial Training for Colleges · SkillRadius</title>
+<meta name="description" content="Bring industrial training to your college: live batches taught by working professionals, online or on campus.">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<meta name="sr-page" content="colleges">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:title" content="Industrial Training for Colleges · SkillRadius">
+<meta property="og:description" content="Bring industrial training to your college: live batches taught by working professionals, online or on campus.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/extra-pages.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+  <section class="band section co-hero">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">SkillRadius for colleges</span>
+        <h1>Industrial training <span class="hl">for your students</span></h1>
+        <p class="lead">Live batches taught by people who work in the field, planned around your semester. Students finish with a real project and a certificate anyone can check.</p>
+        <div class="btn-row"><a class="btn lg" href="#proposal" data-scroll>Plan a batch</a><a class="btn ghost lg" href="#students" data-scroll>I'm a student</a></div>
+        <div class="check-row" id="checks"></div>
+      </div>
+      <div class="split-media"><img src="assets/img/live/finish.webp" alt="Five college students with backpacks standing together outside a campus building"></div>
+    </div>
+  </section>
+  <section class="band section"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Programs</span><h2>What your students can train in</h2><p>These run as open batches today. We can run a separate batch for your college.</p></div>
+    <div class="co-progs" id="programs"></div>
+  </div></section>
+  <section class="band section alt"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Where it happens</span><h2>Pick what suits your timetable</h2></div>
+    <div class="grid-3" id="ways"></div>
+  </div></section>
+  <section class="band section"><div class="wrap co-two">
+    <div><span class="eyebrow">For the college</span><h2>What your placement cell gets</h2><ul class="check-list" id="for-college"></ul></div>
+    <div><span class="eyebrow">For students</span><h2>What each student gets</h2><ul class="check-list" id="for-student"></ul></div>
+  </div></section>
+  <section class="band section alt"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">How it works</span><h2>From first call to certificates</h2></div>
+    <div class="steps"><div class="step"><span class="n">1</span><h3>Tell us your needs</h3><p>Branch, year, number of students and when you want to start.</p></div><div class="step"><span class="n">2</span><h3>Agree the plan</h3><p>We share a syllabus, schedule and quote for your college to approve.</p></div><div class="step"><span class="n">3</span><h3>Run the batch</h3><p>Live classes, assignments and one real project, with attendance recorded.</p></div><div class="step"><span class="n">4</span><h3>Certify</h3><p>Students who complete the batch get a certificate with its own ID.</p></div></div>
+  </div></section>
+  <section class="band section" id="students"><div class="wrap">
+    <div class="sr-band"><span class="sh a" aria-hidden="true"></span><span class="sh b" aria-hidden="true"></span><span class="sh c" aria-hidden="true"></span>
+      <div class="t"><span class="k">Joining on your own?</span><h2>You don't need your college to sign up</h2><p>Join any open batch yourself. Ask your training and placement cell first if you want it to count towards your degree.</p><ul><li>Student discount with a college ID</li><li>Weekend and evening batches</li></ul></div>
+      <div class="sr-band-cta"><a class="btn" href="trainings.html">See open batches</a><a class="btn ghost" href="scholarships.html">Student discount</a></div></div>
+  </div></section>
+  <section class="band section alt" id="proposal"><div class="wrap split" style="align-items:start">
+    <div class="co-ask"><span class="eyebrow">Plan a batch</span><h2>Get a plan for your college</h2><p class="muted">Share a few details. We'll reply within one working day with a syllabus, schedule and quote.</p><ul class="co-contact" id="co-contact"></ul></div>
+    <form class="card stack" id="lead" data-lead="college"><div class="form-grid">
+      <div class="field"><label for="c-name">Your name <span class=req>*</span></label><input id="c-name" name="name" data-req autocomplete="name"></div><div class="field"><label for="c-role">Your role <span class=req>*</span></label><input id="c-role" name="role" data-req placeholder="e.g. Placement officer"></div>
+      <div class="field"><label for="c-col">College or university <span class=req>*</span></label><input id="c-col" name="organisation" data-req autocomplete="organization"></div><div class="field"><label for="c-city">City <span class=req>*</span></label><input id="c-city" name="city" data-req autocomplete="address-level2"></div>
+      <div class="field"><label for="c-email">Work email <span class=req>*</span></label><input id="c-email" name="email" data-req type="email" data-kind="email" autocomplete="email"></div><div class="field"><label for="c-phone">Phone <span class=req>*</span></label><input id="c-phone" name="phone" data-req data-kind="phone" inputmode="numeric" autocomplete="tel"></div>
+      <div class="field"><label for="c-size">Number of students <span class=req>*</span></label><select id="c-size" name="size" data-req><option value="">Choose</option><option>Up to 40</option><option>41–120</option><option>121–300</option><option>More than 300</option></select></div><div class="field"><label for="c-mode">Where</label><select id="c-mode" name="mode"><option value="">Choose</option><option>Live online</option><option>On campus</option><option>Bengaluru studio</option><option>Not sure yet</option></select></div>
+      <div class="field full"><label for="c-prog">Program</label><select id="c-prog" name="program"><option value="">Not sure yet</option></select></div>
+      <div class="field full"><label for="c-msg">Branch, year and preferred dates</label><textarea id="c-msg" name="message" placeholder="e.g. 60 third-year CSE students, June"></textarea></div>
+    </div><label class="checkbox"><input type="checkbox" name="consent" data-req><span>I agree to be contacted about training for my college.</span></label><button class="btn lg" type="submit" style="justify-self:start">Request a plan</button></form>
+  </div></section>
+  <section class="band section tight"><div class="wrap narrow"><div class="sec-head"><h2>Questions from colleges</h2></div><div class="acc faq" id="faq"></div></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/batch-art.js"></script>
+<script src="assets/js/fx.js"></script>
+<script src="assets/js/pages/colleges.js"></script>
+</body>
+</html>

@@ -37,7 +37,7 @@
     SR.publicCerts().forEach(c => list.push({ g: "Certifications", t: c.title, s: `${c.code || c.cat} · ${inr(c.price)} · ${c.validity} years validity`, img: c.img, href: "certification.html#" + c.id, hay: [c.title, c.cat, c.level, ...(c.skills || [])].join(" ") }));
     SR.openTrainings().forEach(t => list.push({ g: "Industrial training", t: t.title, s: `${t.mode === "online" ? "Live online" : "In person"} · starts ${SR.fmtDate(t.start, { day: "numeric", month: "short" })} · ${t.seats - t.taken} seats left`, img: t.img, href: "training.html#" + t.id, hay: [t.title, t.summary, t.cat, ...(t.topics || [])].join(" ") }));
     SR.paths.forEach(p => list.push({ g: "Career paths", t: p.title, s: `${p.months} months · ${p.salary} starting salaries`, img: p.img, href: "path.html#" + p.id, hay: [p.title, p.role, p.summary, ...(p.skills || [])].join(" ") }));
-    [["Verify a certificate", "verify.html", "cert", "check certificate id employer"], ["Free events & webinars", "events.html", "cal", "webinar workshop free event"], ["Help centre", "help.html", "help", "support faq question payment refund"], ["Contact us", "contact.html", "phone", "call email address office talk human counsellor"], ["Placements", "placements.html", "trend", "jobs hiring salary placement"], ["For Business", "business.html", "users", "team corporate company training"], ["Scholarships", "scholarships.html", "award", "discount financial aid scholarship"], ["Refer & earn", "refer.html", "heart", "referral invite friend reward"], ["Become a trainer", "teach.html", "training", "teach instructor mentor"], ["Blog", "blog.html", "file", "articles guides news"]]
+    [["Verify a certificate", "verify.html", "cert", "check certificate id employer"], ["Free events & webinars", "events.html", "cal", "webinar workshop free event"], ["Help centre", "help.html", "help", "support faq question payment refund"], ["Contact us", "contact.html", "phone", "call email address office talk human counsellor"], ["Placements", "placements.html", "trend", "jobs hiring salary placement"], ["For Business", "business.html", "users", "team corporate company training"], ["For Colleges", "colleges.html", "book", "college university campus students industrial training"], ["Email preferences", "email-preferences.html", "mail", "unsubscribe newsletter emails"], ["Scholarships", "scholarships.html", "award", "discount financial aid scholarship"], ["Refer & earn", "refer.html", "heart", "referral invite friend reward"], ["Become a trainer", "teach.html", "training", "teach instructor mentor"], ["Blog", "blog.html", "file", "articles guides news"]]
       .forEach(([t, href, ic, k]) => list.push({ g: "Pages", t, s: "", ic, href, hay: t + " " + k }));
     return list;
   }
@@ -75,7 +75,7 @@
     back.innerHTML = `<div class="qs" role="dialog" aria-modal="true" aria-label="Search SkillRadius">
       <div class="qs-in">${fi("search")}<input id="qs-q" type="search" placeholder="Search training, certifications, courses…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="qs-list"><kbd>Esc</kbd></div>
       <div class="qs-list" id="qs-list" role="listbox"></div>
-      <div class="qs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span class="sp"></span><a href="courses.html">Browse the full catalogue →</a></div>
+      <div class="qs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span class="sp"></span><a href="search.html" data-all>See all results →</a></div>
     </div>`;
     document.body.appendChild(back); document.documentElement.classList.add("qs-open");
     const q = $("#qs-q", back), list = $("#qs-list", back);
@@ -97,11 +97,12 @@
       }
     }
     const move = (d) => { if (!items.length) return; sel = (sel + d + items.length) % items.length; $$(".qs-row", list).forEach((r, i) => { r.classList.toggle("on", i === sel); r.setAttribute("aria-selected", i === sel); if (i === sel) r.scrollIntoView({ block: "nearest" }); }); };
+    $("[data-all]", back).addEventListener("click", e => { e.preventDefault(); const v = q.value.trim(); if (/search\.html$/.test(location.pathname)) close(); location.href = "search.html" + (v ? "#q=" + encodeURIComponent(v) : ""); });
     q.addEventListener("input", () => { sel = 0; render(); });
     q.addEventListener("keydown", e => {
       if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
-      else if (e.key === "Enter") { e.preventDefault(); const it = items[sel]; location.href = it ? it.href : "courses.html#q=" + encodeURIComponent(q.value.trim()); }
+      else if (e.key === "Enter") { e.preventDefault(); const it = items[sel]; location.href = it ? it.href : "search.html#q=" + encodeURIComponent(q.value.trim()); }
     });
     list.addEventListener("mousemove", e => { const r = e.target.closest(".qs-row"); if (r && +r.dataset.i !== sel) { sel = +r.dataset.i; move(0); } });
     list.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) { q.value = b.dataset.q; sel = 0; render(); q.focus(); } });

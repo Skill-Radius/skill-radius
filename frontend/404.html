@@ -40,7 +40,7 @@
     <div class="nf-art" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="d">4</span><span class="o"><img src="assets/img/logo-mark.svg" alt=""></span><span class="d">4</span></div>
     <h1>We couldn't find that page</h1>
     <p>The link may be broken, or the course may have moved. Search for what you need, or head back home.</p>
-    <form class="searchbar" id="f" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search courses" aria-label="Search courses"><button class="btn" type="submit">Search</button></form>
+    <form class="searchbar" id="f" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search SkillRadius" aria-label="Search SkillRadius"><button class="btn" type="submit">Search</button></form>
     <div class="btn-row" style="margin-top:8px"><a class="btn" href="index.html">Go to home</a><a class="btn ghost" href="courses.html">Browse courses</a></div>
     <div class="nf-links"><span>Popular right now</span><a href="certifications.html">Certifications</a><a href="trainings.html">Industrial training</a><a href="events.html">Free events</a><a href="verify.html">Verify a certificate</a><a href="help.html">Help centre</a></div>
   </div>
@@ -49,6 +49,6 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/fx.js"></script>
-<script>SR.$("#f").addEventListener("submit", e => { e.preventDefault(); location.href = "courses.html#q=" + encodeURIComponent(SR.$("#q").value.trim()); });</script>
+<script>SR.$("#f").addEventListener("submit", e => { e.preventDefault(); location.href = "search.html#q=" + encodeURIComponent(SR.$("#q").value.trim()); });</script>
 </body>
 </html>

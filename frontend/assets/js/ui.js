@@ -664,7 +664,7 @@
         <div class="mg-foot"><a class="mg-all" href="trainings.html">See all batches ${icon("arrow")}</a><a class="mg-all soft" href="events.html">Free webinars ${icon("arrow")}</a></div></div>`;
     },
     explore: () => {
-      const items = [["paths.html", "target", "Career paths", "Job-ready tracks with placement support"], ["events.html", "cal", "Free webinars", "Live sessions with industry experts"], ["placements.html", "trend", "Placements", "Where our learners got hired"], ["business.html", "users", "For business", "Train your team with SkillRadius"], ["scholarships.html", "award", "Scholarships", "Financial aid for deserving learners"], ["instructors.html", "training", "Our trainers", "Meet the people who teach"], ["blog.html", "file", "Blog", "Guides, career tips and news"], ["help.html", "help", "Help centre", "Answers to common questions"]];
+      const items = [["paths.html", "target", "Career paths", "Job-ready tracks with placement support"], ["events.html", "cal", "Free webinars", "Live sessions with industry experts"], ["placements.html", "trend", "Placements", "Where our learners got hired"], ["business.html", "users", "For business", "Train your team with SkillRadius"], ["colleges.html", "book", "For colleges", "Industrial training for your students"], ["scholarships.html", "award", "Scholarships", "Financial aid for deserving learners"], ["instructors.html", "training", "Our trainers", "Meet the people who teach"], ["blog.html", "file", "Blog", "Guides, career tips and news"], ["help.html", "help", "Help centre", "Answers to common questions"], ["search.html", "search", "Search the site", "Find any program, article or page"]];
       return `<div class="mg mg-explore">${items.map(([h, ic, t, d]) => `<a class="mg-tile" href="${h}"><span class="ic">${icon(ic)}</span><b>${t}</b><small>${d}</small></a>`).join("")}</div>`;
     }
   };
@@ -677,7 +677,7 @@
     const links = [homeLink, ["trainings", "trainings.html", "training", "Industrial Training"], ["certifications", "certifications.html", "cert", "Certifications"], ["courses", "courses.html", "book", "Courses"]];
     const sub = { course: "courses", training: "trainings", certification: "certifications", learn: "dashboard", profile: "", "exam-rules": "certifications", "exam-result": "certifications", certificate: "dashboard", assignment: "dashboard" };
     const navHTML = links.map(([k, href, ic, label]) => `<a href="${href}" ${cur === k || sub[cur] === k ? 'aria-current="page"' : ""}>${icon(ic)}${label}</a>`).join("");
-    const moreHTML = [["paths.html", "Learning paths"], ["events.html", "Free events"], ["business.html", "For Business"], ["placements.html", "Placements"], ["blog.html", "Blog"], ["help.html", "Help center"], ["verify.html", "Verify a certificate"], ["contact.html", "Contact"]].map(([h, l]) => `<a href="${h}">${l}</a>`).join("");
+    const moreHTML = [["search.html", "Search"], ["paths.html", "Learning paths"], ["events.html", "Free events"], ["business.html", "For Business"], ["colleges.html", "For Colleges"], ["placements.html", "Placements"], ["blog.html", "Blog"], ["help.html", "Help center"], ["verify.html", "Verify a certificate"], ["contact.html", "Contact"]].map(([h, l]) => `<a href="${h}">${l}</a>`).join("");
     const right = u ? `
       <div class="user-wrap">
         <button class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
@@ -790,8 +790,8 @@
             </div>
           </div>
           ${col("Programs", [["trainings.html", "Industrial training"], ["certifications.html", "Certifications"], ["courses.html", "Courses"], ["paths.html", "Career paths"], ["events.html", "Free webinars", "Free"], ["scholarships.html", "Scholarships"]])}
-          ${col("Company", [["about.html", "About us"], ["placements.html", "Placements"], ["business.html", "For business"], ["teach.html", "Become a trainer"], ["careers.html", "Careers", "Hiring"], ["press.html", "Press"], ["blog.html", "Blog"]])}
-          ${col("Support", [["help.html", "Help centre"], ["contact.html", "Contact us"], ["verify.html", "Verify a certificate"], ["refer.html", "Refer &amp; earn"], ["instructors.html", "Our trainers"], ["sitemap.html", "Sitemap"]])}
+          ${col("Company", [["about.html", "About us"], ["placements.html", "Placements"], ["business.html", "For business"], ["colleges.html", "For colleges"], ["teach.html", "Become a trainer"], ["careers.html", "Careers", "Hiring"], ["press.html", "Press"], ["blog.html", "Blog"]])}
+          ${col("Support", [["help.html", "Help centre"], ["contact.html", "Contact us"], ["verify.html", "Verify a certificate"], ["refer.html", "Refer &amp; earn"], ["instructors.html", "Our trainers"], ["search.html", "Search"], ["email-preferences.html", "Email preferences"], ["sitemap.html", "Sitemap"]])}
           ${col("Legal", [["terms.html", "Terms &amp; conditions"], ["privacy.html", "Privacy policy"], ["refund-policy.html", "Refund policy"], ["delivery-policy.html", "Delivery policy"], ["cookie-policy.html", "Cookie policy"], ["grievance.html", "Grievance redressal"], ["accessibility.html", "Accessibility"]])}
         </div>
         <div class="f-trust">
@@ -815,7 +815,7 @@
       e.preventDefault(); const inp = $("#f-news-email"), v = inp.value.trim();
       if (!SR.validEmail(v)) { inp.classList.add("bad"); inp.focus(); SR.toast("Enter a valid email address to subscribe."); return; }
       inp.classList.remove("bad"); SR.addLead && SR.addLead("newsletter", { email: v }); // → Replace with POST /api/newsletter
-      nf.innerHTML = `<p class="f-done">${icon("check")}<span>You're subscribed. Watch for our next email at <b>${esc(v)}</b>.</span></p>`;
+      nf.innerHTML = `<p class="f-done">${icon("check")}<span>You're subscribed. Watch for our next email at <b>${esc(v)}</b>. <a href="email-preferences.html#e=${encodeURIComponent(v)}">Change or unsubscribe</a></span></p>`;
     });
   }
   SR.validEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
