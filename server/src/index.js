@@ -1,12 +1,18 @@
 import { loadConfig } from "./config.js";
 import { createApp } from "./app.js";
 import { connectDb, closeDb } from "./db.js";
+import { mongoStore } from "./store/mongo.js";
+import { memoryStore } from "./store/memory.js";
 
 const config = loadConfig();
-const app = createApp(config);
+// No database set on your own computer: keep everything in memory so the site can be tried end to end.
+const local = !config.mongoUri && !config.isProd;
+if (local) console.warn("[api] MONGODB_URI is not set: using a temporary in-memory store. Everything is lost when the API stops.");
+const store = local ? memoryStore() : mongoStore();
+const app = createApp(config, { store });
 
 const server = app.listen(config.port, () => console.info(`[api] listening on port ${config.port} (${config.nodeEnv})`));
-connectDb(config.mongoUri);
+if (!local) connectDb(config.mongoUri).then((ok) => ok && store.ensureIndexes()).catch((e) => console.error("[db] could not prepare indexes:", e.message));
 
 // Finish in-flight requests before Render stops the instance on a redeploy.
 const shutdown = (signal) => {

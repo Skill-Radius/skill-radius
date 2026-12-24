@@ -3,14 +3,33 @@ import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import { health } from "./routes/health.js";
-import { notFound, errorHandler } from "./middleware/errors.js";
+import { authRoutes } from "./routes/auth.js";
+import { leadRoutes } from "./routes/leads.js";
+import { orderRoutes } from "./routes/orders.js";
+import { sessions } from "./middleware/session.js";
+import { ApiError, notFound, errorHandler } from "./middleware/errors.js";
+import { memoryStore } from "./store/memory.js";
+import { createMailer } from "./lib/mail.js";
+import { createRazorpay } from "./lib/razorpay.js";
+import { loadCatalog } from "./lib/catalog.js";
 
-export function createApp(config, log = console) {
+// Everything the routes use can be swapped, which is how the tests run without a database, mail or Razorpay.
+export function createApp(config, deps = {}) {
+  const log = deps.log || console, store = deps.store || memoryStore();
+  const mailer = deps.mailer || createMailer(config.mail, log), razorpay = deps.razorpay || createRazorpay(config.razorpay);
+  const catalog = deps.catalog || loadCatalog(), sess = sessions(config, store);
+  const limit = (perMinute) => deps.limits === false ? (_q, _s, next) => next() : rateLimit({ windowMs: 60_000, limit: perMinute, standardHeaders: "draft-7", legacyHeaders: false, message: { error: { code: "rate_limited", message: "Too many requests. Please try again in a minute." } } });
+  const ctx = { config, store, mailer, razorpay, catalog, sess, log };
+
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1); // Render sits in front of the app; needed for correct client IPs
 
   app.use(helmet());
+  app.use(health);
+  const orders = orderRoutes(ctx);
+  app.use(orders.webhook); // server-to-server and signed, so it sits outside CORS and the JSON parser
+
   app.use(cors({
     origin(origin, cb) {
       // No Origin header: server-to-server calls, health checks, curl.
@@ -22,12 +41,16 @@ export function createApp(config, log = console) {
   }));
   app.use(express.json({ limit: "100kb" }));
 
-  app.use(health);
-
   const api = express.Router();
-  api.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-7", legacyHeaders: false, message: { error: { code: "rate_limited", message: "Too many requests. Please try again in a minute." } } }));
-  api.get("/", (_req, res) => res.json({ name: "SkillRadius API", version: "v1" }));
-  // Feature routes (accounts, catalogue, payments…) are mounted here as they are built.
+  api.use(limit(120));
+  api.get("/", (_req, res) => res.json({ name: "SkillRadius API", version: "v1", payments: razorpay.enabled }));
+  // Everything below reads or writes data
+  api.use((_req, _res, next) => next(store.ready() ? undefined : new ApiError(503, "db_unavailable", "The service is starting up. Please try again in a moment.")));
+  api.use(sess.load);
+  api.use("/auth", limit(30), authRoutes(ctx));
+  api.post("/leads", limit(10));
+  api.use(leadRoutes(ctx));
+  api.use(orders.router);
   app.use("/api/v1", api);
 
   app.use(notFound);

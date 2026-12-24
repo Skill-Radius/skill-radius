@@ -1,10 +1,11 @@
 // Reads and checks settings from environment variables once, at start-up.
 // Anything secret (database password, keys) lives only in the environment, never in this repo.
+import { randomBytes } from "node:crypto";
 
 const list = (v) => String(v || "").split(",").map((s) => s.trim()).filter(Boolean);
 
 export function loadConfig(env = process.env) {
-  const nodeEnv = env.NODE_ENV || "development";
+  const nodeEnv = env.NODE_ENV || "development", isProd = nodeEnv === "production";
   const port = Number(env.PORT || 4000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`PORT must be a number between 1 and 65535, got "${env.PORT}"`);
 
@@ -13,7 +14,24 @@ export function loadConfig(env = process.env) {
 
   const corsOrigins = list(env.CORS_ORIGINS);
   if (!corsOrigins.length) corsOrigins.push("https://skillradius.in", "https://www.skillradius.in");
-  if (nodeEnv !== "production") corsOrigins.push("http://localhost:8080", "http://localhost:8765");
+  if (!isProd) corsOrigins.push("http://localhost:8080", "http://localhost:8765");
 
-  return Object.freeze({ nodeEnv, isProd: nodeEnv === "production", port, mongoUri, corsOrigins: [...new Set(corsOrigins)] });
+  // Signs login codes and reset links. Sessions survive a restart only if this stays the same.
+  let sessionSecret = (env.SESSION_SECRET || "").trim();
+  if (sessionSecret && sessionSecret.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters");
+  if (!sessionSecret && isProd && mongoUri) throw new Error("SESSION_SECRET is required in production");
+  if (!sessionSecret) sessionSecret = randomBytes(32).toString("hex");
+
+  const razorpay = { keyId: (env.RAZORPAY_KEY_ID || "").trim(), keySecret: (env.RAZORPAY_KEY_SECRET || "").trim(), webhookSecret: (env.RAZORPAY_WEBHOOK_SECRET || "").trim(), api: (env.RAZORPAY_API || "https://api.razorpay.com").replace(/\/$/, "") };
+  if (!!razorpay.keyId !== !!razorpay.keySecret) throw new Error("Set both RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET, or neither");
+
+  const smtpUrl = (env.SMTP_URL || "").trim();
+  if (smtpUrl && !/^smtps?:\/\//.test(smtpUrl)) throw new Error("SMTP_URL must start with smtp:// or smtps://");
+
+  return Object.freeze({
+    nodeEnv, isProd, port, mongoUri, corsOrigins: [...new Set(corsOrigins)], sessionSecret,
+    siteUrl: (env.SITE_URL || "https://skillradius.in").replace(/\/$/, ""),
+    razorpay: Object.freeze(razorpay),
+    mail: Object.freeze({ smtpUrl, from: env.MAIL_FROM || "SkillRadius <support@skillradius.in>", team: (env.MAIL_TEAM || "").trim() })
+  });
 }

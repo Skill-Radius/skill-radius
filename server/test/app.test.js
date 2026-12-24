@@ -7,7 +7,7 @@ const quiet = { info() {}, warn() {}, error() {} };
 let server, base;
 
 before(async () => {
-  const app = createApp(loadConfig({ NODE_ENV: "production", CORS_ORIGINS: "https://skillradius.in" }), quiet);
+  const app = createApp(loadConfig({ NODE_ENV: "production", CORS_ORIGINS: "https://skillradius.in" }), { log: quiet, limits: false });
   server = app.listen(0);
   await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -53,4 +53,31 @@ test("security headers are set and Express is not advertised", async () => {
 
 test("config rejects a bad port and a bad database address", () => {
   assert.throws(() => loadConfig({ PORT: "abc" })); assert.throws(() => loadConfig({ MONGODB_URI: "http://nope" }));
+});
+
+test("config: secrets are checked at start-up", () => {
+  assert.throws(() => loadConfig({ SESSION_SECRET: "short" }));
+  assert.throws(() => loadConfig({ NODE_ENV: "production", MONGODB_URI: "mongodb://x/y" }), /SESSION_SECRET/);
+  assert.throws(() => loadConfig({ RAZORPAY_KEY_ID: "rzp_test_1" }), /both/);
+  assert.throws(() => loadConfig({ SMTP_URL: "mail.example.com" }));
+  assert.equal(loadConfig({}).sessionSecret.length, 64);
+});
+
+test("with the database down, data routes say so and health still answers", async () => {
+  const { memoryStore } = await import("../src/store/memory.js");
+  const app = createApp(loadConfig({ NODE_ENV: "production", SESSION_SECRET: "x".repeat(40) }), { log: quiet, limits: false, store: { ...memoryStore(), ready: () => false } });
+  const s = app.listen(0); await new Promise((r) => s.once("listening", r)); const b = `http://127.0.0.1:${s.address().port}`;
+  const r = await fetch(b + "/api/v1/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  assert.equal(r.status, 503); assert.equal((await r.json()).error.code, "db_unavailable");
+  assert.equal((await fetch(b + "/health")).status, 200); assert.equal((await fetch(b + "/api/v1/")).status, 200);
+  s.close();
+});
+
+test("too many requests in a minute are slowed down", async () => {
+  const app = createApp(loadConfig({ NODE_ENV: "production", SESSION_SECRET: "x".repeat(40) }), { log: quiet });
+  const s = app.listen(0); await new Promise((r) => s.once("listening", r)); const b = `http://127.0.0.1:${s.address().port}`;
+  const post = () => fetch(b + "/api/v1/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "newsletter", email: "a@b.in" }) });
+  const codes = []; for (let i = 0; i < 12; i++) codes.push((await post()).status);
+  assert.deepEqual(codes.slice(0, 10), Array(10).fill(201)); assert.equal(codes[10], 429); assert.equal(codes[11], 429);
+  s.close();
 });
