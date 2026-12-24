@@ -39,8 +39,6 @@
 /* Pictures */
 .buy-box .bcov-d small { font-size: 19px; } .buy-box .bcov-d b { font-size: 80px; }
 @media (max-width: 640px) { .tr-card > .bcov { aspect-ratio: 400 / 172; } .bcov-d b { font-size: 54px; } .buy-box .bcov-d b { font-size: 60px; } .buy-box .bcov-d small { font-size: 16px; } }
-.lv-cal { width: 132px; margin-bottom: 6px; }
-.lv-cal { height: 98px; }
 
 /* Live class window */
 .lv { position: relative; padding: 14px; border-radius: 24px; background: linear-gradient(160deg, #16245f, #0b1440); color: #fff; box-shadow: 0 40px 80px -32px rgba(20, 40, 122, .75), inset 0 0 0 1px rgba(255, 255, 255, .08); }
@@ -78,3 +76,7 @@
 @media (min-width: 961px) { .hero-tr .wrap > .lead, .hero-tr .wrap > .facts, .hero-tr .wrap > h1 { max-width: 54% !important; } }
 @media (max-width: 640px) { .lv-code { padding-bottom: 54px; } }
 @media (max-width: 1200px) { .lv-people small svg { display: none; } .lv-people small { left: 4px; bottom: 4px; padding: 1px 6px; } }
+.lv-ask { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 18px; background: #fff; color: var(--primary); } .lv-ask svg { width: 30px; height: 30px; }
+.lv-people .lv-p small { padding: 5px; border-radius: 50%; } .lv-people .lv-p small svg { display: block; width: 13px; height: 13px; } .lv-people .lv-p img { object-position: 50% 35%; }
+.lv-two article > img { object-position: 50% 45%; } .lv-cta > img { object-position: 50% 45%; }
+.lv-chat b { color: #4a5688; font-size: 13px; }

@@ -1,0 +1,16 @@
+Stock photos from Pexels, https://www.pexels.com/license/
+Free for commercial use, credit not required. Do not suggest that the people shown endorse SkillRadius or are its trainers or students.
+
+fullstack.webp  https://www.pexels.com/photo/3861958/
+data.webp  https://www.pexels.com/photo/7693218/
+design.webp  https://www.pexels.com/photo/196644/
+mern.webp  https://www.pexels.com/photo/7988742/
+film.webp  https://www.pexels.com/photo/16903907/
+online.webp  https://www.pexels.com/photo/8770667/
+studio.webp  https://www.pexels.com/photo/7581110/
+finish.webp  https://www.pexels.com/photo/7683910/
+trainer.webp  https://www.pexels.com/photo/7658430/
+learner-1.webp  https://www.pexels.com/photo/6102858/
+learner-2.webp  https://www.pexels.com/photo/2590287/
+learner-3.webp  https://www.pexels.com/photo/8720868/
+learner-4.webp  https://www.pexels.com/photo/41397526/

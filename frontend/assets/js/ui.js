@@ -606,14 +606,14 @@
         <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>
     </article>`;
-  // A batch's picture: its start date beside a drawing of what you'll make (batch-art.js)
+  // A batch's picture: its start date on the category colour
   const COVERS = { Development: ["#3c5ac7", "#14287a"], Data: ["#1f7fae", "#0d3f66"], Design: ["#7259d6", "#35217f"], Creative: ["#0f8a83", "#0a4a50"] };
   SR.batchCover = (t) => {
     const [c1, c2] = COVERS[t.cat] || COVERS.Development, d = new Date(t.start + "T00:00:00");
-    return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[70, 92, 116, 142, 170, 200, 232, 266].map((r, i) => `<circle cx="284" cy="85" r="${r}" stroke-opacity="${(.3 - i * .034).toFixed(3)}"/>`).join("")}</g>${SR.batchArt ? SR.batchArt(t) : ""}</svg>
+    return `<span class="bcov" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 400 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff">${[70, 92, 116, 142, 170, 200, 232, 266].map((r, i) => `<circle cx="284" cy="85" r="${r}" stroke-opacity="${(.3 - i * .034).toFixed(3)}"/>`).join("")}</g></svg>
       <span class="bcov-d"><small>${d.toLocaleDateString("en-IN", { month: "long" })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { weekday: "long" })}</small></span></span>`;
   };
-  // On cards: the batch's scene with its start date on a calendar leaf
+  // On cards: the batch's photo with its start date on a calendar leaf
   SR.batchPhoto = (t) => {
     if (!SR.batchPic) return SR.batchCover(t);
     const d = new Date(t.start + "T00:00:00"), f = (o) => d.toLocaleDateString("en-IN", o);
