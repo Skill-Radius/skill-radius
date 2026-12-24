@@ -108,7 +108,7 @@
     retry: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
     bank: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
-    upi: '<path d="M7 4l5 16M12 4l5 16"/>',
+    upi: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10 7.500h4M10 10h4M10 7.500c4 0 4 4.500 0 4.500l3.500 3.500"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
     heart: '<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/>',
     bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',

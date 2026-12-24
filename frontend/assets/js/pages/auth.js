@@ -19,6 +19,21 @@
       <div class="float f3"><span class="ic star">${icon("star")}</span><div><b>4.8 average rating</b><span>across live batches</span></div></div>`);
   }
 
+  /* Came here from a "Reserve" or "Enroll" button: keep the choice in view */
+  const want = (page === "login" || page === "signup") && !SR.auth.user() && (SR.session.get("next") || "").match(/^checkout\.html#(course|training|cert|path)\/(.+)$/);
+  if (want) {
+    const it = { course: SR.course, training: SR.training, cert: SR.cert, path: (i) => SR.paths.find(p => p.id === i) }[want[1]](want[2]), seat = want[1] === "training";
+    if (it) {
+      const back = { course: "course", training: "training", cert: "certification", path: "path" }[want[1]] + ".html#" + it.id, goal = seat ? "reserve your seat" : "enrol";
+      $(".auth-card h1").textContent = page === "login" ? `Log in to ${goal}` : `Sign up to ${goal}`;
+      $(".auth-card .sub").textContent = page === "login" ? "Then check your details and pay. It takes about two minutes." : "Your account keeps your schedule, recordings and certificate in one place.";
+      $(".auth-bar .back").href = back; $(".auth-bar .back").lastChild.textContent = seat ? "Back to the batch" : "Back";
+      $(".auth-card .top").insertAdjacentHTML("afterend", `<a class="auth-pick" href="${back}"><img src="${seat ? SR.batchPic(it) : it.img}" alt=""><span><small>${seat ? "Your batch" : "You chose"}</small><b>${esc(it.title)}</b><span>${seat ? `Starts ${SR.fmtDate(it.start, { day: "numeric", month: "short" })} · ` : ""}${it.price ? SR.inr(it.price) : "Free"}</span></span></a>`);
+      document.querySelector(".auth").classList.add("has-pick");
+      if (page === "login") $(".auth-card .alt").hidden = true, $("#submit").insertAdjacentHTML("afterend", `<a class="btn ghost lg block" href="signup.html">New here? Create a free account</a>`);
+    }
+  }
+
   /* Caps Lock warning on password fields */
   $$('input[type="password"]').forEach(inp => ["keydown", "keyup"].forEach(ev => inp.addEventListener(ev, e => {
     const w = inp.closest(".field") && inp.closest(".field").querySelector(".caps");

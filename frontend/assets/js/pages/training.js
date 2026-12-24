@@ -26,42 +26,39 @@
     const others = SR.openTrainings().filter(x => x.id !== t.id).slice(0, 2);
 
     $("#main").innerHTML = `
-    <section class="hero-tr band">
-      <img class="tr-pic" src="${SR.batchPic(t)}" alt="" width="1200" height="799">
-      <div class="wrap">
-        <ol class="crumbs"><li><a href="index.html">Home</a></li><li><a href="trainings.html">Industrial Training</a></li><li>${esc(t.cat)}</li></ol>
-        <div class="row" style="gap:8px;margin-bottom:12px"><span class="pill violet">${t.mode === "online" ? "Live online" : "In-person"}</span><span class="pill violet">${esc(t.batch)}</span>${left <= 5 ? `<span class="pill red">Only ${left} seats left</span>` : ""}</div>
-        <h1>${esc(t.title)}</h1>
-        <p class="lead">${esc(t.summary)}</p>
-        <div class="facts">
-          <span>${icon("cal")}Starts ${fmtDate(t.start, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
-          <span>${icon("clock")}${esc(t.days)}, ${esc(t.time)}</span>
-          <span>${icon("training")}${t.weeks ? t.weeks + " weeks, " + ss.length + " sessions" : "2-day workshop"}</span>
-          ${t.rating ? `<span>${icon("star")}${t.rating} batch rating</span>` : ""}
-        </div>
-      </div>
-    </section>
-
-    <section class="band section tight">
-      <div class="wrap detail">
-        <article>
-          <section style="margin-top:0">
+    <section class="tb">
+      <div class="wrap tb-g">
+        <header class="tb-h">
+          <ol class="crumbs"><li><a href="index.html">Home</a></li><li><a href="trainings.html">Industrial Training</a></li><li>${esc(t.cat)}</li></ol>
+          <div class="tb-tags"><span class="pill violet">${t.mode === "online" ? "Live online" : "In-person"}</span><span class="pill violet">${esc(t.batch)}</span>${left <= 5 && !t.closed ? `<span class="pill red">Only ${left} seats left</span>` : ""}</div>
+          <h1>${esc(t.title)}</h1>
+          <p class="lead">${esc(t.summary)}</p>
+          <dl class="tb-f">
+            <div>${icon("cal")}<dt>Starts</dt><dd>${fmtDate(t.start, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</dd></div>
+            <div>${icon("clock")}<dt>Timing</dt><dd>${esc(t.days)}, ${esc(t.time)}</dd></div>
+            <div>${icon("training")}<dt>Length</dt><dd>${t.weeks ? t.weeks + " weeks, " + ss.length + " sessions" : "2-day workshop"}</dd></div>
+            ${t.rating ? `<div>${icon("star")}<dt>Batch rating</dt><dd>${t.rating} out of 5</dd></div>` : `<div>${icon("users")}<dt>Batch size</dt><dd>Up to ${t.seats} learners</dd></div>`}
+          </dl>
+        </header>
+        <article class="tb-b detail-b">
+          <nav class="tb-n" aria-label="On this page">${[["included", "What's included"], ["syllabus", "Syllabus"], ["schedule", "Schedule"], ["trainer", "Trainer"], ["certificate", "Certificate"], ["faq", "FAQ"]].map(([k, l]) => `<button type="button" data-to="${k}">${l}</button>`).join("")}</nav>
+          <section class="tb-in" id="s-included">
             <h2>What's included</h2>
             <ul class="check-list outcomes">${t.includes.map(x => `<li>${icon("checkc")}${esc(x)}</li>`).join("")}</ul>
           </section>
 
-          <section>
+          <section id="s-syllabus">
             <h2>Syllabus</h2>
             <ol class="timeline">${t.syllabus.map(([w, h, d]) => `<li><span class="when">${esc(w)}</span><span class="dot"></span><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ol>
           </section>
 
-          <section>
+          <section id="s-schedule">
             <h2>Session calendar</h2>
             <p class="cal-n">${ss.length} sessions, ${fmtDate(ss[0], { day: "numeric", month: "long" })} to ${fmtDate(ss[ss.length - 1], { day: "numeric", month: "long", year: "numeric" })}. Each one runs ${esc(t.time)}.</p>
             <div class="mcals">${calendar(ss)}</div>
           </section>
 
-          <section>
+          <section id="s-trainer">
             <h2>Your trainer</h2>
             <div class="card instructor">
               <span class="avatar-i" style="background:${tr.color}">${SR.face(tr)}</span>
@@ -74,7 +71,7 @@
         </article>
 
         <aside class="buy-box">
-          ${SR.batchCover(t)}
+          ${SR.batchPhoto(t)}
           <div class="b">
             ${enrolled ? `
               <span class="pill green" style="justify-self:start">${icon("check")}Your seat is reserved</span>
@@ -102,7 +99,7 @@
       </div>
     </section>
 
-    <section class="band"><div class="wrap"><div class="kc">
+    <section class="band" id="s-certificate"><div class="wrap"><div class="kc">
       <div class="kc-l"><span class="eyebrow">Your certificate</span><h2>Finish with proof of your work</h2><p>Attend at least 75% of the sessions and submit your project to get this certificate with your name on it.</p><ul class="kd-ticks"><li>${SR.ficon("check_circle")}Employers can check it by scanning the QR code</li><li>${SR.ficon("check_circle")}Download it as a PDF or add it to LinkedIn</li></ul></div>
       <div class="kc-r"><span class="kc-s" aria-hidden="true"></span><span class="kc-s" aria-hidden="true"></span><div class="kc-p">${SR.courseCert({ title: t.title, hours: hoursOf(t, ss.length), live: true })}</div></div>
     </div></div></section>
@@ -112,7 +109,7 @@
             <h2>Before you join</h2>
             <ul class="kd-ticks">${(t.mode === "online" ? ["A laptop with a camera, a microphone and a modern browser", "A steady internet connection", t.cat === "Development" ? "Your setup guide, sent a week before the first session" : "Nothing to install, because sessions run in the browser", "The join link, on your dashboard 15 minutes before each session"] : [t.cat === "Creative" ? "Your phone, because you'll shoot and edit on it" : "A laptop, for the hands-on work", t.batch.startsWith("Bengaluru") ? "The studio address, shown above" : "The venue details, sent a week before the workshop", `Time for both full days, ${t.time}`]).map(x => `<li>${SR.ficon("check_circle")}${esc(x)}</li>`).join("")}</ul>
           </section>
-          <section>
+          <section id="s-faq">
             <h2>Batch FAQ</h2>
             <div class="acc faq">${SR.faqHTML([
               t.mode === "online" ? ["What if I miss a session?", "Every session is recorded and posted to your dashboard within a few hours."] : ["What if I can't come on the day?", "Write to support@skillradius.in. You can move to a later workshop once, free of charge, up to 3 days before the start."],
@@ -131,6 +128,7 @@
     ${t.closed && !enrolled ? "" : `<div class="kd-buy" id="buybar">${enrolled ? `<span><small>Starts ${fmtDate(ss[0], { day: "numeric", month: "short" })}</small></span><a class="btn" href="dashboard.html#trainings">My Learning</a>` : `<span><b>${inr(t.price)}</b><s>${inr(t.mrp)}</s></span><a class="btn" href="checkout.html#training/${t.id}">Reserve a seat</a>`}</div>`}`;
     watch(); if (SR.tickCountdowns) SR.tickCountdowns();
 
+    SR.$$(".tb-n [data-to]").forEach(b => b.addEventListener("click", () => { const e = $("#s-" + b.dataset.to); e.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); }));
     const ics = $("#ics");
     if (ics) ics.addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([icsFile(t, ss)], { type: "text/calendar" })); a.download = `SkillRadius ${t.title.replace(/[^\w ]+/g, "")}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); SR.toast("Calendar file downloaded. Open it to add every session."); });
   }

@@ -32,61 +32,86 @@
     return { sub, disc, total, gst: Math.round(total - total / 1.18) };
   };
 
-  function render() {
+  const seat = type === "training", ss = seat ? SR.sessionsOf(item) : [];
+  const STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Outside India"];
+  const steps = (n) => `<ol class="ck-steps">${[seat ? "Batch chosen" : "Program chosen", item.price ? "Details and payment" : "Your details", seat ? "Seat confirmed" : "Enrolled"].map((l, k) => `<li class="${k < n ? "ok" : k === n ? "on" : ""}"${k === n ? ' aria-current="step"' : ""}><span>${k < n ? icon("check") : k + 1}</span>${l}</li>`).join("")}</ol>`;
+  // Batch facts, shared by the summary and the confirmation
+  const facts = () => seat ? `<dl class="ck-f"><div><dt>Starts</dt><dd>${SR.fmtDate(ss[0], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</dd></div><div><dt>Timing</dt><dd>${esc(item.days)}, ${esc(item.time)}</dd></div><div><dt>Length</dt><dd>${item.weeks ? `${item.weeks} weeks, ${ss.length} sessions` : "2-day workshop"}</dd></div><div><dt>Where</dt><dd>${item.mode === "online" ? "Live online" : "In person, " + esc(item.batch)}</dd></div><div><dt>Trainer</dt><dd>${esc(SR.trainer(item.trainer).name)}</dd></div></dl>` : "";
+  const wide = matchMedia("(min-width: 961px)");
+  let more = false;
+
+  // Only the summary is redrawn when a coupon changes, so nothing typed in the form is lost
+  function summary() {
     const t = totals(), free = item.price === 0;
+    $("#sum").innerHTML = `
+      <div class="ck-top"><h2>${seat ? "Your batch" : "Your order"}</h2><a class="link" href="${cfg.back}.html#${item.id}">View details</a></div>
+      <div class="ck-item"><img src="${seat ? SR.batchPic(item) : item.img}" alt=""><div><b>${esc(item.title)}</b><span>${seat ? "Industrial training" : esc(cfg.meta(item))}</span></div></div>
+      <details class="ck-more"${wide.matches || more ? " open" : ""}><summary><span>Order details</span><b>${free ? "Free" : inr(t.total)}</b></summary>
+        ${facts()}
+        ${type === "path" ? `<ul class="check-list small">${pathParts(item).map(([t2, x]) => { const it = { courses: SR.course, trainings: SR.training, certs: SR.cert }[t2](x); return `<li>${icon(SR.isEnrolled(t2, x) ? "checkc" : "check")}${esc(it.title)}${SR.isEnrolled(t2, x) ? ' <span class="tiny muted">(owned)</span>' : ""}</li>`; }).join("")}</ul>` : ""}
+        ${free ? "" : `
+        <form class="coupon" id="coupon-form"><input class="input" id="coupon" placeholder="Coupon code" aria-label="Coupon or referral code" value="${esc(code)}"><button class="btn soft" type="submit">Apply</button></form>
+        <p class="ck-hint" id="coupon-msg">${coupon ? `<span class="ok">${esc(code)} applied: ${coupon.kind === "pct" ? coupon.value + "% off" : (t.disc ? inr(coupon.value) + " off" : "needs an order over ₹2,000")}</span> · <button type="button" class="link" id="rm-coupon">Remove</button>` : "Try SKILL10 for 10% off, or a friend's referral code."}</p>
+        <div class="lines">
+          ${item.mrp ? `<div><span>${type === "path" ? "If bought separately" : "Original price"}</span><s>${inr(item.mrp)}</s></div>` : ""}
+          <div><span>Price</span><span>${inr(t.sub)}</span></div>
+          ${t.disc ? `<div><span>${esc(coupon.label)} (${esc(code)})</span><span class="ok">− ${inr(t.disc)}</span></div>` : ""}
+          <div class="total"><span>Total</span><span>${inr(t.total)}</span></div>
+          <div class="gst"><span>Includes ${inr(t.gst)} GST</span>${item.mrp > t.total ? `<span class="ok">You save ${inr(item.mrp - t.total)}</span>` : ""}</div>
+        </div>`}
+        <ul class="ck-ok">${[seat ? "Seat confirmed as soon as you pay" : "Instant access after payment", seat ? "Full refund up to 3 days before the start" : type === "cert" ? "Refund within 7 days if no exam attempt" : "30-day money-back guarantee", "GST invoice in your dashboard"].slice(free ? 3 : 0).map(x => `<li>${SR.ficon("check_circle")}${x}</li>`).join("")}</ul>
+      </details>`;
+    const b = $("#pay-btn"); if (b) b.textContent = free ? "Enroll for free" : `Pay ${inr(t.total)}`;
+    const emi = document.querySelector('input[value="EMI"]');
+    if (emi) { emi.disabled = t.total < 5000; emi.parentElement.classList.toggle("no", emi.disabled); if (emi.disabled && emi.checked) { const u = document.querySelector('input[value="UPI"]'); u.checked = true; pmDetail("UPI"); } else if (emi.checked) pmDetail("EMI"); }
+    const d = $(".ck-more"); d.addEventListener("toggle", () => { if (!wide.matches) more = d.open; });
+    bindCoupon();
+  }
+
+  function render() {
+    const free = item.price === 0, pre = SR.store.get("state") || "";
     $("#main").innerHTML = `
-    <div class="wrap">
-      <div class="steps-bar"><a class="link" href="${cfg.back}.html#${item.id}">${icon("arrowl")}Back</a><span>·</span><b>1 Details</b><span>›</span><span>2 Payment</span><span>›</span><span>3 Done</span></div>
+    <div class="wrap ck">
+      <a class="ck-back" href="${cfg.back}.html#${item.id}">${icon("arrowl")}${seat ? "Back to the batch" : "Back"}</a>
+      <div class="ck-head"><div><h1>${free ? "Confirm enrolment" : seat ? "Reserve your seat" : "Checkout"}</h1><p>${free ? "This course is free. Confirm your details to start." : seat ? "Check your details and pay. Your seat is held for you once the payment goes through." : "Check your details and pay. You get access straight away."}</p></div>${steps(1)}</div>
       <div class="co">
-        <form class="card stack" id="pay-form" novalidate style="gap:22px">
-          <div><h1>${free ? "Confirm enrolment" : "Checkout"}</h1><p class="muted">${free ? "This course is free. Confirm your details to start." : "Secure payment. You'll get instant access and a GST invoice."}</p></div>
-          <fieldset style="border:0;padding:0;margin:0" class="stack">
-            <legend style="font-weight:700;margin-bottom:12px;font-size:16px">Billing details</legend>
+        <form id="pay-form" class="ck-form" novalidate>
+          <fieldset class="card ck-card">
+            <legend class="sr-only">Your details</legend>
+            <h2 aria-hidden="true">Your details</h2>
             <div class="form-grid">
-              <div class="field"><label for="b-name">Full name <span class="req">*</span></label><input id="b-name" value="${esc(user.firstName + " " + (user.lastName || ""))}" autocomplete="name"></div>
+              <div class="field"><label for="b-name">Full name <span class="req">*</span></label><input id="b-name" value="${esc(user.firstName + " " + (user.lastName || ""))}" autocomplete="name"><span class="hint">${seat ? "This name goes on your certificate." : "This name goes on your invoice."}</span></div>
+              <div class="field"><label for="b-phone">Mobile number <span class="req">*</span></label><input id="b-phone" type="tel" inputmode="numeric" value="${esc(user.phone || "")}" placeholder="10-digit mobile number" autocomplete="tel-national">${seat ? `<span class="hint">For session reminders.</span>` : ""}</div>
               <div class="field"><label for="b-email">Email <span class="req">*</span></label><input id="b-email" type="email" value="${esc(user.email)}" autocomplete="email"></div>
-              <div class="field"><label for="b-phone">Phone <span class="req">*</span></label><input id="b-phone" inputmode="numeric" value="${esc(user.phone || "")}" placeholder="10-digit mobile number" autocomplete="tel"></div>
-              <div class="field"><label for="b-state">State <span class="req">*</span></label><select id="b-state"><option value="">Select state</option>${["Andhra Pradesh", "Delhi", "Gujarat", "Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana", "Uttar Pradesh", "West Bengal", "Other"].map(s => `<option ${s === "Karnataka" ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-              <div class="field full"><label for="b-gst">GSTIN <span class="tiny muted">(optional, for business invoices)</span></label><input id="b-gst" placeholder="29ABCDE1234F1Z5" style="text-transform:uppercase"></div>
+              <div class="field"><label for="b-state">State <span class="req">*</span></label><select id="b-state" autocomplete="address-level1"><option value="">Select state</option>${STATES.map(x => `<option${x === pre ? " selected" : ""}>${x}</option>`).join("")}</select></div>
             </div>
+            <details class="ck-gst"><summary>${icon("plus")}Add a GSTIN for a business invoice</summary><div class="field"><label for="b-gst">GSTIN</label><input id="b-gst" placeholder="29ABCDE1234F1Z5" style="text-transform:uppercase"></div></details>
           </fieldset>
           ${free ? "" : `
-          <fieldset style="border:0;padding:0;margin:0" class="stack">
-            <legend style="font-weight:700;margin-bottom:12px;font-size:16px">Payment method</legend>
-            <div class="pay-methods" role="radiogroup">
+          <fieldset class="card ck-card">
+            <legend class="sr-only">Payment method</legend>
+            <h2 aria-hidden="true">Payment method</h2>
+            <div class="pay-methods">
               <label><input type="radio" name="pm" value="UPI" checked>${icon("upi")}UPI</label>
               <label><input type="radio" name="pm" value="Card">${icon("card")}Card</label>
               <label><input type="radio" name="pm" value="Netbanking">${icon("bank")}Netbanking</label>
-              <label ${t.total < 5000 ? 'style="opacity:.5"' : ""}><input type="radio" name="pm" value="EMI" ${t.total < 5000 ? "disabled" : ""}>${icon("cal")}No-cost EMI</label>
+              <label><input type="radio" name="pm" value="EMI">${icon("cal")}3 instalments</label>
             </div>
             <div id="pm-detail"></div>
           </fieldset>`}
-          <label class="checkbox"><input type="checkbox" id="agree"><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms &amp; Conditions</a>, <a class="link" href="refund-policy.html" target="_blank">Refund Policy</a> and <a class="link" href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
-          <div id="form-alert"></div>
-          <button class="btn lg block" type="submit" id="pay-btn">${free ? "Enroll for free" : `Pay ${inr(t.total)}`}</button>
-          <p class="tiny muted center">${icon("lock", 'width="13" height="13" style="vertical-align:-2px"')} Payments are encrypted. This demo doesn't charge you.</p>
+          <div class="ck-pay">
+            <label class="checkbox"><input type="checkbox" id="agree"><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms &amp; Conditions</a>, <a class="link" href="refund-policy.html" target="_blank">Refund Policy</a> and <a class="link" href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
+            <div id="form-alert"></div>
+            <button class="btn lg block" type="submit" id="pay-btn"></button>
+            <p>${icon("lock")}Demo checkout: no money is taken.</p>
+          </div>
         </form>
-
-        <aside class="card summary stack">
-          <h2 style="font-size:18px;font-weight:600">Order summary</h2>
-          <div class="item"><img src="${item.img}" alt=""><div><span class="pill blue" style="margin-bottom:6px">${cfg.label}</span><b>${esc(item.title)}</b><span class="tiny muted">${esc(cfg.meta(item))}</span></div></div>
-          ${type === "path" ? `<ul class="check-list small">${pathParts(item).map(([t2, x]) => { const it = { courses: SR.course, trainings: SR.training, certs: SR.cert }[t2](x); return `<li>${icon(SR.isEnrolled(t2, x) ? "checkc" : "check")}${esc(it.title)}${SR.isEnrolled(t2, x) ? ' <span class="tiny muted">(owned)</span>' : ""}</li>`; }).join("")}</ul>` : ""}
-          ${free ? "" : `
-          <form class="coupon" id="coupon-form"><input class="input" id="coupon" placeholder="Coupon or referral code" aria-label="Coupon or referral code" value="${esc(code)}"><button class="btn soft" type="submit">Apply</button></form>
-          <p class="tiny muted" id="coupon-msg">${coupon ? `<span style="color:var(--success-ink);font-weight:600">${esc(code)} applied: ${coupon.kind === "pct" ? coupon.value + "% off" : (t.disc ? inr(coupon.value) + " off" : "needs an order over ₹2,000")}</span> · <button type="button" class="link" id="rm-coupon" style="border:0;background:none;font-size:inherit;padding:0">Remove</button>` : "Try SKILL10 for 10% off, or a friend's referral code."}</p>
-          <div class="lines">
-            ${item.mrp ? `<div><span class="muted">${type === "path" ? "If bought separately" : "Original price"}</span><s class="muted">${inr(item.mrp)}</s></div>` : ""}
-            <div><span class="muted">Price</span><span>${inr(t.sub)}</span></div>
-            ${t.disc ? `<div><span class="muted">${esc(coupon.label)} (${esc(code)})</span><span style="color:var(--success-ink)">− ${inr(t.disc)}</span></div>` : ""}
-            <div class="total"><span>Total</span><span>${inr(t.total)}</span></div>
-            <div class="tiny muted"><span>Includes ${inr(t.gst)} GST (18%)</span>${item.mrp ? `<span style="color:var(--success-ink);font-weight:600">You save ${inr(item.mrp - t.total)} (${off(t.total, item.mrp)}%)</span>` : ""}</div>
-          </div>`}
-          <ul class="check-list small">${["Instant access after payment", type === "training" ? "Full refund up to 3 days before start" : type === "cert" ? "Refund within 7 days if no exam attempt" : "30-day money-back guarantee", "GST invoice in your dashboard"].map(x => `<li>${icon("check", 'style="color:var(--success)"')}${x}</li>`).join("")}</ul>
-        </aside>
+        <aside class="card summary" id="sum" aria-label="Order summary"></aside>
       </div>
     </div>`;
-    bind();
+    summary(); bind();
   }
+  wide.addEventListener("change", () => { const d = $(".ck-more"); if (d) d.open = wide.matches || more; });
 
   function pmDetail(v) {
     const host = $("#pm-detail"); if (!host) return;
@@ -94,31 +119,35 @@
       UPI: `<div class="field" style="margin-top:4px"><label for="upi">UPI ID</label><input id="upi" placeholder="yourname@okbank"><span class="hint">You'll approve the payment in your UPI app.</span></div>`,
       Card: `<div class="form-grid" style="margin-top:4px"><div class="field full"><label for="cc">Card number</label><input id="cc" inputmode="numeric" placeholder="1234 5678 9012 3456" autocomplete="cc-number"></div><div class="field"><label for="exp">Expiry</label><input id="exp" placeholder="MM / YY" autocomplete="cc-exp"></div><div class="field"><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" placeholder="123" autocomplete="cc-csc"></div></div>`,
       Netbanking: `<div class="field" style="margin-top:4px"><label for="bank">Bank</label><select id="bank"><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option></select></div>`,
-      EMI: `<div class="alert info" style="margin-top:4px">${icon("info")}<span>3 monthly payments of <b>${inr(Math.ceil(totals().total / 3))}</b> with no interest, on eligible credit cards.</span></div>`
+      EMI: `<div class="alert info" style="margin-top:4px">${icon("info")}<span>3 monthly payments of about <b>${inr(Math.ceil(totals().total / 3))}</b> with no interest, on eligible credit cards.</span></div>`
     }[v];
+  }
+
+  function bindCoupon() {
+    const cf = $("#coupon-form");
+    if (cf) cf.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = $("#coupon").value.trim().toUpperCase(), c = SR.lookupCoupon(v, user);
+      if (c && !c.error) { coupon = c; code = v; summary(); SR.toast(`${v} applied`); }
+      else $("#coupon-msg").innerHTML = `<span style="color:var(--danger)">${c && c.error ? esc(c.error) : `“${esc(v || " ")}” isn't a valid code. Check the spelling and try again.`}</span>`;
+    });
+    const rm = $("#rm-coupon"); if (rm) rm.addEventListener("click", () => { coupon = null; code = ""; SR.session.del("coupon"); summary(); });
   }
 
   function bind() {
     const pm = document.querySelector('input[name="pm"]:checked'); if (pm) pmDetail(pm.value);
     document.querySelectorAll('input[name="pm"]').forEach(r => r.addEventListener("change", () => pmDetail(r.value)));
-    const cf = $("#coupon-form");
-    if (cf) cf.addEventListener("submit", e => {
-      e.preventDefault();
-      const v = $("#coupon").value.trim().toUpperCase(), c = SR.lookupCoupon(v, user);
-      if (c && !c.error) { coupon = c; code = v; render(); SR.toast(`${v} applied`); }
-      else $("#coupon-msg").innerHTML = `<span style="color:var(--danger)">${c && c.error ? esc(c.error) : `“${esc(v || " ")}” isn't a valid code. Check the spelling and try again.`}</span>`;
-    });
-    const rm = $("#rm-coupon"); if (rm) rm.addEventListener("click", () => { coupon = null; code = ""; SR.session.del("coupon"); render(); });
     $("#pay-form").addEventListener("submit", e => {
       e.preventDefault();
       const checks = [["#b-name", v => v.trim().length > 1, "Enter your full name."], ["#b-email", SR.validEmail, "Enter a valid email address."], ["#b-phone", v => /^[6-9]\d{9}$/.test(v.replace(/\D/g, "").slice(-10)), "Enter a 10-digit Indian mobile number."], ["#b-state", v => !!v, "Choose your state."], ["#b-gst", v => !v.trim() || /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i.test(v.trim()), "Enter a valid 15-character GSTIN, or leave it empty."]];
       let ok = true;
-      checks.forEach(([s, fn, msg]) => { const i = $(s), good = fn(i.value); SR.fieldError(i, good ? "" : msg); if (!good && ok) { i.focus(); ok = false; } });
+      checks.forEach(([s, fn, msg]) => { const i = $(s), good = fn(i.value); if (!good && i.closest("details")) i.closest("details").open = true; SR.fieldError(i, good ? "" : msg); if (!good && ok) { i.focus(); ok = false; } });
       const upi = $("#upi"); if (ok && upi && !/^[\w.-]+@[\w]+$/.test(upi.value.trim())) { SR.fieldError(upi, "Enter a UPI ID like name@okbank."); upi.focus(); ok = false; } else if (upi) SR.fieldError(upi, "");
       const cc = $("#cc"); if (ok && cc && cc.value.replace(/\D/g, "").length < 15) { SR.fieldError(cc, "Enter the full card number."); cc.focus(); ok = false; }
       if (ok && !$("#agree").checked) { $("#form-alert").innerHTML = `<div class="alert error">${icon("warn")}Please accept the terms to continue.</div>`; ok = false; } else $("#form-alert").innerHTML = "";
       if (!ok) return;
       const b = $("#pay-btn"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>${item.price ? "Processing payment…" : "Enrolling…"}`;
+      SR.store.set("state", $("#b-state").value);
       const t = totals(), method = (document.querySelector('input[name="pm"]:checked') || {}).value || "Free";
       const billing = { discount: t.disc, coupon: code, total: t.total, state: $("#b-state").value, method, gstin: $("#b-gst").value.trim().toUpperCase(), name: $("#b-name").value.trim(), email: $("#b-email").value.trim() };
       const complete = (id) => {
@@ -170,15 +199,24 @@
   }
 
   function done(order) {
+    const next = !seat ? "" : `<div class="dn-next"><h2>What happens next</h2><ol>${[
+      ["cal", "Add the sessions to your calendar", "Open your batch and tap “Add sessions to calendar”."],
+      item.mode === "online" ? ["download", "Get set up", item.cat === "Development" ? "Your setup guide arrives a week before the first session." : "Nothing to install. Sessions run in your browser."] : ["pin", "Plan your visit", "The venue is on your batch page or emailed a week before."],
+      item.mode === "online" ? ["video", "Join your first session", "The join link shows on your dashboard 15 minutes before."] : ["training", "Come to your first session", "Bring your laptop or phone, as listed on your batch page."]
+    ].map(([ic, h, p]) => `<li><span>${icon(ic)}</span><div><b>${h}</b><p>${p}</p></div></li>`).join("")}</ol></div>`;
     $("#main").innerHTML = `
-      <div class="wrap"><div class="card success">
-        <span class="tick">${icon("check")}</span>
-        <h1>${order ? "You're enrolled!" : "You're already enrolled"}</h1>
-        <p class="muted">${order ? `A receipt has been sent to <b>${esc(user.email)}</b>. <b>${esc(item.title)}</b> is now in your dashboard.` : `You already have access to <b>${esc(item.title)}</b>.`}</p>
-        ${order && order.total ? `<p class="small muted">Order <b>${order.id}</b> · ${inr(order.total)} paid by ${esc(order.method)}</p>` : ""}
-        ${type === "training" && order ? `<p class="small muted">Your first session is on <b>${SR.fmtDate(item.start, { weekday: "long", day: "numeric", month: "long" })}</b> at ${esc(item.time)}.</p>` : ""}
-        <div class="btn-row"><a class="btn lg" href="${cfg.next(item)}">${cfg.nextLabel} ${icon("arrow")}</a>${order && order.total ? `<a class="btn ghost lg" href="invoice.html#${order.id}">${icon("download")}View invoice</a>` : `<a class="btn ghost lg" href="dashboard.html">Go to My Learning</a>`}</div>
-      </div></div>`;
+      <div class="wrap ck">${order ? steps(3) : ""}
+        <div class="card dn${seat ? "" : " one"}">
+          <div class="dn-l">
+            <span class="tick">${icon("check")}</span>
+            <h1 tabindex="-1">${order ? (seat ? "Your seat is reserved" : "You're enrolled!") : seat ? "You already have a seat" : "You're already enrolled"}</h1>
+            <p class="muted">${order ? `<b>${esc(item.title)}</b> is now in your dashboard. We'll email the receipt to <b>${esc(user.email)}</b>.` : `<b>${esc(item.title)}</b> is in your dashboard.`}</p>
+            ${facts()}
+            ${order && order.total ? `<p class="dn-o">Order ${order.id} · ${inr(order.total)} paid by ${esc(order.method === "EMI" ? "3 instalments" : order.method)}</p>` : ""}
+            <div class="btn-row"><a class="btn lg" href="${cfg.next(item)}">${cfg.nextLabel} ${icon("arrow")}</a>${order && order.total ? `<a class="btn ghost lg" href="invoice.html#${order.id}">${icon("download")}View invoice</a>` : `<a class="btn ghost lg" href="dashboard.html">Go to My Learning</a>`}</div>
+          </div>${next}
+        </div></div>`;
+    if (order) { $("#main h1").focus({ preventScroll: true }); scrollTo(0, 0); }
   }
 
   render();
