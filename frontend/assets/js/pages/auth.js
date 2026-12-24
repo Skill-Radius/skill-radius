@@ -26,9 +26,9 @@
     if (it) {
       const back = { course: "course", training: "training", cert: "certification", path: "path" }[want[1]] + ".html#" + it.id, goal = seat ? "reserve your seat" : "enrol";
       $(".auth-card h1").textContent = page === "login" ? `Log in to ${goal}` : `Sign up to ${goal}`;
-      $(".auth-card .sub").textContent = page === "login" ? "Then check your details and pay. It takes about two minutes." : "Your account keeps your schedule, recordings and certificate in one place.";
-      $(".auth-bar .back").href = back; $(".auth-bar .back").lastChild.textContent = seat ? "Back to the batch" : "Back";
-      $(".auth-card .top").insertAdjacentHTML("afterend", `<a class="auth-pick" href="${back}"><img src="${seat ? SR.batchPic(it) : it.img}" alt=""><span><small>${seat ? "Your batch" : "You chose"}</small><b>${esc(it.title)}</b><span>${seat ? `Starts ${SR.fmtDate(it.start, { day: "numeric", month: "short" })} · ` : ""}${it.price ? SR.inr(it.price) : "Free"}</span></span></a>`);
+      $(".auth-card .sub").textContent = page === "login" ? it.price ? "Then check your details and pay." : "Then confirm your details and start." : "Your account keeps your schedule, recordings and certificate in one place.";
+      $(".auth-bar .back").href = back; $(".auth-bar .back").lastChild.textContent = `Back to the ${{ course: "course", training: "batch", cert: "certification", path: "path" }[want[1]]}`;
+      $(".auth-card .top").insertAdjacentHTML("afterend", `<a class="auth-pick" href="${back}"><img src="${seat ? SR.batchPic(it) : it.img}" alt=""><span><small>${{ course: "Your course", training: "Your batch", cert: "Your certification", path: "Your path" }[want[1]]}</small><b>${esc(it.title)}</b><span>${seat ? `Starts ${SR.fmtDate(it.start, { day: "numeric", month: "short" })} · ` : ""}${it.price ? SR.inr(it.price) : "Free"}</span></span></a>`);
       document.querySelector(".auth").classList.add("has-pick");
       if (page === "login") $(".auth-card .alt").hidden = true, $("#submit").insertAdjacentHTML("afterend", `<a class="btn ghost lg block" href="signup.html">New here? Create a free account</a>`);
     }

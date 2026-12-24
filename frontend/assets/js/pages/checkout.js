@@ -22,7 +22,6 @@
   let coupon = null, code = "";
   const pre = SR.session.get("coupon"); if (pre) { const c = SR.lookupCoupon(pre, user); if (c && !c.error) { coupon = c; code = pre.toUpperCase(); } }
 
-  if (isOwned()) { done(null); return; }
 
   const totals = () => {
     const sub = item.price;
@@ -34,9 +33,13 @@
 
   const seat = type === "training", ss = seat ? SR.sessionsOf(item) : [];
   const STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Outside India"];
-  const steps = (n) => `<ol class="ck-steps">${[seat ? "Batch chosen" : "Program chosen", item.price ? "Details and payment" : "Your details", seat ? "Seat confirmed" : "Enrolled"].map((l, k) => `<li class="${k < n ? "ok" : k === n ? "on" : ""}"${k === n ? ' aria-current="step"' : ""}><span>${k < n ? icon("check") : k + 1}</span>${l}</li>`).join("")}</ol>`;
+  const steps = (n) => `<ol class="ck-steps">${[`${NAME[0].toUpperCase() + NAME.slice(1)} chosen`, item.price ? "Details and payment" : "Your details", seat ? "Seat confirmed" : "Enrolled"].map((l, k) => `<li class="${k < n ? "ok" : k === n ? "on" : ""}"${k === n ? ' aria-current="step"' : ""}><span>${k < n ? icon("check") : k + 1}</span>${l}</li>`).join("")}</ol>`;
+  const list = (l) => `<dl class="ck-f">${l.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`;
+  const NAME = { course: "course", training: "batch", cert: "certification", path: "path" }[type];
   // Batch facts, shared by the summary and the confirmation
-  const facts = () => seat ? `<dl class="ck-f"><div><dt>Starts</dt><dd>${SR.fmtDate(ss[0], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</dd></div><div><dt>Timing</dt><dd>${esc(item.days)}, ${esc(item.time)}</dd></div><div><dt>Length</dt><dd>${item.weeks ? `${item.weeks} weeks, ${ss.length} sessions` : "2-day workshop"}</dd></div><div><dt>Where</dt><dd>${item.mode === "online" ? "Live online" : "In person, " + esc(item.batch)}</dd></div><div><dt>Trainer</dt><dd>${esc(SR.trainer(item.trainer).name)}</dd></div></dl>` : "";
+  const facts = () => seat ? `<dl class="ck-f"><div><dt>Starts</dt><dd>${SR.fmtDate(ss[0], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</dd></div><div><dt>Timing</dt><dd>${esc(item.days)}, ${esc(item.time)}</dd></div><div><dt>Length</dt><dd>${item.weeks ? `${item.weeks} weeks, ${ss.length} sessions` : "2-day workshop"}</dd></div><div><dt>Where</dt><dd>${item.mode === "online" ? "Live online" : "In person, " + esc(item.batch)}</dd></div><div><dt>Trainer</dt><dd>${esc(SR.trainer(item.trainer).name)}</dd></div></dl>`
+    : type === "course" ? list([["Length", `${item.hours} ${item.hours === 1 ? "hour" : "hours"} of video`], ["Lessons", `${SR.lessons(item).length} in ${item.modules.length} modules`], ["Level", item.level], ["Access", "Lifetime"], ["Certificate", "Included"]])
+    : type === "cert" ? list([["Exam", `${item.exam.questions} questions, ${item.exam.minutes} min`], ["Format", "Online, proctored"], ["Study access", `${item.months} months`], ["Certificate valid", `${item.validity} years`]]) : "";
   const wide = matchMedia("(min-width: 961px)");
   let more = false;
 
@@ -44,8 +47,8 @@
   function summary() {
     const t = totals(), free = item.price === 0;
     $("#sum").innerHTML = `
-      <div class="ck-top"><h2>${seat ? "Your batch" : "Your order"}</h2><a class="link" href="${cfg.back}.html#${item.id}">View details</a></div>
-      <div class="ck-item"><img src="${seat ? SR.batchPic(item) : item.img}" alt=""><div><b>${esc(item.title)}</b><span>${seat ? "Industrial training" : esc(cfg.meta(item))}</span></div></div>
+      <div class="ck-top"><h2>Your ${NAME}</h2><a class="link" href="${cfg.back}.html#${item.id}">View details</a></div>
+      <div class="ck-item"><img src="${seat ? SR.batchPic(item) : item.img}" alt=""><div><b>${esc(item.title)}</b><span>${type === "path" ? esc(cfg.meta(item)) : cfg.label === "Course" ? "Self-paced course" : cfg.label}</span></div></div>
       <details class="ck-more"${wide.matches || more ? " open" : ""}><summary><span>Order details</span><b>${free ? "Free" : inr(t.total)}</b></summary>
         ${facts()}
         ${type === "path" ? `<ul class="check-list small">${pathParts(item).map(([t2, x]) => { const it = { courses: SR.course, trainings: SR.training, certs: SR.cert }[t2](x); return `<li>${icon(SR.isEnrolled(t2, x) ? "checkc" : "check")}${esc(it.title)}${SR.isEnrolled(t2, x) ? ' <span class="tiny muted">(owned)</span>' : ""}</li>`; }).join("")}</ul>` : ""}
@@ -59,7 +62,7 @@
           <div class="total"><span>Total</span><span>${inr(t.total)}</span></div>
           <div class="gst"><span>Includes ${inr(t.gst)} GST</span>${item.mrp > t.total ? `<span class="ok">You save ${inr(item.mrp - t.total)}</span>` : ""}</div>
         </div>`}
-        <ul class="ck-ok">${[seat ? "Seat confirmed as soon as you pay" : "Instant access after payment", seat ? "Full refund up to 3 days before the start" : type === "cert" ? "Refund within 7 days if no exam attempt" : "30-day money-back guarantee", "GST invoice in your dashboard"].slice(free ? 3 : 0).map(x => `<li>${SR.ficon("check_circle")}${x}</li>`).join("")}</ul>
+        <ul class="ck-ok">${[seat ? "Seat confirmed as soon as you pay" : "Instant access after payment", seat ? "Full refund up to 3 days before the start" : type === "cert" ? "Refund within 7 days if no exam attempt" : "Refund within 30 days, if under 30% is done", "GST invoice in your dashboard"].slice(free ? 3 : 0).map(x => `<li>${SR.ficon("check_circle")}${x}</li>`).join("")}</ul>
       </details>`;
     const b = $("#pay-btn"); if (b) b.textContent = free ? "Enroll for free" : `Pay ${inr(t.total)}`;
     const emi = document.querySelector('input[value="EMI"]');
@@ -72,15 +75,15 @@
     const free = item.price === 0, pre = SR.store.get("state") || "";
     $("#main").innerHTML = `
     <div class="wrap ck">
-      <a class="ck-back" href="${cfg.back}.html#${item.id}">${icon("arrowl")}${seat ? "Back to the batch" : "Back"}</a>
-      <div class="ck-head"><div><h1>${free ? "Confirm enrolment" : seat ? "Reserve your seat" : "Checkout"}</h1><p>${free ? "This course is free. Confirm your details to start." : seat ? "Check your details and pay. Your seat is held for you once the payment goes through." : "Check your details and pay. You get access straight away."}</p></div>${steps(1)}</div>
+      <a class="ck-back" href="${cfg.back}.html#${item.id}">${icon("arrowl")}Back to the ${NAME}</a>
+      <div class="ck-head"><div><h1>${seat ? "Reserve your seat" : "Complete your enrolment"}</h1><p>${free ? "This course is free. Confirm your details to start." : seat ? "Check your details and pay. Your seat is held for you once the payment goes through." : type === "course" ? "Check your details and pay. You can start the first lesson right after." : "Check your details and pay. You get access straight away."}</p></div>${steps(1)}</div>
       <div class="co">
         <form id="pay-form" class="ck-form" novalidate>
           <fieldset class="card ck-card">
             <legend class="sr-only">Your details</legend>
             <h2 aria-hidden="true">Your details</h2>
             <div class="form-grid">
-              <div class="field"><label for="b-name">Full name <span class="req">*</span></label><input id="b-name" value="${esc(user.firstName + " " + (user.lastName || ""))}" autocomplete="name"><span class="hint">${seat ? "This name goes on your certificate." : "This name goes on your invoice."}</span></div>
+              <div class="field"><label for="b-name">Full name <span class="req">*</span></label><input id="b-name" value="${esc(user.firstName + " " + (user.lastName || ""))}" autocomplete="name"><span class="hint">${free ? "" : "This name goes on your invoice."}</span></div>
               <div class="field"><label for="b-phone">Mobile number <span class="req">*</span></label><input id="b-phone" type="tel" inputmode="numeric" value="${esc(user.phone || "")}" placeholder="10-digit mobile number" autocomplete="tel-national">${seat ? `<span class="hint">For session reminders.</span>` : ""}</div>
               <div class="field"><label for="b-email">Email <span class="req">*</span></label><input id="b-email" type="email" value="${esc(user.email)}" autocomplete="email"></div>
               <div class="field"><label for="b-state">State <span class="req">*</span></label><select id="b-state" autocomplete="address-level1"><option value="">Select state</option>${STATES.map(x => `<option${x === pre ? " selected" : ""}>${x}</option>`).join("")}</select></div>
@@ -95,7 +98,7 @@
               <label><input type="radio" name="pm" value="UPI" checked>${icon("upi")}UPI</label>
               <label><input type="radio" name="pm" value="Card">${icon("card")}Card</label>
               <label><input type="radio" name="pm" value="Netbanking">${icon("bank")}Netbanking</label>
-              <label><input type="radio" name="pm" value="EMI">${icon("cal")}3 instalments</label>
+              <label><input type="radio" name="pm" value="EMI">${icon("cal")}3 instalments<small>Above ₹5,000</small></label>
             </div>
             <div id="pm-detail"></div>
           </fieldset>`}
@@ -199,17 +202,21 @@
   }
 
   function done(order) {
-    const next = !seat ? "" : `<div class="dn-next"><h2>What happens next</h2><ol>${[
-      ["cal", "Add the sessions to your calendar", "Open your batch and tap “Add sessions to calendar”."],
-      item.mode === "online" ? ["download", "Get set up", item.cat === "Development" ? "Your setup guide arrives a week before the first session." : "Nothing to install. Sessions run in your browser."] : ["pin", "Plan your visit", "The venue is on your batch page or emailed a week before."],
-      item.mode === "online" ? ["video", "Join your first session", "The join link shows on your dashboard 15 minutes before."] : ["training", "Come to your first session", "Bring your laptop or phone, as listed on your batch page."]
-    ].map(([ic, h, p]) => `<li><span>${icon(ic)}</span><div><b>${h}</b><p>${p}</p></div></li>`).join("")}</ol></div>`;
+    const NEXT = {
+      training: [
+        ["cal", "Add the sessions to your calendar", "Open your batch and tap “Add sessions to calendar”."],
+        item.mode === "online" ? ["download", "Get set up", item.cat === "Development" ? "Your setup guide arrives a week before the first session." : "Nothing to install. Sessions run in your browser."] : ["pin", "Plan your visit", "The venue is on your batch page or emailed a week before."],
+        item.mode === "online" ? ["video", "Join your first session", "The join link shows on your dashboard 15 minutes before."] : ["training", "Come to your first session", "Bring your laptop or phone, as listed on your batch page."]],
+      course: [["play", "Watch the first lesson", "Open it now, on your phone or laptop."], ["trend", "Learn at your own pace", "Your progress is saved, so you can stop and carry on any time."], ["cert", "Get your certificate", "It's issued when you finish every lesson and quiz."]],
+      cert: [["book", "Study the notes", "Work through the modules in any order."], ["quiz", "Take a mock test", "Check whether you're ready before the real exam."], ["cert", "Sit the exam", "It's online and proctored. Pass, and your certificate is issued."]]
+    }[type];
+    const next = !NEXT ? "" : `<div class="dn-next"><h2>What happens next</h2><ol>${NEXT.map(([ic, h, p]) => `<li><span>${icon(ic)}</span><div><b>${h}</b><p>${p}</p></div></li>`).join("")}</ol></div>`;
     $("#main").innerHTML = `
       <div class="wrap ck">${order ? steps(3) : ""}
-        <div class="card dn${seat ? "" : " one"}">
+        <div class="card dn${next ? "" : " one"}">
           <div class="dn-l">
             <span class="tick">${icon("check")}</span>
-            <h1 tabindex="-1">${order ? (seat ? "Your seat is reserved" : "You're enrolled!") : seat ? "You already have a seat" : "You're already enrolled"}</h1>
+            <h1 tabindex="-1">${order ? (seat ? "Your seat is reserved" : "You're enrolled") : seat ? "You already have a seat" : "You're already enrolled"}</h1>
             <p class="muted">${order ? `<b>${esc(item.title)}</b> is now in your dashboard. We'll email the receipt to <b>${esc(user.email)}</b>.` : `<b>${esc(item.title)}</b> is in your dashboard.`}</p>
             ${facts()}
             ${order && order.total ? `<p class="dn-o">Order ${order.id} · ${inr(order.total)} paid by ${esc(order.method === "EMI" ? "3 instalments" : order.method)}</p>` : ""}
@@ -219,6 +226,6 @@
     if (order) { $("#main h1").focus({ preventScroll: true }); scrollTo(0, 0); }
   }
 
-  render();
+  isOwned() ? done(null) : render();
 })();
 addEventListener("hashchange", () => location.reload());
