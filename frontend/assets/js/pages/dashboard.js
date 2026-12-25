@@ -83,7 +83,7 @@
     { name: "First certification", detail: "Passed a proctored exam", icon: "award", color: "#3461ff", earned: certifications.some(c => c.passed), progress: "Pass an exam" },
     { name: "Perfect attendance", detail: "Attended 10 live sessions", icon: "calcheck", color: "#7a4fe0", earned: attendedAll.filter(a => a === "p").length >= 10, progress: `${Math.min(10, attendedAll.filter(a => a === "p").length)}/10` },
     { name: "Course finisher", detail: "Completed a full course", icon: "bolt", color: "#3fb877", earned: completed.length > 0, progress: "Finish a course" },
-    { name: "Quiz master", detail: "Score 90%+ on 5 quizzes", icon: "target", color: "#e2445c", earned: false, progress: "3/5" },
+    { name: "Quiz master", detail: "Score 90%+ on 5 quizzes", icon: "target", color: "#e2445c", earned: false, progress: user.email === SR.DEMO.email ? "3/5" : "0/5" },
     { name: "Mentor's pick", detail: "Capstone featured by a trainer", icon: "star", color: "#1e3fbf", earned: false, progress: "Locked" }
   ];
   const takenCats = new Set(courses.map(c => c.category));
@@ -270,13 +270,13 @@
     const resume = [
       ...ongoing.map(r => ({ kind: "Course", title: r.title, thumb: r.thumbnail, next: r.next, done: r.done, total: r.total, unit: "lessons", t: r.lastOpened, href: `learn.html#${r.id}/${r.nextKey}`, cta: "Resume" })),
       ...activeTrainings.map(t => ({ kind: "Training", title: t.title, thumb: t.img || (SR.training(t.id) || {}).img, color: t.trainer.color, next: t.next ? t.next.topic : "All sessions done", done: t.attendance.length, total: t.total, unit: "sessions", t: new Date(NOW - DAY / 2), href: "training.html#" + t.id, cta: "Open" }))
-    ].sort((a, b) => b.t - a.t).slice(0, 4);
+    ].sort((a, b) => b.t - a.t).slice(0, 3);
 
     const ev = [];
     trainings.forEach(t => t.sessions.forEach((s, i) => { if (s > NOW && s - NOW < 10 * DAY) ev.push({ d: s, title: `${t.mode === "in-person" ? "Day" : "Session"} ${i + 1} · ${t.topicOf(i)}`, sub: t.title, color: "var(--training)", type: t.mode === "in-person" ? "In-person" : "Live" }); }));
     trainings.forEach(t => t.assignment && ev.push({ d: t.assignment.due, title: t.assignment.title, sub: "Assignment due · " + t.title, color: "var(--warn)", type: "Due" }));
     ev.sort((a, b) => a.d - b.d);
-    const days = []; ev.slice(0, 7).forEach(e => { const k = e.d.toDateString(); let g = days.find(x => x.k === k); if (!g) days.push(g = { k, d: e.d, items: [] }); g.items.push(e); });
+    const days = []; ev.slice(0, 5).forEach(e => { const k = e.d.toDateString(); let g = days.find(x => x.k === k); if (!g) days.push(g = { k, d: e.d, items: [] }); g.items.push(e); });
     const typePill = { Live: "livepill", "In-person": "violet", Due: "amber" };
 
     const welcome = nothingYet
@@ -300,8 +300,8 @@
         </div>
         <div class="countdown" id="countdown" data-start="${nextLive.start.getTime()}"></div>
         <div class="actions">
-          ${nextLive.t.mode === "in-person" ? `<a class="btn" href="training.html#${nextLive.t.id}">${ic("pin")}Venue details</a>` : `<button class="btn ${joinWindow(nextLive) ? "live" : ""}" id="join-btn" ${joinWindow(nextLive) ? `data-join="${nextLive.t.id}"` : `disabled title="The join button opens 15 minutes before the session"`}>${ic("video")}${joinWindow(nextLive) ? "Join session" : "Join opens 15 min before"}</button>`}
-          <button class="btn ghost" data-ics-training="${nextLive.t.id}">${ic("cal")}Add to calendar</button>
+          ${nextLive.t.mode === "in-person" ? `<a class="btn" href="training.html#${nextLive.t.id}">${ic("pin")}Venue details</a>` : `<button class="btn sm ${joinWindow(nextLive) ? "live" : ""}" id="join-btn" ${joinWindow(nextLive) ? `data-join="${nextLive.t.id}"` : `disabled title="The join button opens 15 minutes before the session"`}>${ic("video")}${joinWindow(nextLive) ? "Join session" : "Opens 15 min before"}</button>`}
+          <button class="btn ghost sm" data-ics-training="${nextLive.t.id}">${ic("cal")}Add to calendar</button>
         </div>
       </section>` : `
       <section class="card s4">${emptyCTA("video", "No live sessions scheduled", "Join a trainer-led batch to learn live with a small group.", "trainings.html", "Find a batch")}</section>`;
@@ -320,6 +320,7 @@
           </svg>
           <span class="lbl">Weekly goal</span>
         </div>
+        ${resume[0] ? `<a class="w-resume" href="${resume[0].href}"><span class="w-ic">${ic(resume[0].kind === "Course" ? "play" : "video")}</span><span class="w-tx"><small>Pick up where you left off</small><b>${esc(resume[0].title)}</b><span>${esc(resume[0].next ? "Next: " + resume[0].next : "")}</span></span><span class="w-go">${resume[0].cta}${ic("arrow")}</span></a>` : ""}
       </section>
       ${live}
 
@@ -554,9 +555,9 @@
     ${orders.length ? `<section class="card"><div class="table-wrap"><table>
       <thead><tr><th>Order</th><th>Item</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>${orders.map(o => `<tr>
-        <td><a href="order.html#${o.id}"><b>${o.id}</b></a><br><span class="small muted">${esc(o.method)}</span></td>
+        <td style="white-space:nowrap"><a href="order.html#${o.id}"><b>${o.id}</b></a><br><span class="small muted">${esc(o.method)}</span></td>
         <td class="wide"><span class="pill blue">${typeLabel[o.type]}</span> <b style="font-weight:600">${esc(o.title)}</b>${o.coupon ? `<br><span class="small muted">Code ${esc(o.coupon)} · saved ${SR.inr(o.discount)}</span>` : ""}</td>
-        <td>${fmtDate(o.date)}</td>
+        <td style="white-space:nowrap">${fmtDate(o.date)}</td>
         <td class="num"><b>${SR.inr(o.total)}</b></td>
         <td><span class="pill ${o.status === "Paid" ? "green" : o.status === "Refund requested" ? "amber" : "grey"}">${o.status}</span></td>
         <td class="end" style="white-space:nowrap"><a class="btn ghost sm" href="order.html#${o.id}">${/Refund/.test(o.status) ? "Track refund" : "Details"}</a> ${o.total ? `<a class="btn ghost sm" href="invoice.html#${o.id}">${ic("download")}Invoice</a>` : ""} ${refundable(o) ? `<button class="btn plain sm" data-refund="${o.id}">Request refund</button>` : ""}</td></tr>`).join("")}</tbody>

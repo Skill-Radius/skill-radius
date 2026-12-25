@@ -544,3 +544,17 @@ td.num, th.num { text-align: right; }
 @media (max-width: 640px) { .tm-g article { grid-template-columns: minmax(0, 1fr); } .tm-g img { aspect-ratio: 2/1; } .tr-f { grid-template-columns: minmax(0, 1fr); } .tm-w { grid-template-columns: minmax(0, 1fr); } .tm-k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid12 > .tm-p { grid-template-columns: minmax(0, 1fr); } .tm-p:has(.tm-b) { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stars-in label { position: relative; }
+
+/* Photos inside round avatars (trainer faces) fill the circle instead of showing at full size */
+.avatar-i { overflow: hidden; } .avatar-i img.face { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+/* Overview: the certification card keeps its action row at the bottom when its neighbour is taller */
+.card:has(> .track) { display: flex; flex-direction: column; } .card > .track { flex: 1; display: flex; flex-direction: column; } .track-foot { margin-top: auto; }
+
+/* Overview banner: one-click way back into the last thing the learner opened */
+.w-resume { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #fff; text-decoration: none; transition: background .15s; }
+.w-resume:hover { background: rgba(255,255,255,.2); }
+.w-ic { width: 40px; height: 40px; border-radius: 10px; background: #fff; color: var(--primary); display: grid; place-items: center; } .w-ic svg { width: 20px; height: 20px; }
+.w-tx { display: grid; gap: 1px; min-width: 0; } .w-tx small { font-size: 12px; opacity: .8; text-transform: uppercase; letter-spacing: .05em; } .w-tx b { font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .w-tx span { font-size: 13.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-go { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--primary); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 10px; white-space: nowrap; } .w-go svg { width: 15px; height: 15px; }
+.next-live .actions { flex-wrap: nowrap; } .next-live .actions .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; padding-inline: 8px; min-width: 0; }
+@media (max-width: 640px) { .w-resume { grid-template-columns: auto minmax(0, 1fr); } .w-go { grid-column: 1 / -1; justify-content: center; } }
