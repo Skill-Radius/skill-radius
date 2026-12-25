@@ -15,5 +15,5 @@ export const errorHandler = (isProd, log = console) => (err, req, res, _next) =>
   if (err && err.type === "entity.too.large") return res.status(413).json({ error: { code: "too_large", message: "The request body is too large." } });
   const known = err instanceof ApiError, status = known ? err.status : 500;
   if (status >= 500) log.error(`[error] ${req.method} ${req.originalUrl}:`, err);
-  res.status(status).json({ error: { code: known ? err.code : "server_error", message: status >= 500 && isProd ? "Something went wrong on our side." : err.message, ...(known && err.field ? { field: err.field } : {}), ...(known && err.extra ? err.extra : {}) } });
+  res.status(status).json({ error: { code: known ? err.code : "server_error", message: !known && isProd ? "Something went wrong on our side." : err.message, ...(known && err.field ? { field: err.field } : {}), ...(known && err.extra ? err.extra : {}) } });
 };

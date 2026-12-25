@@ -7,9 +7,12 @@
 ===================================================================== */
 window.SR = window.SR || {};
 
-/* Where the SkillRadius API lives, for example "https://api.skillradius.in/api/v1".
-   Empty means demo mode: accounts, forms and orders stay in the visitor's browser and no money is taken. */
-SR.API_BASE = window.SR_API_BASE || "";
+/* Where the SkillRadius API lives. On skillradius.in the site uses the real API.
+   Anywhere else (a local copy, the onrender.com address) it is empty, which means demo mode:
+   accounts, forms and orders stay in the visitor's browser and no money is taken.
+   Set window.SR_API_BASE before this file to override either way. */
+SR.API_BASE = typeof window.SR_API_BASE === "string" ? window.SR_API_BASE
+  : typeof location !== "undefined" && /^(www\.)?skillradius\.in$/.test(location.hostname) ? "https://api.skillradius.in/api/v1" : "";
 
 /* Trainer photos are placeholders (stock models). Replace the files in assets/img/mentors/ with the real photos, keeping the same names. */
 SR.instructors = {
