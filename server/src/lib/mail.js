@@ -23,7 +23,7 @@ export function render(name, vars) {
 export function createMailer(mail, log = console, transport) {
   let smtp = transport;
   const send = async (to, subject, html, text) => {
-    if (!smtp && (mail.smtp || mail.smtpUrl)) smtp = (await import("nodemailer")).default.createTransport(mail.smtp ? { host: mail.smtp.host, port: mail.smtp.port, secure: mail.smtp.port === 465 || mail.smtp.port === 2465, requireTLS: true, auth: { user: mail.smtp.user, pass: mail.smtp.pass } } : mail.smtpUrl);
+    if (!smtp && (mail.smtp || mail.smtpUrl)) smtp = (await import("nodemailer")).default.createTransport(mail.smtp ? { host: mail.smtp.host, port: mail.smtp.port, secure: mail.smtp.port === 465 || mail.smtp.port === 2465, requireTLS: true, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000, auth: { user: mail.smtp.user, pass: mail.smtp.pass } } : mail.smtpUrl);
     if (!smtp) { log.info(`[mail] (not sent, email is not set up) to ${to}: ${subject}${text ? " | " + text : ""}`); return false; }
     await smtp.sendMail({ from: mail.from, to, subject, html, text });
     return true;
