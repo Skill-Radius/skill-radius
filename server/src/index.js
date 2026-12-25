@@ -1,6 +1,6 @@
 import { loadConfig } from "./config.js";
 import { createApp } from "./app.js";
-import { connectDb, closeDb } from "./db.js";
+import { connectDbWithRetry, closeDb } from "./db.js";
 import { mongoStore } from "./store/mongo.js";
 import { memoryStore } from "./store/memory.js";
 
@@ -12,7 +12,7 @@ const store = local ? memoryStore() : mongoStore();
 const app = createApp(config, { store });
 
 const server = app.listen(config.port, () => console.info(`[api] listening on port ${config.port} (${config.nodeEnv})`));
-if (!local) connectDb(config.mongoUri).then((ok) => ok && store.ensureIndexes()).catch((e) => console.error("[db] could not prepare indexes:", e.message));
+if (!local) connectDbWithRetry(config.mongoUri).then((ok) => ok && store.ensureIndexes()).then((done) => done !== false && config.mongoUri && console.info("[db] indexes ready")).catch((e) => console.error("[db] could not prepare indexes:", e.message));
 
 // Finish in-flight requests before Render stops the instance on a redeploy.
 const shutdown = (signal) => {

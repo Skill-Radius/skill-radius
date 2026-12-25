@@ -90,3 +90,11 @@ test("too many requests in a minute are slowed down", async () => {
   assert.equal((await fetch(b + "/api/v1/auth/me")).status, 401, "checking who is logged in is never slowed");
   s.close();
 });
+
+test("the database is retried until it answers", async () => {
+  const { connectDbWithRetry } = await import("../src/db.js");
+  let tries = 0; const waits = [];
+  const ok = await connectDbWithRetry("mongodb://x/y", quiet, { everyMs: 5000, connect: async () => ++tries >= 3, wait: async (ms) => { waits.push(ms); } });
+  assert.equal(ok, true); assert.equal(tries, 3); assert.deepEqual(waits, [5000, 5000]);
+  assert.equal(await connectDbWithRetry("", quiet, { connect: async () => false }), false, "no address set: no retry loop");
+});
