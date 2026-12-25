@@ -558,3 +558,23 @@ td.num, th.num { text-align: right; }
 .w-go { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--primary); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 10px; white-space: nowrap; } .w-go svg { width: 15px; height: 15px; }
 .next-live .actions { flex-wrap: nowrap; } .next-live .actions .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; padding-inline: 8px; min-width: 0; }
 @media (max-width: 640px) { .w-resume { grid-template-columns: auto minmax(0, 1fr); } .w-go { grid-column: 1 / -1; justify-content: center; } }
+
+/* Dashboard home: latest listings from the catalogue (industrial training, certifications, courses) */
+.latest .card-head { flex-wrap: wrap; gap: 12px; }
+.lt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.lt-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.lt-card:hover { border-color: var(--primary-line); box-shadow: 0 10px 24px rgba(30, 63, 191, .1); transform: translateY(-2px); }
+.lt-img { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--primary-softer); margin-bottom: 4px; }
+.lt-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lt-img .pill { position: absolute; left: 8px; top: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.lt-card b { font-weight: 600; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.lt-line { font-size: 13px; color: var(--ink-2); }
+.lt-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+.lt-price { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.lt-note { font-size: 12.5px; color: var(--ink-2); text-align: right; } .lt-note.hot { color: var(--live); font-weight: 600; }
+.lt-cta { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 600; font-size: 13.5px; padding-top: 8px; border-top: 1px dashed var(--line); margin-top: 4px; }
+.lt-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-weight: 600; font-size: 14px; }
+@media (max-width: 1180px) { .lt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .lt-grid { grid-template-columns: minmax(0, 1fr); } .lt-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: start; } .lt-img { grid-row: 1 / span 4; aspect-ratio: 1; margin: 0; } .lt-img .pill { display: none; } .lt-card b { min-height: 0; } .lt-cta { border-top: 0; padding-top: 2px; margin-top: 0; } .lt-foot { padding-top: 2px; } .latest .seg { width: 100%; } }
+@media (max-width: 640px) { .latest .seg { flex-wrap: nowrap; } .latest .seg button { padding: 8px 6px; font-size: 13px; white-space: nowrap; } .latest .seg button svg { display: none; } }
+@media (max-width: 360px) { .latest .seg button { white-space: normal; line-height: 1.2; } }

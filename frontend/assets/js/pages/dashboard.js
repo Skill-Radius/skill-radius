@@ -93,6 +93,38 @@
   SR.certifications.filter(c => !E.certs.includes(c.id)).slice(0, Math.max(0, 3 - recommended.length))
     .forEach(c => recommended.push({ ...c, reviews: c.enrolled, href: "certification.html#" + c.id, meta: `${c.validity}-yr cert · ${SR.inr(c.price)}`, why: "Turn your skills into a credential" }));
 
+  // Latest listings from the catalogue, shown on the dashboard home. Nothing the learner already has.
+  const monthNum = (m) => { const d = new Date("1 " + m); return isNaN(d) ? 0 : d.getTime(); };
+  const latest = {
+    training: SR.trainings.filter(t => !t.closed && !E.trainings.includes(t.id) && new Date(t.start) > NOW).sort((x, y) => new Date(x.start) - new Date(y.start)).slice(0, 4)
+      .map(t => { const left = Math.max(0, t.seats - (t.taken || 0)); return { href: "training.html#" + t.id, img: t.img || (SR.batchPic ? SR.batchPic(t) : ""), tag: t.mode === "online" ? "Live online" : "In-person", tone: "violet", title: t.title,
+        line: `Starts ${fmtDate(new Date(t.start), { day: "numeric", month: "short" })} · ${t.weeks ? t.weeks + (t.weeks === 1 ? " week" : " weeks") : t.batch}`, note: left ? (left <= 10 ? `Only ${left} seats left` : `${left} seats left`) : "Batch full", hot: left > 0 && left <= 10, price: t.price, cta: "View batch" }; }),
+    cert: SR.certifications.filter(c => !E.certs.includes(c.id)).slice(0, 4)
+      .map(c => ({ href: "certification.html#" + c.id, img: c.img, tag: c.level, tone: "amber", title: c.title, line: `Proctored exam · valid ${c.validity} year${c.validity === 1 ? "" : "s"}`, note: `${c.modules.length} modules`, price: c.price, cta: "View certification" })),
+    course: SR.courses.filter(c => !E.courses.includes(c.id)).sort((x, y) => monthNum(y.updated) - monthNum(x.updated)).slice(0, 4)
+      .map(c => ({ href: "course.html#" + c.id, img: c.img, tag: c.cat, tone: "blue", title: c.title, line: `${c.hours} hours · ${c.level}`, note: `Updated ${c.updated}`, price: c.price, cta: "View course" }))
+  };
+  const latestTabs = [["training", "Industrial training", "training", "trainings.html"], ["cert", "Certifications", "award", "certifications.html"], ["course", "Courses", "book", "courses.html"]].filter(x => latest[x[0]].length);
+  function latestBlock() {
+    if (!latestTabs.length) return "";
+    return `
+      <section class="card s12 latest" id="latest">
+        <div class="card-head"><h2>Latest on SkillRadius</h2>
+          <div class="seg" role="tablist" aria-label="Latest listings">${latestTabs.map((x, i) => `<button role="tab" data-ltab="${x[0]}" aria-selected="${i === 0}">${ic(x[2], 'width="16" height="16"')}${x[1]}</button>`).join("")}</div></div>
+        ${latestTabs.map((x, i) => `<div class="lt-panel" data-lpanel="${x[0]}" ${i ? "hidden" : ""}>
+          <div class="lt-grid">${latest[x[0]].map(r => `
+            <a class="lt-card" href="${r.href}">
+              <span class="lt-img"><img src="${esc(r.img)}" alt="" loading="lazy"><span class="pill ${r.tone}">${esc(r.tag)}</span></span>
+              <b>${esc(r.title)}</b>
+              <span class="lt-line">${esc(r.line)}</span>
+              <span class="lt-foot"><span class="lt-price">${r.price ? SR.inr(r.price) : "Free"}</span><span class="lt-note ${r.hot ? "hot" : ""}">${esc(r.note)}</span></span>
+              <span class="lt-cta">${r.cta}${ic("arrow", 'width="15" height="15"')}</span>
+            </a>`).join("")}</div>
+          <a class="lt-all" href="${x[3]}">See all ${x[1].toLowerCase()}${ic("arrow", 'width="15" height="15"')}</a>
+        </div>`).join("")}
+      </section>`;
+  }
+
   const read = new Set(SR.store.get("notifRead", []) || []);
   const news = (SR.store.get("announcements", []) || []).filter(a => E.trainings.includes(a.tid)).sort((a, b) => b.at - a.at);
   const feedback = () => SR.store.get("batchFeedback", {}) || {};
@@ -391,6 +423,7 @@
             <a class="btn ghost sm" href="${r.href}">View details</a>
           </article>`).join("")}</div>
       </section>
+      ${latestBlock()}
     </div>`;
   }
 
@@ -653,6 +686,8 @@
     if (ni) { read.add(ni.dataset.nid); SR.store.set("notifRead", [...read]); renderNotifs(); return; }
     const ct = e.target.closest("[data-ctab]");
     if (ct) { courseTab = ct.dataset.ctab; render(); return; }
+    const lt = e.target.closest("[data-ltab]");
+    if (lt) { const box = lt.closest(".latest"); box.querySelectorAll("[data-ltab]").forEach(b => b.setAttribute("aria-selected", b === lt)); box.querySelectorAll("[data-lpanel]").forEach(p => p.hidden = p.dataset.lpanel !== lt.dataset.ltab); return; }
     const uw = e.target.closest("[data-unwish]");
     if (uw) { SR.toggleWish(uw.dataset.unwish); render(); SR.toast("Removed from wishlist"); return; }
     const rb = e.target.closest("[data-rate-batch]");
