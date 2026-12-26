@@ -431,6 +431,7 @@
           <li>When a logged-in person clicks SkillRadius, the server makes a signed token (JWT, HS256, signed with the key) holding: <code>sub</code> their user id on your platform, <code>email</code> (confirmed), <code>name</code>, optional <code>batch</code>, <code>iat</code>, <code>exp</code> (at most 10 minutes after <code>iat</code>; 5 is plenty) and <code>jti</code> (a random id, new each time).</li>
           <li>Send the person to <code>${esc(fresh ? fresh.link : `https://skillradius.in/connect.html#o=${org.slug}&t=`)}</code> followed by the token.</li>
           <li>Each link works once. Make a new one on every click.</li>
+          <li>To show it as a small window with a Connect button, open the link with <code>window.open(link + "&amp;m=popup", "skillradius", "width=480,height=700")</code>. When the person connects, the window closes and your page gets a <code>message</code> event from <code>https://skillradius.in</code> with <code>{ source: "skillradius", status: "connected" }</code>. Check the event's origin, then show “Connected”.</li>
         </ol>
       </details>
     </section>`;

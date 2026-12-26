@@ -212,7 +212,7 @@
       return false;
     },
     // After sign-in: go where the user was heading, else their home
-    afterLogin() { const n = SR.session.get("next"); SR.session.del("next"); const u = SR.auth.user(); location.href = (n && (u.role === "learner" || !u.role || /admin|trainer|team|org\.html/.test(n))) ? n : SR.homeFor(u); }
+    afterLogin() { const n = SR.session.get("next"); SR.session.del("next"); const u = SR.auth.user(); location.href = (n && (u.role === "learner" || !u.role || /admin|trainer|team|org\.html|^connect\.html/.test(n))) ? n : SR.homeFor(u); }
   };
 
   /* Seed a realistic learning history for the demo account (and anyone who signs up, so the dashboard isn't empty) */
