@@ -6,29 +6,23 @@
    "price": 1200,
    "mrp": 7300
   },
-  "full-stack": {
-   "id": "full-stack",
-   "title": "Full Stack Development",
-   "price": 2499,
-   "mrp": 9999
-  },
   "ai-video": {
    "id": "ai-video",
    "title": "AI video generation full Course",
    "price": 1499,
    "mrp": 5999
   },
-  "mobile-cine": {
-   "id": "mobile-cine",
-   "title": "Mobile Cinematography full Course",
-   "price": 999,
-   "mrp": 3999
+  "full-stack": {
+   "id": "full-stack",
+   "title": "Full Stack Development",
+   "price": 2499,
+   "mrp": 9999
   },
-  "portfolio": {
-   "id": "portfolio",
-   "title": "Design your first portfolio!",
-   "price": 799,
-   "mrp": 2999
+  "react": {
+   "id": "react",
+   "title": "React JS Web Development",
+   "price": 1999,
+   "mrp": 6999
   },
   "automation": {
    "id": "automation",
@@ -36,11 +30,17 @@
    "price": 899,
    "mrp": 3499
   },
-  "react": {
-   "id": "react",
-   "title": "React JS Web Development",
-   "price": 1999,
-   "mrp": 6999
+  "portfolio": {
+   "id": "portfolio",
+   "title": "Design your first portfolio!",
+   "price": 799,
+   "mrp": 2999
+  },
+  "mobile-cine": {
+   "id": "mobile-cine",
+   "title": "Mobile Cinematography full Course",
+   "price": 999,
+   "mrp": 3999
   },
   "finance-basics": {
    "id": "finance-basics",
@@ -50,23 +50,14 @@
   }
  },
  "training": {
-  "fsd-oct": {
-   "id": "fsd-oct",
-   "title": "Full Stack Web Development Bootcamp",
-   "price": 24999,
-   "mrp": 34999,
-   "closed": true,
-   "seats": 40,
-   "taken": 40
-  },
-  "data-oct": {
-   "id": "data-oct",
+  "data-cohort": {
+   "id": "data-cohort",
    "title": "Data Analytics with Python & Power BI",
    "price": 17999,
    "mrp": 24999,
-   "closed": true,
+   "closed": false,
    "seats": 35,
-   "taken": 35
+   "taken": 21
   },
   "fsd-weekend": {
    "id": "fsd-weekend",
@@ -77,14 +68,14 @@
    "seats": 40,
    "taken": 33
   },
-  "data-cohort": {
-   "id": "data-cohort",
-   "title": "Data Analytics with Python & Power BI",
-   "price": 17999,
-   "mrp": 24999,
+  "mern-intensive": {
+   "id": "mern-intensive",
+   "title": "MERN Stack Intensive",
+   "price": 19999,
+   "mrp": 27999,
    "closed": false,
-   "seats": 35,
-   "taken": 21
+   "seats": 40,
+   "taken": 9
   },
   "uiux-workshop": {
    "id": "uiux-workshop",
@@ -95,15 +86,6 @@
    "seats": 24,
    "taken": 21
   },
-  "mern-intensive": {
-   "id": "mern-intensive",
-   "title": "MERN Stack Intensive",
-   "price": 19999,
-   "mrp": 27999,
-   "closed": false,
-   "seats": 40,
-   "taken": 9
-  },
   "film-weekend": {
    "id": "film-weekend",
    "title": "Mobile Filmmaking Weekend",
@@ -112,24 +94,54 @@
    "closed": false,
    "seats": 20,
    "taken": 6
+  },
+  "data-oct": {
+   "id": "data-oct",
+   "title": "Data Analytics with Python & Power BI",
+   "price": 17999,
+   "mrp": 24999,
+   "closed": true,
+   "seats": 35,
+   "taken": 35
+  },
+  "fsd-oct": {
+   "id": "fsd-oct",
+   "title": "Full Stack Web Development Bootcamp",
+   "price": 24999,
+   "mrp": 34999,
+   "closed": true,
+   "seats": 40,
+   "taken": 40
   }
  },
  "cert": {
-  "python": {
-   "id": "python",
-   "title": "Certified Advanced Python Development",
-   "price": 5999,
-   "mrp": 10600
-  },
-  "uiux": {
-   "id": "uiux",
-   "title": "Certified Advanced UI/UX Design",
-   "price": 4999,
-   "mrp": 8499
+  "fde": {
+   "id": "fde",
+   "title": "Certified Forward Deployed Engineer",
+   "price": 8999,
+   "mrp": 8999
   },
   "data-ai": {
    "id": "data-ai",
    "title": "Certified Data Science & AIML",
+   "price": 8999,
+   "mrp": 16499
+  },
+  "cloud-arch": {
+   "id": "cloud-arch",
+   "title": "Certified Cloud Solutions Architect",
+   "price": 9999,
+   "mrp": 16999
+  },
+  "cyber": {
+   "id": "cyber",
+   "title": "Certified Advanced Cybersecurity",
+   "price": 7999,
+   "mrp": 14499
+  },
+  "data-analytics": {
+   "id": "data-analytics",
+   "title": "Certified Advanced Data Analytics",
    "price": 8999,
    "mrp": 16499
   },
@@ -139,41 +151,29 @@
    "price": 12999,
    "mrp": 22499
   },
+  "python": {
+   "id": "python",
+   "title": "Certified Advanced Python Development",
+   "price": 5999,
+   "mrp": 10600
+  },
   "java": {
    "id": "java",
    "title": "Certified Advanced Java Full Stack",
    "price": 6999,
    "mrp": 12499
   },
-  "data-analytics": {
-   "id": "data-analytics",
-   "title": "Certified Advanced Data Analytics",
-   "price": 8999,
-   "mrp": 16499
-  },
-  "cyber": {
-   "id": "cyber",
-   "title": "Certified Advanced Cybersecurity",
-   "price": 7999,
-   "mrp": 14499
+  "uiux": {
+   "id": "uiux",
+   "title": "Certified Advanced UI/UX Design",
+   "price": 4999,
+   "mrp": 8499
   },
   "digital-marketing": {
    "id": "digital-marketing",
    "title": "Certified Advanced Digital Marketing",
    "price": 5499,
    "mrp": 9499
-  },
-  "cloud-arch": {
-   "id": "cloud-arch",
-   "title": "Certified Cloud Solutions Architect",
-   "price": 9999,
-   "mrp": 16999
-  },
-  "fde": {
-   "id": "fde",
-   "title": "Certified Forward Deployed Engineer",
-   "price": 8999,
-   "mrp": 8999
   }
  },
  "path": {

@@ -330,6 +330,21 @@ SR.certifications = [
   }
 ];
 
+/* Catalogue order: market demand first, then how new the item is.
+   Demand follows what Indian hiring reports for 2026 name as most wanted: AI and generative AI, then data,
+   cloud, cybersecurity, software development, then design and content. Edit these lists to change the order
+   everywhere (listing pages, menus, home page, dashboard). Anything not listed goes to the end. */
+SR.demandOrder = {
+  courses: ["ai-automation", "ai-video", "full-stack", "react", "automation", "portfolio", "mobile-cine", "finance-basics"],
+  trainings: ["data-cohort", "fsd-weekend", "mern-intensive", "uiux-workshop", "film-weekend", "data-oct", "fsd-oct"],
+  certifications: ["fde", "data-ai", "cloud-arch", "cyber", "data-analytics", "mern", "python", "java", "react-pro", "uiux", "digital-marketing"]
+};
+Object.keys(SR.demandOrder).forEach(k => {
+  const order = SR.demandOrder[k], at = (x) => { const i = order.indexOf(x.id); return i < 0 ? order.length : i; };
+  SR[k] = SR[k].map((x, i) => [x, i]).sort((x, y) => at(x[0]) - at(y[0]) || x[1] - y[1]).map(x => x[0]);
+  SR[k].forEach((x, i) => { x.demand = i + 1; });
+});
+
 SR.certWhatYouGet = ["Comprehensive study materials & resources", "Industry-recognized certification", "Certificate valid for {v} years", "24/7 access to learning platform", "Expert-designed curriculum", "Professional development opportunities", "Enhanced career prospects", "Skill validation & credibility", "Job referral network access"];
 SR.certBenefits = [["check_circle", "Validate your expertise to employers and clients"], ["show_chart", "Increase your earning potential in the industry"], ["door_open", "Open doors to new career opportunities"], ["chess_knight", "Build credibility and professional reputation"], ["arrow_upward", "Enhance your resume with industry recognition"], ["security", "Join a community of certified professionals"], ["business_center", "Access to exclusive resources and benefits"], ["verified", "Demonstrate commitment to professional development"]];
 

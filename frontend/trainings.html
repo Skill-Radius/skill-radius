@@ -68,6 +68,7 @@
             <button class="btn plain sm filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filters</button>
             <label class="small muted" for="sort">Sort</label>
             <select class="select" id="sort">
+              <option value="demand">Most in demand</option>
               <option value="soonest">Starting soonest</option>
               <option value="seats">Fewest seats left</option>
               <option value="price-asc">Price: low to high</option>
@@ -160,6 +161,7 @@
       { id: "time", el: "#f-time", label: "Timing", order: ["Weekends", "Weekday mornings", "Weekday evenings"], values: t => [/Sat|Sun/.test(t.days) ? "Weekends" : parseInt(t.time) < 12 ? "Weekday mornings" : "Weekday evenings"] }
     ],
     sorts: {
+      demand: (a, b) => a.demand - b.demand,
       soonest: (a, b) => new Date(a.start) - new Date(b.start),
       seats: (a, b) => (a.seats - a.taken) - (b.seats - b.taken),
       "price-asc": (a, b) => a.price - b.price,

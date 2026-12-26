@@ -94,14 +94,13 @@
     .forEach(c => recommended.push({ ...c, reviews: c.enrolled, href: "certification.html#" + c.id, meta: `${c.validity}-yr cert · ${SR.inr(c.price)}`, why: "Turn your skills into a credential" }));
 
   // Latest listings from the catalogue, shown on the dashboard home. Nothing the learner already has.
-  const monthNum = (m) => { const d = new Date("1 " + m); return isNaN(d) ? 0 : d.getTime(); };
   const latest = {
-    training: SR.trainings.filter(t => !t.closed && !E.trainings.includes(t.id) && new Date(t.start) > NOW).sort((x, y) => new Date(x.start) - new Date(y.start)).slice(0, 4)
+    training: SR.trainings.filter(t => !t.closed && !E.trainings.includes(t.id) && new Date(t.start) > NOW).slice(0, 4)
       .map(t => { const left = Math.max(0, t.seats - (t.taken || 0)); return { href: "training.html#" + t.id, img: t.img || (SR.batchPic ? SR.batchPic(t) : ""), tag: t.mode === "online" ? "Live online" : "In-person", tone: "violet", title: t.title,
         line: `Starts ${fmtDate(new Date(t.start), { day: "numeric", month: "short" })} · ${t.weeks ? t.weeks + (t.weeks === 1 ? " week" : " weeks") : t.batch}`, note: left ? (left <= 10 ? `Only ${left} seats left` : `${left} seats left`) : "Batch full", hot: left > 0 && left <= 10, price: t.price, cta: "View batch" }; }),
     cert: SR.certifications.filter(c => !E.certs.includes(c.id)).slice(0, 4)
       .map(c => ({ href: "certification.html#" + c.id, img: c.img, tag: c.level, tone: "amber", title: c.title, line: `Proctored exam · valid ${c.validity} year${c.validity === 1 ? "" : "s"}`, note: `${c.modules.length} modules`, price: c.price, cta: "View certification" })),
-    course: SR.courses.filter(c => !E.courses.includes(c.id)).sort((x, y) => monthNum(y.updated) - monthNum(x.updated)).slice(0, 4)
+    course: SR.courses.filter(c => !E.courses.includes(c.id)).slice(0, 4)
       .map(c => ({ href: "course.html#" + c.id, img: c.img, tag: c.cat, tone: "blue", title: c.title, line: `${c.hours} hours · ${c.level}`, note: `Updated ${c.updated}`, price: c.price, cta: "View course" }))
   };
   const latestTabs = [["training", "Industrial training", "training", "trainings.html"], ["cert", "Certifications", "award", "certifications.html"], ["course", "Courses", "book", "courses.html"]].filter(x => latest[x[0]].length);
@@ -109,7 +108,7 @@
     if (!latestTabs.length) return "";
     return `
       <section class="card s12 latest" id="latest">
-        <div class="card-head"><h2>Latest on SkillRadius</h2>
+        <div class="card-head"><h2>New and in demand on SkillRadius</h2>
           <div class="seg" role="tablist" aria-label="Latest listings">${latestTabs.map((x, i) => `<button role="tab" data-ltab="${x[0]}" aria-selected="${i === 0}">${ic(x[2], 'width="16" height="16"')}${x[1]}</button>`).join("")}</div></div>
         ${latestTabs.map((x, i) => `<div class="lt-panel" data-lpanel="${x[0]}" ${i ? "hidden" : ""}>
           <div class="lt-grid">${latest[x[0]].map(r => `

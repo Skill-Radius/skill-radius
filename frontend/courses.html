@@ -59,6 +59,7 @@
         <div class="fgroup" id="f-rating"></div>
         <div class="fgroup sortby"><h3><label for="sort" style="padding:0;font:inherit;color:inherit">Sort by</label></h3>
           <select class="select" id="sort">
+            <option value="demand">Most in demand</option>
             <option value="popular">Most popular</option>
             <option value="rating">Highest rated</option>
             <option value="new">Newest</option>
@@ -130,6 +131,7 @@
       { id: "rating", el: "#f-rating", label: "Rating", radio: true, order: ["4.5 & up", "4.0 & up"], values: c => [c.rating >= 4.5 ? "4.5 & up" : null, c.rating >= 4 ? "4.0 & up" : null].filter(Boolean) }
     ],
     sorts: {
+      demand: (a, b) => a.demand - b.demand,
       popular: (a, b) => b.learners - a.learners,
       rating: (a, b) => b.rating - a.rating,
       new: (a, b) => new Date("1 " + b.updated) - new Date("1 " + a.updated),
