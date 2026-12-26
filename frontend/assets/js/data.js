@@ -256,10 +256,11 @@ SR.certifications = [
   {
     id: "data-ai", code: "DIC-ADSAI223", card: "DIC-ADSAI223", title: "Certified Data Science & AIML", level: "Industry Professional",
     img: "assets/img/cert-data-ai.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 3105, rating: 4.8, passRate: 92, tag: "Trending", cat: "Data",
-    summary: "Covers statistics, machine learning, deep learning basics and deploying models, assessed through a proctored exam.",
-    skills: ["Statistics", "pandas", "scikit-learn", "Deep Learning", "MLOps"],
-    exam: { questions: 30, minutes: 90, pass: 60 },
-    modules: ["Python for Data", "Statistics & Probability", "Data Wrangling", "Machine Learning", "Deep Learning Basics", "Model Deployment"]
+    summary: "A proctored, scenario-based credential covering the full path from raw data to a model in production: statistics, data preparation, machine learning, deep learning, generative AI and responsible deployment.",
+    skills: ["Statistics", "pandas", "scikit-learn", "Model Evaluation", "Deep Learning", "Generative AI", "MLOps"],
+    exam: { questions: 30, minutes: 90, pass: 60, bank: "dsai",
+      domains: [["Statistics & data preparation", 25], ["Machine learning", 30], ["Deep learning & generative AI", 25], ["Deployment & responsible AI", 20]] },
+    modules: ["Python for Data: NumPy & pandas", "Statistics & Probability", "Data Cleaning & Feature Engineering", "Exploratory Analysis & Visualisation", "Supervised Learning: Regression & Classification", "Model Evaluation & Validation", "Tree Ensembles & Boosting", "Unsupervised Learning & Time Series", "Neural Networks & Deep Learning", "Transformers, Language Models & Retrieval", "Model Deployment & Monitoring (MLOps)", "Responsible AI & Exam Practice"]
   },
   {
     id: "mern", code: "DIC-SDFS112", card: "DIC-SDFS112", title: "Certified MERN Full Stack", level: "Industry Professional",
