@@ -249,7 +249,7 @@ SR.certifications = [
     img: "assets/img/cert-uiux.jpg", price: 4999, mrp: 8499, validity: 2, months: 24, enrolled: 1870, rating: 4.7, passRate: 95, cat: "Design",
     summary: "Validate end-to-end product design skills, from research and IA to high-fidelity prototypes and usability testing.",
     skills: ["User Research", "Wireframing", "Figma", "Design Systems", "Usability Testing"],
-    exam: { questions: 25, minutes: 75, pass: 65, bank: "uiux",
+    exam: { questions: 25, minutes: 75, pass: 68, bank: "uiux", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
       domains: [["Design Thinking", 14], ["User Research", 20], ["Information Architecture", 16], ["Wireframing", 16], ["Visual Design", 18], ["Usability Testing", 16]] },
     modules: ["Design Thinking", "User Research", "Information Architecture", "Wireframing", "Visual Design", "Usability Testing"]
   },
@@ -258,7 +258,7 @@ SR.certifications = [
     img: "assets/img/cert-data-ai.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 3105, rating: 4.8, passRate: 92, tag: "Trending", cat: "Data",
     summary: "A proctored, scenario-based credential covering the full path from raw data to a model in production: statistics, data preparation, machine learning, deep learning, generative AI and responsible deployment.",
     skills: ["Statistics", "pandas", "scikit-learn", "Model Evaluation", "Deep Learning", "Generative AI", "MLOps"],
-    exam: { questions: 30, minutes: 90, pass: 60, bank: "dsai",
+    exam: { questions: 30, minutes: 90, pass: 67, bank: "dsai", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
       domains: [["Statistics & data preparation", 25], ["Machine learning", 30], ["Deep learning & generative AI", 25], ["Deployment & responsible AI", 20]] },
     modules: ["Python for Data: NumPy & pandas", "Statistics & Probability", "Data Cleaning & Feature Engineering", "Exploratory Analysis & Visualisation", "Supervised Learning: Regression & Classification", "Model Evaluation & Validation", "Tree Ensembles & Boosting", "Unsupervised Learning & Time Series", "Neural Networks & Deep Learning", "Transformers, Language Models & Retrieval", "Model Deployment & Monitoring (MLOps)", "Responsible AI & Exam Practice"]
   },
@@ -325,7 +325,7 @@ SR.certifications = [
     img: "assets/img/cert-fde.svg", price: 8999, validity: 2, months: 24, tag: "New", cat: "Development", created: "Dec 2026", updated: "Dec 2026",
     summary: "A proctored, scenario-based credential for engineers who work inside a customer's business: finding the right problem, connecting to their systems and data, and putting an AI solution into real use.",
     skills: ["Customer Discovery", "Solution Scoping", "APIs & Integration", "Data Pipelines", "LLM Applications", "Stakeholder Communication"],
-    exam: { questions: 30, minutes: 75, pass: 65, bank: "fde",
+    exam: { questions: 30, minutes: 75, pass: 67, bank: "fde", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
       domains: [["Discovery & scoping", 20], ["Integration & data", 30], ["Building & deploying AI solutions", 30], ["Delivery & stakeholders", 20]] },
     modules: ["The Forward Deployed Engineer Role", "Customer Discovery & Process Mapping", "Scoping, Success Measures & First Milestones", "APIs, Webhooks & Authentication", "Data Access, Quality & Reconciliation", "Pipelines, Idempotency & Monitoring", "Language Model Applications & Retrieval", "Agents, Tools & Guardrails", "Evaluation, Cost & Observability", "Security, Privacy & Client Constraints", "Rollout, Adoption & Hand-over", "Stakeholder Communication & Incidents"]
   }
