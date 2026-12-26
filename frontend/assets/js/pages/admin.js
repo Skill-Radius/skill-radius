@@ -407,16 +407,51 @@
     }
   });
 
+  /* ---------- Organisations: companies and colleges that train their people here ---------- */
+  const OT = SR.orgTools, orgSrc = OT.source("admin");
+  let orgList = null, orgOpen = null, orgRoster = null, orgErr = "";
+  const loadOrgs = () => orgSrc.list().then(l => { orgList = l; orgErr = ""; }, e => { orgErr = e.message || "Couldn't load organisations."; }).then(() => SR.panelRender && SR.panelRender());
+  const loadRoster = () => !orgOpen ? Promise.resolve() : orgSrc.roster(orgOpen).then(r => { orgRoster = r; }, e => { SR.toast(e.message || "Couldn't load members"); }).then(loadOrgs);
+  function vOrgs() {
+    if (!orgList) return `<div class="view-head"><div><h1>Organisations</h1></div></div><div class="empty"><p>${orgErr ? esc(orgErr) : "Loading…"}</p></div>`;
+    return `
+    <div class="view-head"><div><h1>Organisations</h1><p>Companies and colleges that train their people on SkillRadius. Each one sees only its own people.${SR.live ? "" : " <b>Sample data: this is a preview.</b>"}</p></div></div>
+    <section class="card" style="margin-bottom:20px"><div class="card-head"><h2>Add an organisation</h2></div>
+      <form class="og-new" id="og-new" novalidate><input id="og-name" placeholder="Organisation name, for example LogicVeda Technologies" aria-label="Organisation name" maxlength="80"><button class="btn" type="submit">${icon("plus")}Add organisation</button></form>
+      <p class="og-err" id="og-new-err" hidden></p>
+    </section>
+    ${orgList.length ? `<div class="og-list" style="margin-bottom:20px">${orgList.map(o => `
+      <button class="og-card" data-org="${esc(o.id)}" aria-pressed="${o.id === orgOpen}" data-row>
+        <b>${esc(o.name)}</b>
+        <span class="og-nums"><span><strong>${o.members}</strong> member${o.members === 1 ? "" : "s"}</span><span><strong>${o.coordinators}</strong> coordinator${o.coordinators === 1 ? "" : "s"}</span><span><strong>${o.pending}</strong> waiting</span></span>
+        <span class="tiny muted">Added ${OT.day(o.created)}</span>
+      </button>`).join("")}</div>` : `<div class="empty"><h3>No organisations yet</h3><p>Add the first one above, then invite its coordinator.</p></div>`}
+    ${orgOpen && orgRoster ? `
+      ${orgRoster.members.some(m => m.role === "coordinator") ? "" : `<p class="og-err" style="margin:0 0 16px">${esc(orgRoster.org.name)} has no coordinator yet. Invite one below and choose “Coordinators”.</p>`}
+      ${OT.inviteCard({ roles: true, orgName: orgRoster.org.name })}
+      <div style="margin-top:20px">${OT.rosterHtml(orgRoster, { cancel: !SR.live })}</div>` : orgList.length ? `<p class="muted">Choose an organisation to see its people and invite more.</p>` : ""}`;
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-org]"); if (b) { orgOpen = b.dataset.org; orgRoster = null; loadRoster(); } });
+  document.addEventListener("submit", async e => {
+    if (e.target.id !== "og-new") return; e.preventDefault();
+    const inp = $("#og-name"), err = $("#og-new-err"), name = inp.value.trim();
+    if (name.length < 2) { err.textContent = "Enter the organisation's name."; err.hidden = false; inp.focus(); return; }
+    try { const o = await orgSrc.create(name); SR.toast(`${o.name} added`); orgOpen = o.id; orgRoster = null; await loadRoster(); }
+    catch (x) { err.textContent = x.message || "Couldn't add the organisation."; err.hidden = false; }
+  });
+  OT.wire(document, orgSrc, { orgId: () => orgOpen, refresh: loadRoster });
+  loadOrgs();
+
   SR.panel({
     roleLabel: "Admin", badge: "Admin panel", badgeText: "Changes here update the live website.",
     nav: () => [
       { section: "Overview" }, { id: "overview", label: "Dashboard", icon: "home", short: "Home" },
       { section: "Catalog" }, { id: "courses", label: "Courses", icon: "book" }, { id: "batches", label: "Batches", icon: "training" }, { id: "certifications", label: "Certifications", icon: "cert", short: "Certs" }, { id: "questions", label: "Exam questions", icon: "quiz", count: T.noBank() },
-      { section: "People & sales" }, { id: "learners", label: "Learners", icon: "users" }, { id: "trainers", label: "Trainers", icon: "training" }, { id: "orders", label: "Orders", icon: "card", count: allOrders().filter(o => o.status === "Refund requested").length }, { id: "coupons", label: "Coupons", icon: "tag" },
+      { section: "People & sales" }, { id: "learners", label: "Learners", icon: "users" }, { id: "trainers", label: "Trainers", icon: "training" }, { id: "orgs", label: "Organisations", icon: "users", short: "Orgs" }, { id: "orders", label: "Orders", icon: "card", count: allOrders().filter(o => o.status === "Refund requested").length }, { id: "coupons", label: "Coupons", icon: "tag" },
       { section: "Operations" }, { id: "exams", label: "Exams & certificates", icon: "shield", count: attempts().filter(needsReview).length }, { id: "leads", label: "Leads", icon: "bell", count: leads().filter(l => l.status === "New").length }, { id: "tickets", label: "Support tickets", icon: "help", count: SR.tickets().filter(t => t.status === "Open").length }, { id: "reviews", label: "Reviews", icon: "star" }, { id: "content", label: "Content", icon: "articles" },
       { section: "Website" }, { id: "emails", label: "Emails", icon: "mail" }, { id: "settings", label: "Settings", icon: "gear" }
     ],
-    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, tickets: vTickets, reviews: vReviews, content: vContent, learner: vLearner, ...T.views },
+    views: { overview: vOverview, courses: vCourses, batches: vBatches, certifications: vCerts, learners: vLearners, orders: vOrders, coupons: vCoupons, exams: vExams, leads: vLeads, orgs: vOrgs, tickets: vTickets, reviews: vReviews, content: vContent, learner: vLearner, ...T.views },
     parent: { builder: "courses", article: "content", learner: "learners", certedit: "certifications" }, titles: { learner: "Learner", certedit: "Certification details", builder: "Course builder", article: "Article editor" },
     after
   });

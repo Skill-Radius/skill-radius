@@ -7,7 +7,7 @@ const COOKIE = "sr_sid", DAY = 864e5;
 const readCookie = (req) => { const m = (req.headers.cookie || "").match(/(?:^|;\s*)sr_sid=([\w-]{20,})/); return m ? m[1] : ""; };
 const cookie = (config, value, maxAgeMs) => `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax${config.isProd ? "; Secure" : ""}; Max-Age=${Math.round(maxAgeMs / 1000)}`;
 
-export const publicUser = (u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, email: u.email, phone: u.phone, role: u.role, verified: !!u.verified, refCode: u.refCode });
+export const publicUser = (u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, email: u.email, phone: u.phone, role: u.role, verified: !!u.verified, refCode: u.refCode, orgId: u.orgId || null, orgRole: u.orgId ? u.orgRole || "member" : null });
 
 export function sessions(config, store) {
   return {

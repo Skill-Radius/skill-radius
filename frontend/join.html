@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accept your invitation · SkillRadius</title>
+<meta name="description" content="Accept an invitation from your organisation to train on SkillRadius.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<meta name="sr-page" content="join">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+  .jn-org { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--primary-softer, #f1f4ff); border: 1px solid var(--primary-line, #c9d4ff); margin: 0 0 20px; text-align: left; }
+  .jn-org .ic { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: var(--primary, #3c5ac7); display: grid; place-items: center; flex: none; font-weight: 700; }
+  .jn-org b { display: block; font-weight: 600; font-size: 16px; color: var(--ink, #222); } .jn-org span { font-size: 13.5px; color: var(--ink-2, #454545); overflow-wrap: anywhere; }
+  .jn-note { font-size: 14px; color: var(--ink-2, #454545); margin: 14px 0 0; text-align: center; }
+  .jn-state { text-align: center; padding: 8px 0 4px; } .jn-state p { color: var(--ink-2, #454545); margin: 0 0 20px; }
+  #jn-body .btn.block { white-space: normal; text-align: center; }
+  .jn-err { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #fdecec; color: #b3261e; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<main class="auth">
+  <aside class="auth-art" aria-hidden="true"><img src="assets/img/art-auth-art.webp" alt=""></aside>
+  <section class="auth-panel">
+    <div class="auth-bar"><a class="back" href="index.html"><span data-i="arrowl"></span>Back to home</a><a href="help.html">Need help?</a></div>
+    <div class="auth-card">
+      <div class="top">
+        <a class="brand" href="index.html" aria-label="SkillRadius home"><img src="assets/img/logo-mark.svg" alt="" width="52" height="52"><img src="assets/img/logo-word.svg" alt="SkillRadius" width="112" height="18" style="filter:none"></a>
+        <h1 id="jn-title">Your invitation</h1>
+        <p class="sub" id="jn-sub">Checking your link…</p>
+      </div>
+      <div id="jn-body" aria-live="polite"></div>
+    </div>
+    <p class="auth-foot"><a href="terms.html">Terms</a><span>·</span><a href="privacy.html">Privacy</a><span>·</span><a href="cookie-policy.html">Cookies</a></p>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/pages/join.js"></script>
+</body>
+</html>

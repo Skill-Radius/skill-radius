@@ -48,6 +48,8 @@ Empty, the site runs as a demo, as it does today.
 |---|---|
 | Accounts | `POST /auth/signup`, `/auth/verify`, `/auth/resend`, `/auth/login`, `/auth/login-code`, `/auth/forgot`, `/auth/reset`, `/auth/password`, `/auth/logout`; `GET` and `PATCH /auth/me` |
 | Form requests | `POST /leads`; admins: `GET /admin/leads`, `PATCH /admin/leads/:id` |
+| Organisations | admins: `POST /admin/orgs`, `GET /admin/orgs`, `GET /admin/orgs/:id/members`, `POST /admin/orgs/:id/invites` (role `member` or `coordinator`); coordinators: `GET /org/members`, `POST /org/invites`, `POST /org/invites/:id/cancel`; any member: `GET /org` |
+| Invitations | `GET /invites/:token`, `POST /invites/:token/accept` (new person: name, phone, password; existing account: added, then logs in as usual) |
 | Orders | `POST /orders/quote`, `POST /orders`, `POST /orders/:id/verify`, `GET /orders`, `GET /orders/:id`, `GET /enrollments` |
 | Razorpay | `POST /webhooks/razorpay` |
 

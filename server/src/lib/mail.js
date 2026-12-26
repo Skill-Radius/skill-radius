@@ -10,7 +10,8 @@ const SUBJECTS = {
   "verify-email": (v) => `${v.code} is your SkillRadius code`,
   "reset-password": (v) => `${v.code} is your code to reset your password`,
   "order-receipt": (v) => `Your receipt for ${v.item}`,
-  "payment-failed": (v) => `Your payment for ${v.item} didn't go through`
+  "payment-failed": (v) => `Your payment for ${v.item} didn't go through`,
+  "org-invite": (v) => `${v.org_name} has invited you to SkillRadius`
 };
 
 export function render(name, vars) {
@@ -30,7 +31,7 @@ export function createMailer(mail, log = console, transport) {
   };
   return {
     // Never lets a mail problem break the request that triggered it
-    async template(to, name, vars) { try { const m = render(name, vars); return await send(to, m.subject, m.html, vars.code ? `Code: ${vars.code}` : ""); } catch (e) { log.error(`[mail] ${name} to ${to} failed:`, e.message); return false; } },
+    async template(to, name, vars) { try { const m = render(name, vars); return await send(to, m.subject, m.html, vars.code ? `Code: ${vars.code}` : vars.invite_url ? `Open this link to accept: ${vars.invite_url}` : ""); } catch (e) { log.error(`[mail] ${name} to ${to} failed:`, e.message); return false; } },
     async team(subject, lines) { if (!mail.team) return false; try { return await send(mail.team, subject, `<pre style="font:14px/1.5 Arial,sans-serif;white-space:pre-wrap">${esc(lines.join("\n"))}</pre>`, lines.join("\n")); } catch (e) { log.error("[mail] team note failed:", e.message); return false; } }
   };
 }

@@ -196,7 +196,7 @@
     "priya@skillradius.in": { email: "priya@skillradius.in", password: "Trainer@2026", firstName: "Priya", lastName: "Raman", phone: "9876500002", role: "trainer", trainer: "priya" },
     "team@skillradius.in": { email: "team@skillradius.in", password: "Team@2026", firstName: "Rakesh", lastName: "Menon", phone: "9876500003", role: "business" }
   };
-  SR.homeFor = (u) => !u ? "index.html" : u.role === "admin" ? "admin.html" : u.role === "trainer" ? "trainer.html" : u.role === "business" ? "team.html" : "dashboard.html";
+  SR.homeFor = (u) => !u ? "index.html" : u.role === "admin" ? "admin.html" : u.role === "trainer" ? "trainer.html" : u.role === "business" ? "team.html" : u.orgRole === "coordinator" ? "org.html" : "dashboard.html";
   SR.auth = {
     user: () => SR.store.get("user"),
     signIn(user) { SR.store.set("user", user); },
@@ -212,7 +212,7 @@
       return false;
     },
     // After sign-in: go where the user was heading, else their home
-    afterLogin() { const n = SR.session.get("next"); SR.session.del("next"); const u = SR.auth.user(); location.href = (n && (u.role === "learner" || !u.role || /admin|trainer|team/.test(n))) ? n : SR.homeFor(u); }
+    afterLogin() { const n = SR.session.get("next"); SR.session.del("next"); const u = SR.auth.user(); location.href = (n && (u.role === "learner" || !u.role || /admin|trainer|team|org\.html/.test(n))) ? n : SR.homeFor(u); }
   };
 
   /* Seed a realistic learning history for the demo account (and anyone who signs up, so the dashboard isn't empty) */
@@ -692,7 +692,7 @@
     const host = $("#site-header"); if (!host) return;
     const u = SR.auth.user(), cur = page(), signed = !!u;
     const staff = u && (u.role === "admin" || u.role === "trainer");
-    const homeLink = u ? [u.role === "admin" ? "admin" : u.role === "trainer" ? "trainer" : u.role === "business" ? "team" : "dashboard", SR.homeFor(u), "grid", u.role === "admin" ? "Admin" : u.role === "trainer" ? "My Batches" : u.role === "business" ? "My Team" : "My Learning"] : ["home", "index.html", "home", "Home"];
+    const homeLink = u ? [u.role === "admin" ? "admin" : u.role === "trainer" ? "trainer" : u.role === "business" ? "team" : u.orgRole === "coordinator" ? "org" : "dashboard", SR.homeFor(u), "grid", u.role === "admin" ? "Admin" : u.role === "trainer" ? "My Batches" : u.role === "business" ? "My Team" : u.orgRole === "coordinator" ? "My Organisation" : "My Learning"] : ["home", "index.html", "home", "Home"];
     const links = [homeLink, ["trainings", "trainings.html", "training", "Industrial Training"], ["certifications", "certifications.html", "cert", "Certifications"], ["courses", "courses.html", "book", "Courses"]];
     const sub = { course: "courses", training: "trainings", certification: "certifications", learn: "dashboard", profile: "", "exam-rules": "certifications", "exam-result": "certifications", certificate: "dashboard", assignment: "dashboard" };
     const navHTML = links.map(([k, href, ic, label]) => `<a href="${href}" ${cur === k || sub[cur] === k ? 'aria-current="page"' : ""}>${icon(ic)}${label}</a>`).join("");
@@ -704,6 +704,7 @@
         </button>
         <div class="user-menu" id="user-menu" hidden>
           <div class="who"><b>${esc(u.firstName + " " + (u.lastName || ""))}</b><span>${esc(u.email)}</span></div>
+          ${u.orgRole === "coordinator" ? `<a href="org.html">${icon("users")}Organisation panel</a>` : ""}
           ${u.role === "admin" ? `<a href="admin.html">${icon("grid")}Admin panel</a>` : u.role === "trainer" ? `<a href="trainer.html">${icon("grid")}Trainer panel</a>` : `<a href="dashboard.html">${icon("grid")}My Learning</a>
           <a href="dashboard.html#orders">${icon("card")}Orders &amp; invoices</a>
           <a href="dashboard.html#certificates">${icon("cert")}My certificates</a>

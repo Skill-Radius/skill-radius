@@ -93,6 +93,11 @@
   SR.certifications.filter(c => !E.certs.includes(c.id)).slice(0, Math.max(0, 3 - recommended.length))
     .forEach(c => recommended.push({ ...c, reviews: c.enrolled, href: "certification.html#" + c.id, meta: `${c.validity}-yr cert · ${SR.inr(c.price)}`, why: "Turn your skills into a credential" }));
 
+  // Someone invited by their organisation sees which one they train with. Asked once per login, then remembered.
+  let myOrg = (SR.store.get("myOrg", null) || {}).uid === user.id ? SR.store.get("myOrg") : null;
+  const orgChip = () => myOrg ? `<span class="chip" title="Your organisation">${ic("users")}${esc(myOrg.name)}${myOrg.batch ? " · " + esc(myOrg.batch) : ""}</span>` : "";
+  if (SR.live && user.orgId && !myOrg) SR.api("GET", "/org").then(r => { myOrg = { uid: user.id, name: r.org.name, batch: r.batch }; SR.store.set("myOrg", myOrg); if (typeof render === "function") render(); }, () => {});
+
   // Latest listings from the catalogue, shown on the dashboard home. Nothing the learner already has.
   const latest = {
     training: SR.trainings.filter(t => !t.closed && !E.trainings.includes(t.id) && new Date(t.start) > NOW).slice(0, 4)
@@ -312,10 +317,10 @@
 
     const welcome = nothingYet
       ? `<p>Welcome aboard! Pick a course, join a live batch or start a certification. Your progress, schedule and certificates will all show up here.</p>
-         <div class="chips"><a class="chip" href="courses.html" style="text-decoration:none;color:#fff">${ic("book")}Browse courses</a><a class="chip" href="trainings.html" style="text-decoration:none;color:#fff">${ic("video")}Live batches</a><a class="chip" href="certifications.html" style="text-decoration:none;color:#fff">${ic("cert")}Certifications</a></div>`
+         <div class="chips">${orgChip()}<a class="chip" href="courses.html" style="text-decoration:none;color:#fff">${ic("book")}Browse courses</a><a class="chip" href="trainings.html" style="text-decoration:none;color:#fff">${ic("video")}Live batches</a><a class="chip" href="certifications.html" style="text-decoration:none;color:#fff">${ic("cert")}Certifications</a></div>`
       : `<p>${goalPct >= 100 ? "You've hit this week's learning goal. Nice work." : `You're ${(activity.goal - weekHrs).toFixed(1)} hours away from this week's goal.`}${nextLive ? ` Your next live session is ${dayWord(nextLive.start)} at ${fmtTime(nextLive.start)}.` : ""}</p>
          <div class="chips">
-           <span class="chip">${ic("flame")}${activity.streak}-day streak</span>
+           ${orgChip()}<span class="chip">${ic("flame")}${activity.streak}-day streak</span>
            <span class="chip">${ic("clock")}${weekHrs.toFixed(1)} h this week</span>
            ${attendancePct != null ? `<span class="chip">${ic("calcheck")}${attendancePct}% attendance</span>` : ""}
          </div>`;
