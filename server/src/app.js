@@ -7,6 +7,7 @@ import { authRoutes } from "./routes/auth.js";
 import { leadRoutes } from "./routes/leads.js";
 import { orderRoutes } from "./routes/orders.js";
 import { orgRoutes } from "./routes/orgs.js";
+import { connectRoutes } from "./routes/connect.js";
 import { sessions } from "./middleware/session.js";
 import { ApiError, notFound, errorHandler } from "./middleware/errors.js";
 import { memoryStore } from "./store/memory.js";
@@ -58,6 +59,9 @@ export function createApp(config, deps = {}) {
   // Invitations send email, so sending them and trying invitation links are both limited per address
   api.post(["/org/invites", "/admin/orgs/:id/invites"], limit(10));
   api.use("/invites", limit(60));
+  api.post("/connect", limit(30));
+  api.post("/admin/orgs/:id/connect-key", limit(10));
+  api.use(connectRoutes(ctx));
   api.use(orgRoutes(ctx));
   app.use("/api/v1", api);
 

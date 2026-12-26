@@ -594,3 +594,9 @@ td.num, th.num { text-align: right; }
 .og-card b { font-size: 16px; font-weight: 600; } .og-card .og-nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); } .og-card .og-nums strong { color: var(--ink); font-weight: 600; }
 .og-new { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .og-new input { flex: 1 1 240px; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
 @media (max-width: 640px) { .og-row .btn { margin-left: 0; width: 100%; justify-content: center; } }
+
+/* Ecosystem connection (Admin > Organisations) */
+.og-key { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 12px; background: var(--success-soft); margin: 0 0 14px; }
+.og-key code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; word-break: break-all; max-width: 100%; user-select: all; }
+.og-dev { margin-top: 14px; font-size: 14.5px; } .og-dev summary { cursor: pointer; font-weight: 500; color: var(--primary); } .og-dev .og-steps { margin-top: 10px; }
+.og-dev code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg-2, #f4f5f8); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; word-break: break-all; }

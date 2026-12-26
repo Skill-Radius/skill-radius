@@ -50,6 +50,7 @@ Empty, the site runs as a demo, as it does today.
 | Form requests | `POST /leads`; admins: `GET /admin/leads`, `PATCH /admin/leads/:id` |
 | Organisations | admins: `POST /admin/orgs`, `GET /admin/orgs`, `GET /admin/orgs/:id/members`, `POST /admin/orgs/:id/invites` (role `member` or `coordinator`); coordinators: `GET /org/members`, `POST /org/invites`, `POST /org/invites/:id/cancel`; any member: `GET /org` |
 | Invitations | `GET /invites/:token`, `POST /invites/:token/accept` (new person: name, phone, password; existing account: added, then logs in as usual) |
+| Connect (from a partner's ecosystem page) | admins: `POST /admin/orgs/:id/connect-key` (shows the key once), `POST /admin/orgs/:id/connect-key/off`; anyone with a signed link: `POST /connect` `{org, token, agree?}` → `next`: `confirm`, `enter` or `login` |
 | Orders | `POST /orders/quote`, `POST /orders`, `POST /orders/:id/verify`, `GET /orders`, `GET /orders/:id`, `GET /enrollments` |
 | Razorpay | `POST /webhooks/razorpay` |
 

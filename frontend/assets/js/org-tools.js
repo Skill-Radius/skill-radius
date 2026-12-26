@@ -76,7 +76,7 @@
     }
     const save = () => SR.store.set("orgsDemo", D), find = (id) => D.find(o => o.id === id) || D[0];
     return {
-      list: async () => D.map(o => ({ id: o.id, name: o.name, slug: o.slug, created: o.created, members: o.members.length, coordinators: o.members.filter(m => m.role === "coordinator").length, pending: o.invites.length })),
+      list: async () => D.map(o => ({ id: o.id, name: o.name, slug: o.slug, created: o.created, connect: !!o.connect, connectSince: o.connectSince || null, members: o.members.length, coordinators: o.members.filter(m => m.role === "coordinator").length, pending: o.invites.length })),
       create: async (name) => { if (D.some(o => o.name.toLowerCase() === name.toLowerCase())) throw { message: "An organisation with this name already exists." }; const o = { id: "o" + Date.now(), name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), created: Date.now(), members: [], invites: [] }; D.push(o); save(); return o; },
       roster: async (id) => { const o = find(id); return { org: { id: o.id, name: o.name, slug: o.slug }, members: o.members, invites: o.invites }; },
       invite: async (id, people, role = "member") => {
@@ -92,7 +92,9 @@
         });
         save(); return { results, invited: results.filter(r => r.status === "invited").length };
       },
-      cancel: async (id, inviteId) => { const o = find(id); o.invites = o.invites.filter(v => v.id !== inviteId); save(); }
+      cancel: async (id, inviteId) => { const o = find(id); o.invites = o.invites.filter(v => v.id !== inviteId); save(); },
+      connectKey: async (id) => { const o = find(id); o.connect = true; o.connectSince = Date.now(); save(); return { key: "sample-key-" + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12), link: `https://skillradius.in/connect.html#o=${o.slug}&t=` }; },
+      connectOff: async (id) => { const o = find(id); o.connect = false; o.connectSince = null; save(); }
     };
   }
   /* ---------- Live site ---------- */
@@ -102,7 +104,9 @@
     create: (name) => SR.api("POST", "/admin/orgs", { name }).then(r => r.org),
     roster: (id) => SR.api("GET", `/admin/orgs/${encodeURIComponent(id)}/members`),
     invite: (id, people, role) => SR.api("POST", `/admin/orgs/${encodeURIComponent(id)}/invites`, { people, role }),
-    cancel: null // staff view; cancelling is the coordinator's job
+    cancel: null, // staff view; cancelling is the coordinator's job
+    connectKey: (id) => SR.api("POST", `/admin/orgs/${encodeURIComponent(id)}/connect-key`, {}),
+    connectOff: (id) => SR.api("POST", `/admin/orgs/${encodeURIComponent(id)}/connect-key/off`, {})
   } : {
     roster: () => SR.api("GET", "/org/members"),
     invite: (_id, people) => SR.api("POST", "/org/invites", { people }),

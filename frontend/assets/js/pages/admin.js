@@ -412,6 +412,42 @@
   let orgList = null, orgOpen = null, orgRoster = null, orgErr = "";
   const loadOrgs = () => orgSrc.list().then(l => { orgList = l; orgErr = ""; }, e => { orgErr = e.message || "Couldn't load organisations."; }).then(() => SR.panelRender && SR.panelRender());
   const loadRoster = () => !orgOpen ? Promise.resolve() : orgSrc.roster(orgOpen).then(r => { orgRoster = r; }, e => { SR.toast(e.message || "Couldn't load members"); }).then(loadOrgs);
+  // Ecosystem connection: lets people open SkillRadius from the organisation's own platform, without an invitation
+  let orgKey = null, orgAsk = ""; // a key just made (shown once), and which action is waiting for a second click
+  function connectCard(o, org) {
+    const fresh = orgKey && orgKey.id === org.id ? orgKey : null, sure = (what) => orgAsk === what;
+    return `<section class="card og-connect" style="margin-bottom:20px">
+      <div class="card-head"><h2>Ecosystem connection</h2><span class="pill ${o.connect ? "green" : "grey"}">${o.connect ? "On" : "Off"}</span></div>
+      <p class="muted small" style="margin:0 0 12px">People click SkillRadius on the ${esc(org.name)} platform and arrive here as its trainees. No invitation email, no password. ${o.connect ? `On since ${OT.day(o.connectSince)}.` : "Invitations by email keep working either way."}</p>
+      ${fresh ? `<div class="og-key" role="status"><b>Connect key for ${esc(org.name)}</b><code id="og-key-val">${esc(fresh.key)}</code><button class="btn sm" data-og-copy>${icon("copy")}Copy key</button>
+        <p class="small" style="margin:0">Shown only this once. Give it to the developer of the ${esc(org.name)} platform, privately. It goes in their server settings, never in a web page.</p></div>` : ""}
+      <div class="og-row" style="margin-top:0">
+        ${o.connect ? `<button class="btn ghost sm" data-og-key="new">${sure("new") ? "Yes, replace the key" : "Create a new key"}</button><button class="btn ghost sm" data-og-key="off" style="margin-left:0">${sure("off") ? "Yes, turn it off" : "Turn off"}</button>${orgAsk ? `<span class="small" style="color:var(--danger)">${sure("new") ? "The old key stops working at once." : "Nobody will be able to come in from their platform."} Click again to confirm.</span>` : ""}`
+          : `<button class="btn sm" data-og-key="on" style="margin-left:0">Turn on and create a key</button>`}
+      </div>
+      <details class="og-dev"><summary>What their developer needs to do</summary>
+        <ol class="og-steps">
+          <li>Keep the connect key in the server's settings (an environment variable).</li>
+          <li>When a logged-in person clicks SkillRadius, the server makes a signed token (JWT, HS256, signed with the key) holding: <code>sub</code> their user id on your platform, <code>email</code> (confirmed), <code>name</code>, optional <code>batch</code>, <code>iat</code>, <code>exp</code> (at most 10 minutes after <code>iat</code>; 5 is plenty) and <code>jti</code> (a random id, new each time).</li>
+          <li>Send the person to <code>${esc(fresh ? fresh.link : `https://skillradius.in/connect.html#o=${org.slug}&t=`)}</code> followed by the token.</li>
+          <li>Each link works once. Make a new one on every click.</li>
+        </ol>
+      </details>
+    </section>`;
+  }
+  document.addEventListener("click", async e => {
+    const k = e.target.closest("[data-og-key]"), c = e.target.closest("[data-og-copy]");
+    if (c) { try { await navigator.clipboard.writeText($("#og-key-val").textContent); SR.toast("Key copied"); } catch { SR.toast("Select the key and copy it"); } return; }
+    if (!k) { if (orgAsk && !e.target.closest(".og-connect")) { orgAsk = ""; SR.panelRender && SR.panelRender(); } return; }
+    const what = k.dataset.ogKey;
+    if (what !== "on" && orgAsk !== what) { orgAsk = what; SR.panelRender(); return; }
+    orgAsk = ""; k.disabled = true;
+    try {
+      if (what === "off") { await orgSrc.connectOff(orgOpen); orgKey = null; SR.toast("Ecosystem connection turned off"); }
+      else { const r = await orgSrc.connectKey(orgOpen); orgKey = { id: orgOpen, key: r.key, link: r.link }; }
+      await loadOrgs();
+    } catch (x) { SR.toast(x.message || "Couldn't change the connection"); k.disabled = false; }
+  });
   function vOrgs() {
     if (!orgList) return `<div class="view-head"><div><h1>Organisations</h1></div></div><div class="empty"><p>${orgErr ? esc(orgErr) : "Loading…"}</p></div>`;
     return `
@@ -428,10 +464,11 @@
       </button>`).join("")}</div>` : `<div class="empty"><h3>No organisations yet</h3><p>Add the first one above, then invite its coordinator.</p></div>`}
     ${orgOpen && orgRoster ? `
       ${orgRoster.members.some(m => m.role === "coordinator") ? "" : `<p class="og-err" style="margin:0 0 16px">${esc(orgRoster.org.name)} has no coordinator yet. Invite one below and choose “Coordinators”.</p>`}
+      ${connectCard(orgList.find(o => o.id === orgOpen) || {}, orgRoster.org)}
       ${OT.inviteCard({ roles: true, orgName: orgRoster.org.name })}
       <div style="margin-top:20px">${OT.rosterHtml(orgRoster, { cancel: !SR.live })}</div>` : orgList.length ? `<p class="muted">Choose an organisation to see its people and invite more.</p>` : ""}`;
   }
-  document.addEventListener("click", e => { const b = e.target.closest("[data-org]"); if (b) { orgOpen = b.dataset.org; orgRoster = null; loadRoster(); } });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-org]"); if (b) { if (orgKey && orgKey.id !== b.dataset.org) orgKey = null; orgAsk = ""; orgOpen = b.dataset.org; orgRoster = null; loadRoster(); } });
   document.addEventListener("submit", async e => {
     if (e.target.id !== "og-new") return; e.preventDefault();
     const inp = $("#og-name"), err = $("#og-new-err"), name = inp.value.trim();

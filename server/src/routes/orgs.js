@@ -80,7 +80,7 @@ export function orgRoutes({ config, store, mailer, sess }) {
   }));
   r.get("/admin/orgs", sess.role("admin"), wrap(async (_req, res) => {
     const orgs = await store.orgs.find({}, { sort: "createdAt", limit: 500 }), now = new Date();
-    res.json({ orgs: await Promise.all(orgs.map(async (o) => ({ ...publicOrg(o), created: o.createdAt, members: await store.users.count({ orgId: o.id }), coordinators: await store.users.count({ orgId: o.id, orgRole: "coordinator" }), pending: (await store.invites.find({ orgId: o.id }, { limit: 5000 })).filter((v) => v.expireAt > now).length }))) });
+    res.json({ orgs: await Promise.all(orgs.map(async (o) => ({ ...publicOrg(o), created: o.createdAt, connect: !!o.connectKey, connectSince: o.connectSince || null, members: await store.users.count({ orgId: o.id }), coordinators: await store.users.count({ orgId: o.id, orgRole: "coordinator" }), pending: (await store.invites.find({ orgId: o.id }, { limit: 5000 })).filter((v) => v.expireAt > now).length }))) });
   }));
   r.get("/admin/orgs/:id/members", sess.role("admin"), wrap(async (req, res) => res.json(await roster(await orgById(req.params.id)))));
   r.post("/admin/orgs/:id/invites", sess.role("admin"), wrap(async (req, res) => {
