@@ -239,10 +239,11 @@ SR.certifications = [
   {
     id: "python", code: "DIC-PDI158", card: "DIC-PD158", title: "Certified Advanced Python Development", level: "Industry Professional",
     img: "assets/img/cert-python.jpg", price: 5999, mrp: 10600, validity: 2, months: 24, enrolled: 2341, rating: 4.8, passRate: 98, tag: "Most Popular", cat: "Development",
-    summary: "A premium, proctored credential for professionals who build real-world production-grade software systems using Python.",
-    skills: ["Python", "Backend Dev", "API Design", "Data Structures", "OOP", "DevOps"],
-    exam: { questions: 20, minutes: 60, pass: 60 },
-    modules: ["Introduction to Python & Setup", "Variables, Data Types & Operators", "Input, Output & Formatting", "Control Flow Statements", "Functions & Code Reusability", "Data Structures — Lists & Tuples", "Sets & Dictionaries", "Modules & Packages", "File Handling", "Errors & Exception Handling", "Object-Oriented Programming (OOP)", "Advanced Python & Standard Library"]
+    summary: "A proctored, scenario-based credential for professionals who build real-world, production-grade software systems using Python.",
+    skills: ["Python", "Data Structures", "OOP", "API Design", "Testing", "Concurrency"],
+    exam: { questions: 30, minutes: 75, pass: 67, bank: "python", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["Core language & data structures", 25], ["Functions, OOP & modules", 30], ["Files, errors & standard library", 25], ["Production software", 20]] },
+    modules: ["Python Fundamentals & Tooling", "Data Types, Operators & Control Flow", "Lists, Tuples, Sets & Dictionaries", "Functions, Scope & Closures", "Comprehensions, Iterators & Generators", "Object-Oriented Programming", "Modules, Packages & Environments", "Files, Encodings & Data Formats", "Errors, Exceptions & Logging", "Testing & Type Hints", "Concurrency: Threads, Processes & asyncio", "Building APIs & Exam Practice"]
   },
   {
     id: "uiux", code: "DIC-AUX1326", card: "DIC-AUX1326", title: "Certified Advanced UI/UX Design", level: "Industry Professional",
@@ -265,10 +266,11 @@ SR.certifications = [
   {
     id: "mern", code: "DIC-SDFS112", card: "DIC-SDFS112", title: "Certified MERN Full Stack", level: "Industry Professional",
     img: "assets/img/cert-mern.jpg", price: 12999, mrp: 22499, validity: 3, months: 36, enrolled: 1490, rating: 4.7, passRate: 94, cat: "Development",
-    summary: "Proves you can design, build and deploy full stack applications with MongoDB, Express, React and Node.js.",
-    skills: ["MongoDB", "Express", "React", "Node.js", "Auth", "Deployment"],
-    exam: { questions: 30, minutes: 90, pass: 65 },
-    modules: ["JavaScript Essentials", "MongoDB", "Express & REST", "React", "Authentication", "Testing", "Deployment"]
+    summary: "A proctored, scenario-based credential proving that you can design, build, secure and deploy full stack applications with MongoDB, Express, React and Node.js.",
+    skills: ["MongoDB", "Express", "React", "Node.js", "API Security", "Testing", "Deployment"],
+    exam: { questions: 30, minutes: 90, pass: 67, bank: "mern", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["JavaScript, Node & Express", 25], ["MongoDB & data modelling", 30], ["React", 25], ["Security, testing & deployment", 20]] },
+    modules: ["Modern JavaScript & Asynchronous Code", "Node.js & the Event Loop", "Express: Routing, Middleware & Errors", "REST API Design & Validation", "MongoDB: Documents, Queries & Indexes", "Data Modelling, Aggregation & Transactions", "React: Components, State & Effects", "React: Routing, Forms & Shared State", "Authentication & Authorisation", "Web Security for Full Stack Apps", "Testing: Unit, Integration & End to End", "Deployment, CI/CD & Exam Practice"]
   },
   {
     id: "react-pro", code: "DIC-RJS204", published: false, title: "Certified React.js Frontend Developer", level: "Professional",
@@ -281,34 +283,38 @@ SR.certifications = [
   {
     id: "java", code: "DIC-JFS-2026-006", title: "Certified Advanced Java Full Stack", level: "Industry Professional",
     img: "assets/img/cert-java.jpg", price: 6999, mrp: 12499, validity: 2, months: 24, enrolled: 1640, rating: 4.7, passRate: 93, cat: "Development",
-    summary: "Covers core Java, Spring Boot, REST APIs, databases and a modern frontend, assessed through a proctored exam.",
-    skills: ["Java", "Spring Boot", "REST APIs", "SQL", "Microservices"],
-    exam: { questions: 30, minutes: 90, pass: 60 },
-    modules: ["Core Java", "OOP & Collections", "Spring Boot", "REST APIs", "Databases & JPA", "Frontend Integration", "Testing & Deployment"]
+    summary: "A proctored, scenario-based credential covering core Java, Spring Boot, REST APIs, databases and a modern front end, from first class to production release.",
+    skills: ["Java", "Spring Boot", "REST APIs", "SQL & JPA", "Testing", "Microservices"],
+    exam: { questions: 30, minutes: 90, pass: 67, bank: "java", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["Core Java & collections", 25], ["Spring Boot & REST APIs", 30], ["Databases & JPA", 25], ["Frontend, testing & deployment", 20]] },
+    modules: ["Core Java & Object-Oriented Design", "Collections, Generics & Streams", "Exceptions, I/O & Concurrency", "Spring Core & Dependency Injection", "Spring Boot: Controllers, Services & Configuration", "REST API Design, Validation & Error Handling", "Spring Security & Tokens", "SQL & Relational Design", "JPA, Hibernate & Transactions", "Front-end Integration with React", "Testing: JUnit, Mockito & Integration Tests", "Containers, CI/CD & Exam Practice"]
   },
   {
     id: "data-analytics", code: "DIC-DA-2026-007", title: "Certified Advanced Data Analytics", level: "Industry Professional",
     img: "assets/img/cert-dm.jpg", price: 8999, mrp: 16499, validity: 2, months: 24, enrolled: 2210, rating: 4.7, passRate: 94, tag: "New", cat: "Data",
-    summary: "Excel, SQL, Python and Power BI for business analysis, with case studies and a proctored exam.",
-    skills: ["Excel", "SQL", "Python", "Power BI", "Storytelling"],
-    exam: { questions: 25, minutes: 75, pass: 60 },
-    modules: ["Spreadsheets for Analysis", "SQL", "Python for Analysis", "Statistics", "Power BI", "Case Studies"]
+    summary: "A proctored, scenario-based credential for analysts who turn business data into decisions, using spreadsheets, SQL, Python and Power BI.",
+    skills: ["Excel", "SQL", "Python", "Statistics", "Power BI", "Data Storytelling"],
+    exam: { questions: 30, minutes: 90, pass: 67, bank: "analytics", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["Spreadsheets & SQL", 25], ["Python & statistics", 30], ["Visualisation & Power BI", 25], ["Business analysis & storytelling", 20]] },
+    modules: ["The Analyst's Role & Framing Questions", "Spreadsheets: Formulas, Lookups & Pivot Tables", "SQL: Queries, Filters & Aggregation", "SQL: Joins, Subqueries & Window Functions", "Python for Analysis with pandas", "Data Cleaning & Preparation", "Descriptive Statistics & Sampling", "Testing, Correlation & Experiments", "Data Visualisation Principles", "Power BI: Modelling, DAX & Reports", "KPIs, Funnels & Cohorts", "Storytelling, Ethics & Exam Practice"]
   },
   {
     id: "cyber", code: "DIC-CS-2026-005", title: "Certified Advanced Cybersecurity", level: "Industry Professional",
     img: "assets/img/cert-cyber.jpg", price: 7999, mrp: 14499, validity: 2, months: 24, enrolled: 1380, rating: 4.8, passRate: 90, tag: "In Demand", cat: "Security",
-    summary: "Network security, threat analysis, ethical hacking fundamentals and incident response, assessed through a proctored exam.",
-    skills: ["Network Security", "Threat Analysis", "Ethical Hacking", "SIEM", "Incident Response"],
-    exam: { questions: 30, minutes: 90, pass: 65 },
-    modules: ["Security Foundations", "Networks", "Threats & Vulnerabilities", "Ethical Hacking Basics", "Security Operations", "Incident Response"]
+    summary: "A proctored, scenario-based credential for security practitioners: protecting networks and data, recognising threats, running security operations and leading the response to an incident.",
+    skills: ["Network Security", "Threat Analysis", "Vulnerability Management", "SIEM & Monitoring", "Incident Response", "Risk & Compliance"],
+    exam: { questions: 30, minutes: 90, pass: 67, bank: "cyber", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["Security foundations & networks", 25], ["Threats & vulnerabilities", 30], ["Security operations", 25], ["Incident response & governance", 20]] },
+    modules: ["Security Principles & the CIA Triad", "Networking & Secure Architecture", "Identity, Access & Authentication", "Cryptography in Practice", "Threats, Malware & Social Engineering", "Web & Application Vulnerabilities", "Vulnerability Management & Patching", "Security Monitoring & SIEM", "Endpoint, Cloud & Network Defence", "Incident Response & Digital Forensics", "Risk, Compliance & Data Protection", "Ethics, Authorised Testing & Exam Practice"]
   },
   {
     id: "digital-marketing", code: "DIC-DM-2026-008", title: "Certified Advanced Digital Marketing", level: "Industry Professional",
     img: "assets/img/cert-da.jpg", price: 5499, mrp: 9499, validity: 3, months: 36, enrolled: 1960, rating: 4.5, passRate: 93, cat: "Marketing",
-    summary: "SEO, paid ads, social media, email and analytics. Proctored exam with case-based questions.",
-    skills: ["SEO", "Google Ads", "Social Media", "Email Marketing", "Analytics"],
-    exam: { questions: 25, minutes: 60, pass: 60 },
-    modules: ["Marketing Foundations", "SEO", "Paid Ads", "Social Media", "Email Marketing", "Analytics"]
+    summary: "A proctored, scenario-based credential for marketers who plan, run and measure campaigns across search, paid media, social, content and email.",
+    skills: ["SEO", "Google Ads", "Social Media", "Content Marketing", "Email Marketing", "Analytics"],
+    exam: { questions: 30, minutes: 75, pass: 67, bank: "marketing", pro: true, scaled: { min: 100, max: 1000, pass: 700 }, retakeDays: 14,
+      domains: [["Strategy & SEO", 25], ["Paid media", 30], ["Social, content & email", 25], ["Analytics & optimisation", 20]] },
+    modules: ["Marketing Strategy, Goals & Personas", "The Funnel & Customer Journey", "SEO: Keywords, Intent & On-page", "SEO: Technical, Local & Links", "Search Advertising", "Social & Display Advertising", "Content Marketing & Copywriting", "Social Media & Community Management", "Email Marketing & Automation", "Analytics, Tracking & Attribution", "Conversion Rate Optimisation & Testing", "Privacy, Ethics & Exam Practice"]
   },
   {
     id: "cloud-arch", code: "DIC-CSAP-2026-010", title: "Certified Cloud Solutions Architect", level: "Professional",
