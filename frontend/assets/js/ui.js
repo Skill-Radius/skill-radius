@@ -622,7 +622,7 @@
         <div class="dates"><span>Created: ${esc(c.created || "Jan 2025")}</span><span>Updated: ${esc(c.updated || "Jan 2026")}</span></div>
         <div class="foot">
           <span class="pill">${c.validity} Years validity</span>
-          <div class="price"><s>${inr(c.mrp)}</s><b>${inr(c.price)}</b></div>
+          <div class="price">${c.mrp ? `<s>${inr(c.mrp)}</s>` : ""}<b>${inr(c.price)}</b></div>
         </div>
         <a class="btn block" href="certification.html#${c.id}">${SR.isEnrolled("certs", c.id) ? "Go to program" : "View certification"} ${icon("arrow")}</a>
       </div>

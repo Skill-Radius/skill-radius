@@ -125,7 +125,7 @@
     <section class="card">${SR.ptable([
       ["Program", c => `<b style="font-weight:600">${esc(c.title)}</b><br><span class="tiny muted">${esc(c.code)} · ${esc(c.level)}</span>`, { cls: "wide" }],
       ["Fee", c => `<b class="num">${inr(c.price)}</b>`],
-      ["Enrolled", c => c.enrolled.toLocaleString("en-IN")],
+      ["Enrolled", c => (c.enrolled || 0).toLocaleString("en-IN")],
       ["Exam", c => `<span class="small">${c.exam.questions} Q · ${c.exam.minutes} min · pass ${SR.passMark(c)}</span>`],
       ["Pass rate", c => c.passRate ? c.passRate + "%" : "New"],
       ["Status", c => statusPill(c.published === false ? "Hidden" : "Published")],

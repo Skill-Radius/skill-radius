@@ -317,6 +317,16 @@ SR.certifications = [
     exam: { questions: 40, minutes: 100, pass: 69, bank: "cloud", pro: true, scaled: { min: 100, max: 1000, pass: 720 }, retakeDays: 14,
       domains: [["Secure architectures", 30], ["Resilient architectures", 25], ["High-performing architectures", 25], ["Cost-optimised architectures", 20]] },
     modules: ["Cloud Foundations & Shared Responsibility", "Networking: VPCs, Subnets & Routing", "Identity, Access & Least Privilege", "Data Protection & Encryption", "Compute & Auto Scaling", "Storage Tiers & Lifecycle", "Databases & Caching", "Decoupling with Queues & Events", "High Availability & Disaster Recovery", "Performance & Observability", "Cost Optimisation & FinOps", "Exam Strategy & Practice"]
+  },
+  {
+    // New in December 2026. No rating, learner count or pass rate yet: those appear once real learners have taken it.
+    id: "fde", code: "DIC-FDE-2026-011", title: "Certified Forward Deployed Engineer", level: "Industry Professional",
+    img: "assets/img/cert-fde.svg", price: 8999, validity: 2, months: 24, tag: "New", cat: "Development", created: "Dec 2026", updated: "Dec 2026",
+    summary: "A proctored, scenario-based credential for engineers who work inside a customer's business: finding the right problem, connecting to their systems and data, and putting an AI solution into real use.",
+    skills: ["Customer Discovery", "Solution Scoping", "APIs & Integration", "Data Pipelines", "LLM Applications", "Stakeholder Communication"],
+    exam: { questions: 30, minutes: 75, pass: 65, bank: "fde",
+      domains: [["Discovery & scoping", 20], ["Integration & data", 30], ["Building & deploying AI solutions", 30], ["Delivery & stakeholders", 20]] },
+    modules: ["The Forward Deployed Engineer Role", "Customer Discovery & Process Mapping", "Scoping, Success Measures & First Milestones", "APIs, Webhooks & Authentication", "Data Access, Quality & Reconciliation", "Pipelines, Idempotency & Monitoring", "Language Model Applications & Retrieval", "Agents, Tools & Guardrails", "Evaluation, Cost & Observability", "Security, Privacy & Client Constraints", "Rollout, Adoption & Hand-over", "Stakeholder Communication & Incidents"]
   }
 ];
 

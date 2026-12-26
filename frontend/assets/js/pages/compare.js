@@ -13,7 +13,7 @@
   const write = () => { history.replaceState(null, "", "#" + ids.join(",")); render(); };
 
   const ROWS = [
-    ["Fee", c => c.price, c => `<b>${inr(c.price)}</b><s>${inr(c.mrp)}</s>`, "min", "Lowest"],
+    ["Fee", c => c.price, c => `<b>${inr(c.price)}</b>${c.mrp ? `<s>${inr(c.mrp)}</s>` : ""}`, "min", "Lowest"],
     ["Field", c => c.cat, c => esc(c.cat)],
     ["Study access", c => c.months, c => `${c.months} months`, "max", "Longest"],
     ["Certificate valid for", c => c.validity, c => `${c.validity} years`, "max", "Longest"],

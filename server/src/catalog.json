@@ -168,6 +168,12 @@
    "title": "Certified Cloud Solutions Architect",
    "price": 9999,
    "mrp": 16999
+  },
+  "fde": {
+   "id": "fde",
+   "title": "Certified Forward Deployed Engineer",
+   "price": 8999,
+   "mrp": 8999
   }
  },
  "path": {
